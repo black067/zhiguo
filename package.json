@@ -1,0 +1,19 @@
+{
+  "name": "zhiguo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "《执国》——线框与文本的万邦经营游戏",
+  "scripts": {
+    "start": "node server.js",
+    "build": "node tools/build.mjs",
+    "test": "node --test --test-isolation=none",
+    "check": "node tools/check-content.mjs && node --test --test-isolation=none"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
