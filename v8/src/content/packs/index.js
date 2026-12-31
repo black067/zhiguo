@@ -10,6 +10,7 @@ import * as dossiersNs from './dossiers/index.js';
 import * as seatsNs from './seats/index.js';
 import * as seatPackNs from './seat-pack.js';
 import * as seatLoaderNs from './seat-loader.js';
+import * as variantsNs from './variants/index.js';
 export {
   AREA_IDS, AREA_PACK_FILES, BAND_IDS, AREA_PACK_FIELDS, AREA_CELL_FIELDS, areaPackFileFor,
   DOSSIER_PACK_FILES, SEAT_PACK_FILES, ALL_SEAT_PACK_FILES, W2_REQUIRED_SEAT_IDS, W2_OPTIONAL_SEAT_IDS, W2_PILOT_SEAT_IDS,
@@ -18,8 +19,16 @@ export {
   W5_SEAT_IDS, W5_REQUIRED_SEAT_IDS, W5_OPTIONAL_SEAT_IDS,
   W6_SEAT_IDS, W6_REQUIRED_SEAT_IDS, W6_OPTIONAL_SEAT_IDS,
   W7_SEAT_IDS, W7_REQUIRED_SEAT_IDS, W7_OPTIONAL_SEAT_IDS,
+  W8_SEAT_IDS, W8_REQUIRED_SEAT_IDS, W8_OPTIONAL_SEAT_IDS,
   seatPackFileFor, makeAllSeatFiles,
+  // W10：多年入局年变体清单/helper（独立于 base 120；SEAT_PACK_FILES 仍 120）
+  VARIANT_SPECS, W10_VARIANT_IDS, W10_REQUIRED_VARIANTS, SEAT_VARIANT_FILES, VARIANT_BY_ID, VARIANT_BY_SEAT,
+  W10_VARIANT_SEAT_IDS, VARIANT_BASE_YEARS, W10_VARIANT_CONTRACT, ENTRY_PERIOD_ANCHORS, VARIANT_BAND_ANCHORS,
+  entryPeriodForYear, bandForVariantYear, getVariantSpec, getVariantSpecById, variantIdFor, variantYearsForSeat, variantIdsForSeat, loadableEntryYearsFor,
 } from './manifest.js';
+// W10：变体校验/扫描/加载（独立模块；也见 variants/index.js）
+export { validateSeatVariant } from './variants/validate.js';
+export { scanSeatVariants, discoverVariantFiles, loadVariantById } from './variants/loader.js';
 // W2 seat pack 完整校验与 bundle 构造（纯函数；浏览器安全入口是单独的 `packs/seat-pack.js`，不经本 index）
 export { validateSeatPack, buildSeatBundle, normalizeSeatObjects, objectId, OBJECT_KEYS, collectReferencedTraditionIds } from './seat-pack.js';
 export { scanSeatPackages, discoverSeatFiles, loadSeatPackById } from './seat-loader.js';
@@ -35,7 +44,7 @@ export {
   getAreaPack, getAreaCells, getAreaCell, getAreaPackReport, getAreaCoverageReport, reloadAreaPacks,
 } from './registry.js';
 export {
-  createContentRuntime, defaultContentRuntime, contentRuntime, createSeatContentLoader, loadSeatContents,
+  createContentRuntime, defaultContentRuntime, contentRuntime, createSeatContentLoader, loadSeatContents, loadSeatContent,
 } from './runtime.js';
 export {
   registerDossier, unregisterDossier, listDossiers, getDossier as getRegisteredDossier, clearDossiers,
@@ -48,5 +57,5 @@ export {
 
 /** 命名空间式默认导出（便捷：import packs from '.../packs/index.js'）；同名以后者为准，均为同一绑定 */
 export default {
-  ...manifestNs, ...areaPackNs, ...areaLoaderNs, ...registryNs, ...runtimeNs, ...dossiersNs, ...seatsNs, ...seatPackNs, ...seatLoaderNs,
+  ...manifestNs, ...areaPackNs, ...areaLoaderNs, ...registryNs, ...runtimeNs, ...dossiersNs, ...seatsNs, ...seatPackNs, ...seatLoaderNs, ...variantsNs,
 };

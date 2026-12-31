@@ -13,6 +13,8 @@ import { validateContent, isPlainObject, issue, bandForYear } from '../validate.
 import { TERM_REGISTRY } from '../terms/registry.js';
 import { validateSeatPackage } from './seats/index.js';
 import { EXT20_SEATS_BY_ID } from '../extension/20c/manifest.js';
+// W10：多年入局年变体（opts.variant === true | {year, seatId, baseYear}）：纯数据 helper（无 node:*，浏览器安全）
+import { getVariantSpec, entryPeriodForYear } from './variants/manifest.js';
 
 const arr = (x) => (x === undefined || x === null ? [] : Array.isArray(x) ? x : [x]);
 const isStr = (x) => typeof x === 'string' && x.trim() !== '';
@@ -279,7 +281,36 @@ export function validateSeatPack(rawPack, opts = {}) {
     errors.push(issue('E-PACK-041', '$.seat.id', `seat.id=${seat.id} 与请求/文件登记的 ${opts.seatId} 不一致`));
   }
   if (opts.expectedEntryYear !== undefined && opts.expectedEntryYear !== null && isPlainObject(seat) && seat.entry_year !== opts.expectedEntryYear) {
-    errors.push(issue('E-PACK-036', '$.seat.entry_year', `该 seat pack 仅覆盖入局年 ${seat.entry_year}，请求的 entryYear=${opts.expectedEntryYear}（多入局年变体 W3+ 才做）`));
+    errors.push(issue('E-PACK-036', '$.seat.entry_year', `该 seat pack 仅覆盖入局年 ${seat.entry_year}，请求的 entryYear=${opts.expectedEntryYear}（该年变体未落盘/未登记；W10 变体见 packs/variants/seat.<slug>@<year>.js）`));
+  }
+  // W10：多年入局年变体路径（opts.variant === true | {year, seatId, baseYear}）——在 base 校验之上追加变体专属规则；
+  //   base 路径（未传 variant）完全不变；20c 扩展（ext）不走变体。
+  const variantOpt = (opts.variant === true || opts.variant === 'w10') ? {} : (isPlainObject(opts.variant) ? opts.variant : null);
+  if (variantOpt) {
+    const vSeat = isPlainObject(seat) ? seat : {};
+    const vYear = typeof vSeat.entry_year === 'number' ? vSeat.entry_year : null;
+    const vId = isStr(vSeat.id) ? vSeat.id : null;
+    const vSpec = vId !== null && vYear !== null ? getVariantSpec(vId, vYear) : null;
+    const wantYear = typeof variantOpt.year === 'number' ? variantOpt.year : null;
+    if (ext || vSeat.extension === '20c' || (vId && vId.startsWith('seat.20c.'))) {
+      errors.push(issue('E-PACK-V06', '$.seat.extension', 'W10 多年入局年变体仅用于 canonical 120 席；20c 扩展席不走变体（请用 extension/20c/seats/ 的 20c 席与 X 期）'));
+    }
+    if (!vSpec) {
+      errors.push(issue('E-PACK-V01', '$.seat', `变体未在 W10 manifest 登记：seat.id=${JSON.stringify(vId)} entry_year=${JSON.stringify(vYear)}（合法变体见 packs/variants/manifest.js VARIANT_SPECS；文件命名 seat.<slug>@<entryYear>.js，36 个）`));
+    } else {
+      if (wantYear !== null && vYear !== wantYear) errors.push(issue('E-PACK-V02', '$.seat.entry_year', `变体年与期望不一致：spec=${wantYear}，seat.entry_year=${vYear}`));
+      if (isStr(variantOpt.seatId) && vId !== variantOpt.seatId) errors.push(issue('E-PACK-V02', '$.seat.id', `变体 seat.id=${vId} 与期望 ${variantOpt.seatId} 不一致`));
+    }
+    if (vYear !== null) {
+      const baseYear = vSpec ? vSpec.baseEntryYear : (typeof variantOpt.baseYear === 'number' ? variantOpt.baseYear : null);
+      if (baseYear !== null && vYear === baseYear) errors.push(issue('E-PACK-V02', '$.seat.entry_year', `变体年 ${vYear} 等于 base pack 年 ${baseYear}（base 年由 packs/seats/<seatId>.js 的 base pack 承载，不得重复为变体）`));
+      const wantP = entryPeriodForYear(vYear);
+      if (vSeat.entry_period !== wantP) errors.push(issue('E-PACK-V03', '$.seat.entry_period', `变体 seat.entry_period 应为 ${wantP}（年 ${vYear} 的 canonical E 期：锚点年 ≤ 年 的最后 E 期 = core entryPeriodForYear；E0 -10000 / E1 -3500 / E2 -1200 / E3 -500 / E4 500 / E5 1000 / E6 1200 / E7 1450 / E8 1750 / E9 1800），实为 ${JSON.stringify(vSeat.entry_period)}`));
+      if (vSpec && vSpec.areaEraRef && vSeat.area_era_ref !== vSpec.areaEraRef) errors.push(issue('E-PACK-V04', '$.seat.area_era_ref', `变体 seat.area_era_ref 应为 ${vSpec.areaEraRef}（年 ${vYear} 的 B 档 + 席所属区；= canonical areaId-B档），实为 ${JSON.stringify(vSeat.area_era_ref)}`));
+      const srefs = isPlainObject(dossier) && Array.isArray(dossier.seat_refs) ? dossier.seat_refs : null;
+      if (!srefs || !isStr(vId) || !srefs.includes(vId)) errors.push(issue('E-PACK-V05', '$.dossier.seat_refs', `变体 dossier.seat_refs 须含 canonical seatId ${JSON.stringify(vId)}（实为 ${JSON.stringify(srefs)}）`));
+      if (vSeat.start_year !== vYear) errors.push(issue('E-PACK-V07', '$.seat.start_year', `变体 seat.start_year 应等于变体年 ${vYear}（实为 ${JSON.stringify(vSeat.start_year)}）`));
+    }
   }
   // 2) objects 归一化与逐对象校验
   const normalized = normalizeSeatObjects(pack);

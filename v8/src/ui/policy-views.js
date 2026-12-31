@@ -171,8 +171,12 @@ export function renderW3PolicyPanel({ seat, session, ui, rerender, compact = fal
     return panel;
   }
 
-  const opts = listPolicyOptions(state);
-  const ended = opts.ended === true || !!(state.ending && state.ending.declared);
+const opts = listPolicyOptions(state);
+const ended = opts.ended === true || !!(state.ending && state.ending.declared);
+const terminal = state.status === 'terminal';
+const tyTerm = state.terminalYear ?? (state.world && state.world.terminalYear) ?? 2000;
+const termExt = state.extension === '20c' || state.centuryExtension === true || tyTerm === 2000;
+const termKindTxt = termExt ? (state.extension === '20c' ? '20 世纪扩展终年（EXT20）' : '扩展终年（EXT20）') : '主盘终年';
 
   // 事实计数 + 评估来源
   const srcLabel = opts.source === 'engine-report' ? '内核 policyFeasibilityReport' : opts.source === 'engine' ? '内核 listAvailablePolicyProposals' : '内核 evaluatePolicyFeasibility（界面遍历 state.policyTemplates）';
@@ -182,9 +186,13 @@ export function renderW3PolicyPanel({ seat, session, ui, rerender, compact = fal
     body.append(h('p', { class: 'policy-scope' }, `state.policyTemplates 共 ${opts.total} 个：已在行 ${opts.inForce} 个 · 当前可行（可议）${opts.available.length} 个 · 当前不可行（未列出）${opts.blocked} 个。评估来源：${srcLabel}${opts.error ? `（便捷 API 异常已回退：${clampText(opts.error, 80)}）` : ''}。`));
   }
   body.append(fine('可行性由当前 state 的条件/适用域/当时事实/场域与有效否决决定；采纳时内核会在采纳年重新评估（可能 adopted / blocked / already_in_force / rejected / not_available），并显示真实原因。界面不标出标准答案或成功把握，也不列不可行模板的灰按钮。'));
-  if (ended) {
-    body.append(h('p', { class: 'policy-empty' }, '席位已结束（state.ending.declared）：按规则不再提供新的政策采纳；以下为已发生事实。'));
-  }
+if (ended) {
+  body.append(h('p', { class: 'policy-empty' }, '席位已结束（state.ending.declared）：按规则不再提供新的政策采纳；以下为已发生事实。'));
+}
+if (terminal) {
+  body.append(h('p', { class: 'policy-empty policy-terminal-fact', role: 'status', 'data-terminal-year': String(tyTerm), 'data-terminal-kind': termExt ? 'ext20' : 'main' },
+    `时间轴终点（${tyTerm}）· ${termKindTxt}：state.status = terminal（${state.ended && state.ended.reason ? state.ended.reason : 'terminal_year'}）。引擎终局后可议政策为 ${opts.available.length} 个；终局后界面只读：不再提供政策采纳与撤销按钮（不造假成功），以下为在行条款与已撤销/到期事实（史评见时间轴终点块与史评面板）。`));
+}
 
   function handleAdopt(templateId) {
     if (!state || !session) return;
@@ -217,12 +225,13 @@ export function renderW3PolicyPanel({ seat, session, ui, rerender, compact = fal
     body.append(h('p', { class: `policy-result ${last.ok ? 'is-ok' : 'is-error'}`, role: 'status' }, `上次操作：${takeResultText(last)}${last.ok ? '。已写入本会话存档；在资料·安排与在办可看在行条款，用“推进一年/推进一拍”观察执行、走样与后果（H）。' : '。未改变在行条款；真实原因如上。'}`));
   }
 
-  if (opts.available.length > 0) {
-    body.append(h('div', { class: 'policy-list' }, opts.available.map((item) => optionView(state, item, ended, handleAdopt))));
-  } else {
-    let sentence;
-    if (!opts.templatesKnown) sentence = '没有可议政策：本席席位包没有政策模板。';
-    else {
+if (opts.available.length > 0) {
+  body.append(h('div', { class: 'policy-list' }, opts.available.map((item) => optionView(state, item, ended || terminal, handleAdopt))));
+} else {
+  let sentence;
+  if (!opts.templatesKnown) sentence = '没有可议政策：本席席位包没有政策模板。';
+  else if (terminal) sentence = `终局（terminal · ${termKindTxt} ${tyTerm}）：可议政策 0 个（引擎 listAvailablePolicyProposals 返回空）；在行 ${opts.inForce} 个模板、已撤销/到期按事实列出；终局后界面不再提供政策采纳（在行条款只读）。`;
+  else {
       const dist = Object.entries(opts.reasonKinds || {}).map(([k, v]) => `${k} ${v}`).join('；');
       sentence = `当前没有可议政策：${opts.inForce} 个模板已在行${opts.blocked ? `，${opts.blocked} 个模板不满足当前可行性${dist ? `（原因分布：${dist}）` : ''}` : ''}${opts.total === opts.inForce ? '（全部模板均已在行）' : ''}。未列出的模板不提供操作项，也没有灰色按钮。`;
     }
@@ -270,8 +279,8 @@ export function renderW3PolicyPanel({ seat, session, ui, rerender, compact = fal
         ['history 最近', Array.isArray(c.history) && c.history.length ? c.history.slice(-2).map((hh) => `${hh.year ?? '?'} ${hh.event || hh.kind || '?'}${hh.reason ? `（${hh.reason}）` : ''}`).join('；') : ''],
       ];
       const action = h('div', { class: 'clause-action' });
-      if (ended) {
-        action.append(h('p', { class: 'goal-action-unavailable' }, '当前不能撤销：席位已结束（seat_ended），引擎不再接受条款撤销。'));
+      if (ended || terminal) {
+        action.append(h('p', { class: 'goal-action-unavailable' }, (terminal && !ended) ? '当前不能撤销：已到时间轴终点（终年，terminal）——终局后只读在行条款与史评（不提供撤销按钮、不造假）。' : '当前不能撤销：席位已结束（seat_ended），引擎不再接受条款撤销。'));
       } else if (!rvApi) {
         action.append(h('p', { class: 'goal-action-unavailable' }, '内核未导出 revokePolicy：只读展示在行条款，不提供撤销按钮（不造假撤销）。'));
       } else if (conf) {

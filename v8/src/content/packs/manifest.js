@@ -194,11 +194,44 @@ export const W7_REQUIRED_SEAT_IDS = Object.freeze([...W2_REQUIRED_SEAT_IDS, ...W
 /** W7 可选（W2 可选、不在 W3–W7 必做里的：阿散蒂；已落盘） */
 export const W7_OPTIONAL_SEAT_IDS = Object.freeze(W2_OPTIONAL_SEAT_IDS.filter((id) => !W3_SEAT_IDS.includes(id) && !W4_SEAT_IDS.includes(id) && !W5_SEAT_IDS.includes(id) && !W6_SEAT_IDS.includes(id) && !W7_SEAT_IDS.includes(id)));
 
-/** seat → 文件清册：W2 10 + W3 12 + W4 16 + W5 20 + W6 24 + W7 20（去重 = 100 席；相对 packs/seats/）。文件缺失只报 missing。 */
-export const SEAT_PACK_FILES = Object.freeze(Object.fromEntries([...new Set([...W2_PILOT_SEAT_IDS, ...W3_SEAT_IDS, ...W4_SEAT_IDS, ...W5_SEAT_IDS, ...W6_SEAT_IDS, ...W7_SEAT_IDS])].map((id) => [id, `${id}.js`])));
+/**
+ * W8 批次 20 个同批席位（canonical 收尾 120/120；仅取 canonical 一个 entryYear：pagan-konbaung 1044|1752→1044、postclassic-maya 1000、
+ * chavin -900、tiwanaku-wari 500、lapita-new-guinea -1500、seleucid-ptolemaic -305、muhammad-ali-egypt 1805、australia-colony 1788|1830→1788、
+ * rapa-nui 1200、nan-madol-yap 1200、dahomey 1600、sokoto 1804、pueblo-chaco 850、plains-horse-culture 1700、hopewell-adena -200、
+ * northwest-coast 1700、tecumseh-confederacy 1808、la-plata-argentina 1810、jesuit-guarani 1609、samoa 1800）。
+ */
+export const W8_SEAT_IDS = Object.freeze([
+  'seat.southeast-asia.pagan-konbaung',
+  'seat.mesoamerica.postclassic-maya',
+  'seat.andes-south-america.chavin',
+  'seat.andes-south-america.tiwanaku-wari',
+  'seat.australia-melanesia.lapita-new-guinea',
+  'seat.west-asia-north-africa.seleucid-ptolemaic',
+  'seat.west-asia-north-africa.muhammad-ali-egypt',
+  'seat.australia-melanesia.australia-colony',
+  'seat.polynesia-micronesia.rapa-nui',
+  'seat.polynesia-micronesia.nan-madol-yap',
+  'seat.sub-saharan-africa.dahomey',
+  'seat.sub-saharan-africa.sokoto',
+  'seat.north-america.pueblo-chaco',
+  'seat.north-america.plains-horse-culture',
+  'seat.north-america.hopewell-adena',
+  'seat.north-america.northwest-coast',
+  'seat.north-america.tecumseh-confederacy',
+  'seat.andes-south-america.la-plata-argentina',
+  'seat.andes-south-america.jesuit-guarani',
+  'seat.polynesia-micronesia.samoa',
+]);
+/** W8 必做 = W2 必选 7 + W3 12 + W4 16 + W5 20 + W6 24 + W7 20 + W8 20 = 119 席（`--require-seats` / `coverage --strict-seats` 口径；20c 扩展不计入；canonical 共 120 = 119 必做 + asante 可选） */
+export const W8_REQUIRED_SEAT_IDS = Object.freeze([...W2_REQUIRED_SEAT_IDS, ...W3_SEAT_IDS, ...W4_SEAT_IDS, ...W5_SEAT_IDS, ...W6_SEAT_IDS, ...W7_SEAT_IDS, ...W8_SEAT_IDS]);
+/** W8 可选（W2 可选、不在 W3–W8 必做里的：阿散蒂；已落盘） */
+export const W8_OPTIONAL_SEAT_IDS = Object.freeze(W2_OPTIONAL_SEAT_IDS.filter((id) => !W3_SEAT_IDS.includes(id) && !W4_SEAT_IDS.includes(id) && !W5_SEAT_IDS.includes(id) && !W6_SEAT_IDS.includes(id) && !W7_SEAT_IDS.includes(id) && !W8_SEAT_IDS.includes(id)));
 
-/** 全部 120 席按约定命名预生成 seatId → 文件（W7 落盘即被 seat loader 发现；W8 余 20 同批席缺失/未写报 missing） */
-export const ALL_SEAT_PACK_FILES = Object.freeze(Object.fromEntries([...new Set([...W2_PILOT_SEAT_IDS, ...W3_SEAT_IDS, ...W4_SEAT_IDS, ...W5_SEAT_IDS, ...W6_SEAT_IDS, ...W7_SEAT_IDS])].map((id) => [id, `${id}.js`])));
+/** seat → 文件清册：W2 10 + W3 12 + W4 16 + W5 20 + W6 24 + W7 20 + W8 20（去重 = 120 席，canonical 全量；相对 packs/seats/）。文件缺失只报 missing。 */
+export const SEAT_PACK_FILES = Object.freeze(Object.fromEntries([...new Set([...W2_PILOT_SEAT_IDS, ...W3_SEAT_IDS, ...W4_SEAT_IDS, ...W5_SEAT_IDS, ...W6_SEAT_IDS, ...W7_SEAT_IDS, ...W8_SEAT_IDS])].map((id) => [id, `${id}.js`])));
+
+/** 全部 120 席按约定命名 seatId → 文件（W8 后 canonical 120/120 全部登记；20c 扩展席独立，不在本表） */
+export const ALL_SEAT_PACK_FILES = Object.freeze(Object.fromEntries([...new Set([...W2_PILOT_SEAT_IDS, ...W3_SEAT_IDS, ...W4_SEAT_IDS, ...W5_SEAT_IDS, ...W6_SEAT_IDS, ...W7_SEAT_IDS, ...W8_SEAT_IDS])].map((id) => [id, `${id}.js`])));
 // 注：canonical SEATS 的完整 120 映射由 makeAllSeatFiles(seats) 在读取 canonical 的地方构造（避免 manifest 静态依赖 canonical）。
 
 /** dossier 文件表：W2 推荐 dossier 内嵌 seat pack；拆分时在此登记 */
@@ -214,3 +247,11 @@ export function seatPackFileFor(seatId) {
 export function makeAllSeatFiles(seats) {
   return Object.fromEntries((seats || []).map((s) => [s.id, `${s.id}.js`]));
 }
+
+// W10：多年入局年变体（独立于 base 120 席：SEAT_PACK_FILES 仍 120；变体见 packs/variants/manifest.js，36 个）。
+// 说明：manifest.js 静态 re-export variants 清单/helper（不引入 node:*；浏览器安全）。
+export {
+  VARIANT_SPECS, W10_VARIANT_IDS, W10_REQUIRED_VARIANTS, SEAT_VARIANT_FILES, VARIANT_BY_ID, VARIANT_BY_SEAT,
+  W10_VARIANT_SEAT_IDS, VARIANT_BASE_YEARS, W10_VARIANT_CONTRACT, ENTRY_PERIOD_ANCHORS, VARIANT_BAND_ANCHORS,
+  entryPeriodForYear, bandForVariantYear, getVariantSpec, getVariantSpecById, variantIdFor, variantYearsForSeat, variantIdsForSeat, loadableEntryYearsFor,
+} from './variants/manifest.js';

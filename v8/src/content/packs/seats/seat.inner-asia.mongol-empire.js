@@ -129,7 +129,7 @@ export const SEAT_PACK = {
       { label: 'Thomas T. Allsen, Culture and Conquest in Mongol Eurasia (Cambridge University Press, 2001)', type: 'secondary', note: '蒙古帝国的知识、技术、物资与人员跨欧亚流动。' },
       { label: 'Peter Jackson, The Mongols and the Islamic World: From Conquest to Conversion (Yale University Press, 2017)', type: 'secondary', note: '蒙古与伊斯兰世界；征服、统治、改宗与史料批判。' },
       { label: 'Timothy May, The Mongol Empire (Edinburgh University Press, 2018)', type: 'secondary', note: '蒙古帝国兴起、制度与继承；千户/忽里台/札撒综述。' },
-      { label: '《元史》（明初宋濂等修）', type: 'primary', note: '元朝制度/人物/战争；明朝史臣立场；对蒙古早期细节有限。' },
+      { label: '《元史》（明初宋濂等修）', type: 'primary', note: '元朝制度/人物/战争；明朝史臣立场；对蒙古早期细节有限。；成书/年代待考；W11 书目补全' },
     ],
     evidence: [
       { id: 'ev.mongol.dossier.1206', statement: '1206年铁木真在斡难河源被拥立为成吉思汗，建大蒙古国；以千户/怯薛/札撒重组草原。', evidence_status: 'attested', source_refs: ['The Secret History of the Mongols', 'Atwood 2004', 'May 2018'], date: '1206', place: '蒙古高原斡难河源', uncertain: '千户数、忽里台参与者、札撒条文有争议。' },

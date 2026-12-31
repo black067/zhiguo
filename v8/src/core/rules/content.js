@@ -805,6 +805,36 @@ export function initializeFromContent(state, content, options = {}) {
 
   // 有内容才建立规则状态（空内容保持 W0 state 形状）
   ensureRules(state, ruleConfigOverrides);
+  // W10：多年入局年变体标识（data 变体 bundle 可带 variant/variantYear；base/20c 不带则不出现这些字段）。
+  // 引擎不猜 base/variant（canonical 默认年≠data base pack 年的 3 席无法从 canonical 判断）——只认 bundle 标记。
+  // 接受：raw.variantYear（数字/数字字符串）、raw.variant === true / 'true' / 'variant' / 数字 / 数字字符串 / {year|variantYear|entryYear}、
+  //       raw.isVariant === true、raw.seat.variant/is_variant/isVariant === true。
+  let variantYear = null;
+  const vRaw = raw.variant;
+  const toVariantYear = (v) => {
+    if (v === undefined || v === null || v === false) return null;
+    if (typeof v === 'number' && Number.isFinite(v)) return v;
+    if (typeof v === 'string' && v.trim() !== '' && v !== 'false') {
+      if (Number.isFinite(Number(v))) return Number(v);
+      if (v === 'true' || v === 'variant') return typeof state.entryYear === 'number' ? state.entryYear : null;
+      return null;
+    }
+    if (typeof v === 'object' && !Array.isArray(v)) {
+      const inner = v.year ?? v.variantYear ?? v.entryYear ?? v.entry_year;
+      if (typeof inner === 'number' && Number.isFinite(inner)) return inner;
+      if (typeof inner === 'string' && inner.trim() !== '' && Number.isFinite(Number(inner))) return Number(inner);
+      return typeof state.entryYear === 'number' ? state.entryYear : null;
+    }
+    if (v === true) return typeof state.entryYear === 'number' ? state.entryYear : null;
+    return null;
+  };
+  variantYear = toVariantYear(raw.variantYear);
+  if (variantYear === null) variantYear = toVariantYear(vRaw);
+  const seatMetaIsVariant = raw.seat && typeof raw.seat === 'object' && !Array.isArray(raw.seat) && (raw.seat.variant === true || raw.seat.is_variant === true || raw.seat.isVariant === true);
+  if (variantYear === null && (raw.isVariant === true || seatMetaIsVariant)) {
+    variantYear = typeof state.entryYear === 'number' ? state.entryYear : null;
+  }
+  const variantName = variantYear !== null && raw.seat && typeof raw.seat === 'object' && typeof raw.seat.name === 'string' && raw.seat.name ? raw.seat.name : null;
   // 元数据（可追溯但不保存整份内容包正文）
   state.meta.content = {
     seatId: state.seatId,
@@ -813,9 +843,11 @@ export function initializeFromContent(state, content, options = {}) {
     dossierIds: dossierList.map((d) => d.id ?? null).filter(Boolean),
     areaPackId: raw.areaPack && typeof raw.areaPack === 'object' ? raw.areaPack.id ?? null : null,
     cellId: raw.cell && typeof raw.cell === 'object' ? raw.cell.id ?? null : null,
+    // W10：仅当 bundle 带变体标记时出现（base 120 席与 20c 保持原形状，不新增字段）
+    ...(variantYear !== null ? { variant: true, variantYear, variantKey: `${state.seatId}@${variantYear}`, ...(variantName ? { variantName } : {}) } : {}),
     counts,
   };
-  state.log.push({ seq: ++state.counters.seq.log, year: state.currentYear, kind: 'initialize_content', counts });
+  state.log.push({ seq: ++state.counters.seq.log, year: state.currentYear, kind: 'initialize_content', counts, ...(variantYear !== null ? { variantYear } : {}) });
 
   if (options.autoEnable !== false) {
     enableRules(state);

@@ -10,13 +10,16 @@ import {
   W5_SEAT_IDS, W5_REQUIRED_SEAT_IDS, W5_OPTIONAL_SEAT_IDS,
   W6_SEAT_IDS, W6_REQUIRED_SEAT_IDS, W6_OPTIONAL_SEAT_IDS,
   W7_SEAT_IDS, W7_REQUIRED_SEAT_IDS, W7_OPTIONAL_SEAT_IDS,
+  W8_SEAT_IDS, W8_REQUIRED_SEAT_IDS, W8_OPTIONAL_SEAT_IDS,
 } from './manifest.js';
-/** W4 起“须有入口可提 execution 模板”的席：W4 16 + W5 20 + W6 24 + W7 20（W2/W3 不强求，不产生 W46；20c 扩展席由 extension loader 单独强制） */
-const ENTRY_POLICY_SEAT_IDS = [...W4_SEAT_IDS, ...W5_SEAT_IDS, ...W6_SEAT_IDS, ...W7_SEAT_IDS];
+/** W4 起“须有入口可提 execution 模板”的席：W4 16 + W5 20 + W6 24 + W7 20 + W8 20（W2/W3 不强求，不产生 W46；20c 扩展席由 extension loader 单独强制） */
+const ENTRY_POLICY_SEAT_IDS = [...W4_SEAT_IDS, ...W5_SEAT_IDS, ...W6_SEAT_IDS, ...W7_SEAT_IDS, ...W8_SEAT_IDS];
 import { pickSeatPackageFromModule } from './seats/index.js';
 import { validateSeatPack } from './seat-pack.js';
 import * as canonicalModule from '../canonical/index.js';
 import { LIB_TRADITIONS, LIB_FORMATION } from '../lib/index.js';
+// W10：多年入局年变体独立扫描（不混入 base 120 席；opts.skipVariants === true 可跳过）
+import { scanSeatVariants } from './variants/loader.js';
 
 /** 列出 packs/seats 目录下已落盘的 seat pack 文件（`seat.*.js`）→ [{seatId,file}]；目录不可读返回 []。 */
 export function discoverSeatFiles(opts = {}) {
@@ -30,16 +33,16 @@ export function discoverSeatFiles(opts = {}) {
 /**
  * 扫描 seat packs：读取模块 → validateSeatPack → 汇总。
  * @param {{files?: Record<string,string>, modules?: Record<string, any>, importFn?: (url:string)=>Promise<any>, baseUrl?: URL, existsCheck?: (file:string)=>boolean, libTraditions?: any, libFormation?: any, canonical?: any, includeDiscovered?: boolean, requiredIds?: string[], optionalIds?: string[]}} [opts]
- *   requiredIds/optionalIds 缺省 = W7 口径：W7_REQUIRED_SEAT_IDS（W2 7 + W3 12 + W4 16 + W5 20 + W6 24 + W7 20 = 99）、W7_OPTIONAL_SEAT_IDS（asante）。
- *   传 W2/W3/W4/W5/W6_REQUIRED_SEAT_IDS 可做各自收尾门。20c 扩展席不在本扫描（见 extension/20c/loader.js scanExtensionSeats）。
- * @returns {Promise<{ok:boolean, expected:number, present:number, valid:number, invalid:number, missing:string[], loadErrors:{seatId:string,file:string,error:string}[], required:number, requiredPresent:number, requiredMissing:string[], optional:number, optionalPresent:number, optionalMissing:string[], w2RequiredPresent:number, w3Present:number, w4Present:number, w5Present:number, w6Present:number, w7Present:number, w6Han:object, w7Han:object, errors:object[], warnings:object[], reports:Record<string,object>, discovered: {seatId:string,file:string}[]}>}
+ *   requiredIds/optionalIds 缺省 = W8 口径：W8_REQUIRED_SEAT_IDS（W2 7 + W3 12 + W4 16 + W5 20 + W6 24 + W7 20 + W8 20 = 119）、W8_OPTIONAL_SEAT_IDS（asante）。
+ *   传 W2/W3/W4/W5/W6/W7_REQUIRED_SEAT_IDS 可做各自收尾门。20c 扩展席不在本扫描（见 extension/20c/loader.js scanExtensionSeats）。
+ * @returns {Promise<{ok:boolean, expected:number, present:number, valid:number, invalid:number, missing:string[], loadErrors:{seatId:string,file:string,error:string}[], required:number, requiredPresent:number, requiredMissing:string[], optional:number, optionalPresent:number, optionalMissing:string[], w2RequiredPresent:number, w3Present:number, w4Present:number, w5Present:number, w6Present:number, w7Present:number, w8Present:number, w6Han:object, w7Han:object, w8Han:object, errors:object[], warnings:object[], reports:Record<string,object>, discovered: {seatId:string,file:string}[]}>}
  */
 export async function scanSeatPackages(opts = {}) {
   const canon = opts.canonical || canonicalModule;
   const baseUrl = opts.baseUrl || new URL('./seats/', import.meta.url);
   const importFn = opts.importFn || ((url) => import(url));
-  const requiredIds = opts.requiredIds || W7_REQUIRED_SEAT_IDS;
-  const optionalIds = opts.optionalIds || W7_OPTIONAL_SEAT_IDS;
+  const requiredIds = opts.requiredIds || W8_REQUIRED_SEAT_IDS;
+  const optionalIds = opts.optionalIds || W8_OPTIONAL_SEAT_IDS;
   const files = { ...(opts.files || SEAT_PACK_FILES) };
   // 已落盘但不在文件表里的额外 seat 文件（W3+ 席包）：发现并纳入
   const discovered = opts.includeDiscovered === false ? [] : discoverSeatFiles({ dir: baseUrl });
@@ -98,37 +101,51 @@ export async function scanSeatPackages(opts = {}) {
   const w5Present = W5_SEAT_IDS.filter(isOk).length;
   const w6Present = W6_SEAT_IDS.filter(isOk).length;
   const w7Present = W7_SEAT_IDS.filter(isOk).length;
-  // entryPolicySeats/Missing 口径：W7 起 = W7_SEAT_IDS（W7 20 目标 20/20）；W6 24 / W5 20 / W4 16 另有历史字段
+  const w8Present = W8_SEAT_IDS.filter(isOk).length;
+  // entryPolicySeats/Missing 口径：W8 起 = W8_SEAT_IDS（W8 20 目标 20/20）；W7 20 / W6 24 / W5 20 / W4 16 另有历史字段
   const hasEligible = (id) => !!(reports[id] && reports[id].entryPolicy && reports[id].entryPolicy.eligible && reports[id].entryPolicy.eligible.length > 0);
-  const entryPolicySeats = W7_SEAT_IDS.filter(hasEligible);
-  const entryPolicyMissing = W7_SEAT_IDS.filter((id) => isOk(id) && !hasEligible(id));
+  const entryPolicySeats = W8_SEAT_IDS.filter(hasEligible);
+  const entryPolicyMissing = W8_SEAT_IDS.filter((id) => isOk(id) && !hasEligible(id));
+  const entryPolicyW7Seats = W7_SEAT_IDS.filter(hasEligible);
+  const entryPolicyW7Missing = W7_SEAT_IDS.filter((id) => isOk(id) && !hasEligible(id));
   const entryPolicyW6Seats = W6_SEAT_IDS.filter(hasEligible);
   const entryPolicyW6Missing = W6_SEAT_IDS.filter((id) => isOk(id) && !hasEligible(id));
   const entryPolicyW5Seats = W5_SEAT_IDS.filter(hasEligible);
   const entryPolicyW5Missing = W5_SEAT_IDS.filter((id) => isOk(id) && !hasEligible(id));
   const entryPolicyW4Seats = W4_SEAT_IDS.filter(hasEligible);
   const entryPolicyW4Missing = W4_SEAT_IDS.filter((id) => isOk(id) && !hasEligible(id));
-  // 篇幅报告（汉字数；W6/W7 口径；目标 4–12k/席；不硬阻断）：每席 hanCount + 各批统计
+  // 篇幅报告（汉字数；各批口径；不硬阻断）：每席 hanCount + 各批统计
   const hanCounts = {};
   for (const [id, r] of Object.entries(reports)) if (r && typeof r.hanCount === 'number') hanCounts[id] = r.hanCount;
-  const hanStats = (ids) => {
+  const hanStats = (ids, targetMax = 12000) => {
     const seats = ids.filter((id) => reports[id] && typeof reports[id].hanCount === 'number').map((id) => ({ seatId: id, hanCount: reports[id].hanCount }));
     const vals = seats.map((x) => x.hanCount);
     return {
-      targetMin: 4000, targetMax: 12000, count: seats.length,
+      targetMin: 4000, targetMax, count: seats.length,
       min: vals.length ? Math.min(...vals) : 0, max: vals.length ? Math.max(...vals) : 0,
       avg: vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : 0,
-      over: seats.filter((x) => x.hanCount > 12000).map((x) => x.seatId),
+      over: seats.filter((x) => x.hanCount > targetMax).map((x) => x.seatId),
       under: seats.filter((x) => x.hanCount < 4000).map((x) => x.seatId),
       seats,
     };
   };
-  const w6Han = hanStats(W6_SEAT_IDS);
-  const w7Han = hanStats(W7_SEAT_IDS);
+  const w6Han = hanStats(W6_SEAT_IDS, 12000);
+  const w7Han = hanStats(W7_SEAT_IDS, 12000);
+  // W8 新口径：目标 4–6k / 上限约 10k（超标记名，不硬阻断）
+  const w8Han = hanStats(W8_SEAT_IDS, 10000);
+  w8Han.idealMax = 6000;
   const expected = Object.keys(files).length;
+  // W10：变体段（独立计数；base 120 口径不变）——默认附带扫描结果，opts.skipVariants === true 时为 null
+  const variants = opts.skipVariants === true ? null : await scanSeatVariants({
+    canonical: canon, libTraditions: opts.libTraditions || LIB_TRADITIONS, libFormation: opts.libFormation || LIB_FORMATION,
+    ...(opts.variantFiles ? { files: opts.variantFiles } : {}),
+    ...(opts.variantBaseUrl ? { baseUrl: opts.variantBaseUrl } : {}),
+    ...(opts.variantExistsCheck ? { existsCheck: opts.variantExistsCheck } : {}),
+  });
   return {
     ok: invalid === 0 && loadErrors.length === 0,
     expected, present, valid, invalid, missing, loadErrors,
+    variants,
     required: requiredIds.length, requiredPresent: requiredPresent.length, requiredMissing,
     optional: optionalIds.length, optionalPresent: optionalPresent.length, optionalMissing,
     w2Required: W2_REQUIRED_SEAT_IDS.length, w2RequiredPresent,
@@ -137,8 +154,11 @@ export async function scanSeatPackages(opts = {}) {
     w5Required: W5_SEAT_IDS.length, w5Present,
     w6Required: W6_SEAT_IDS.length, w6Present,
     w7Required: W7_SEAT_IDS.length, w7Present,
+    w8Required: W8_SEAT_IDS.length, w8Present,
     entryPolicySeats,
     entryPolicyMissing,
+    entryPolicyW7Seats,
+    entryPolicyW7Missing,
     entryPolicyW6Seats,
     entryPolicyW6Missing,
     entryPolicyW5Seats,
@@ -148,6 +168,7 @@ export async function scanSeatPackages(opts = {}) {
     hanCounts,
     w6Han,
     w7Han,
+    w8Han,
     errors, warnings, reports, discovered, files,
   };
 }

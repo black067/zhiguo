@@ -2,8 +2,8 @@
 // 契约：W2-CONTENT/W4/W5/W6 §0–§1；canonical entryYears [1037]。
 // 时点：1037 塞尔柱—土库曼—乌古斯 初兴 呼罗珊/尼沙普尔（传统/争议）；苏丹—伊克塔—波斯 维齐尔/乌里玛。
 // 后续：1040 丹丹坎/1055 巴格达/阿拔斯 保护/1063 阿尔普·阿尔斯兰/1071 曼齐刻尔特/1072 马利克沙/尼扎姆·穆尔克/尼扎米亚 1065+/罗姆苏丹 1077/花剌子模/蒙古 1243/1258 后起；不写已发生。
-const DINAR = 'dīnār（税/军饷，估算/模拟；W6待核）';
-const MANN = 'mann（谷粮，估算/模拟；W6待核）';
+const DINAR = 'dīnār（税/军饷，估算/模拟；W9 校准口径）';
+const MANN = 'mann（谷粮，估算/模拟；W9 校准口径）';
 export const SEAT_PACK = {
   seat: {
     id: 'seat.west-asia-north-africa.seljuk',
@@ -86,7 +86,7 @@ export const SEAT_PACK = {
       { label: 'Hugh Kennedy, The Prophet and the Age of the Caliphates: The Islamic Near East from the Sixth to the Eleventh Century (3rd ed., Routledge, 2016)', note: '阿拔斯 哈里发/布 韦 希/塞尔柱 兴 起/巴格达；11c。' },
       { label: 'A. K. S. Lambton, Continuity and Change in Medieval Persia: Aspects of Administrative, Economic and Social History, 11th–14th Century (Bibliotheca Persica, 1988)', note: '伊克塔/税 收/农 民/迪赫坎/波斯 行政；后起。' },
       { label: 'Niẓām al-Mulk, Siyar al-Mulūk / The Book of Government, or Rules for Kings (trans. Hubert Darke, 1960; repr. Routledge, 2002)', note: '尼扎姆·穆尔克 维齐尔/治 术/伊克塔/乌里玛/马德拉萨（后起 1092 前）；后起。' },
-      { label: 'Clifford Edmund Bosworth, "Niẓām al-Mulk", in Encyclopaedia of Islam, New Edition (Brill)', note: '尼扎姆·穆尔克/尼扎米亚/马德拉萨/维齐尔 制度（后起）；后起。' },
+      { label: 'Clifford Edmund Bosworth, "Niẓām al-Mulk", in Encyclopaedia of Islam, New Edition (Brill)', note: '尼扎姆·穆尔克/尼扎米亚/马德拉萨/维齐尔 制度（后起）；后起。；成书/年代待考；W11 书目补全' },
     ],
     evidence: [
       { id: 'ev.seljuk.dossier.1037', statement: '1037 图格鲁勒/恰格里 贝格 初兴 呼罗珊/尼沙普尔；土库曼 乌古斯/苏丹—埃米尔/伊克塔/波斯 维齐尔/乌里玛/迪赫坎/农民；非 帝国 全盛。', evidence_status: 'debated', source_refs: ['Bosworth 1968', 'Bosworth 1996', 'Kennedy 2016'] },
@@ -115,7 +115,7 @@ export const SEAT_PACK = {
     key_debates: ['图格鲁勒/恰格里 贝格 初兴 1037 年代/头衔/土库曼 部族 关 系', '伊克塔 性 质/早期 形 制/税收 权/军 事 服 役', '土库曼 游 牧 与 波斯/两河 定居 社 会 关 系', '乌里玛/苏菲/尼扎姆·穆尔克/尼扎米亚 马德拉萨 关 系/影 响', '1040 丹丹坎/1055 巴格达/1071 曼齐刻尔特/1072 马利克沙 评价（后起）', '塞尔柱 在 伊 斯 兰/伊朗/突 厥 历 史 叙 事 中的 定位'],
     sensitivity_notes: ['伊 斯 兰/逊 尼/苏 菲/乌 里 玛/土 库 曼：不 本 质 化/不 写 “狂 热/野 蛮/暴 政”', '农 民/村 社/低 阶 层/妇 女/奴 隶：不 猎 奇/不 忽 视 主 体 性', '土 库 曼 游 牧/定 居 关 系：不 写 “落 后/破 坏 单 一”；不 把 游 牧 与 定 居 二 元 本 质 化', '拜 占 庭/安 纳 托 利 亚/罗 姆 苏 丹/十 字 军/蒙 古：不 煽 动/不 单 一 归 因', '图 格 鲁 勒/恰 格 里 贝 格/阿 尔 普·阿 尔 斯 兰/马 利 克 沙/尼 扎 姆·穆 尔 克 人 物/年 代 争 议：不 写 死'],
     avoid_list: ['1040 丹丹坎/1055 巴格达/1063 阿尔普·阿尔斯兰/1071 曼齐刻尔特/1072 马利克沙/尼扎姆·穆尔克/尼扎米亚 1065+/罗姆苏丹 1077/花剌子模/蒙古 在1037 已 发生', '帝 国 全 盛/东 方 专 制/绝 对 独 断/突 厥 野 蛮/伊 斯 兰 狂 热/游 牧 破 坏 单 一/封 建 停 滞', '伊 克 塔=单一 封 建/奴 隶 制/现代 官 僚', '土 库 曼/农 民/村 社/低 阶 层/妇 女/奴 隶=同质 被 动 落 后', '苏 丹=绝对 独 断', '1037 人口/产量/税 额 精 确 数 值（估算/争议）'],
-    notes: 'W6 同批 试 点；只覆盖 entry_year 1037；1040 丹丹坎/1055 巴格达/1071 曼齐刻尔特/1072 马利克沙/尼扎姆·穆尔克/尼扎米亚/罗姆苏丹/花剌子模/蒙古 后起（条件性）。数值 为 估算/模拟（W6待核）。反 “帝 国 全 盛/东 方 专 制/游 牧 破 坏 单 一”。',
+    notes: 'W6 同批 试 点；只覆盖 entry_year 1037；1040 丹丹坎/1055 巴格达/1071 曼齐刻尔特/1072 马利克沙/尼扎姆·穆尔克/尼扎米亚/罗姆苏丹/花剌子模/蒙古 后起（条件性）。数值 为 估算/模拟（W9 校准口径）。反 “帝 国 全 盛/东 方 专 制/游 牧 破 坏 单 一”。',
   },
   objects: {
     actors: [
@@ -190,7 +190,7 @@ export const SEAT_PACK = {
         fields: { possession_control: '土地多由村社/迪赫坎/农民 持有/使用；苏丹/埃米尔 主张 税 收 权/伊克塔 分封；伊克塔 非 单 一 封 地/私 有', labor_coercion_consent: '税/租/劳 役/兵 役 与 村社/迪赫坎 中 介 混 合；非 纯 强 制；奴 隶/依 附 存 在', surplus_extraction: '谷 物/税/租/货 币 从 农民/迪 赫 坎 流 向 伊 克 塔 持 有 者/苏 丹/埃 米 尔/军 队；军 饷/战 利', exchange_credit_redistribution: '伊 克 塔 税 收/军 饷/赐 赠/瓦 克 夫 再 分 配 部 分；市 场/商 贸/钱 币（后 起/部 分）', membership_exit: '农 民/村 社 迁 徙/逃 匿/逃 税/依 附 迪 赫 坎/苏 菲 道 堂；伊 克 塔 持 有 者 调 任/叛 乱', legitimation_opposition: '苏 丹/埃 米 尔/乌 里 玛 以 沙 里 亚/伊 克 塔/保 护/军 功 正 当 化；农 民/迪 赫 坎 抗 税/抗 租/逃 匿 挑 战' },
         terms: ['苏丹/埃米尔：伊克塔 分封/军饷/保护/税 收 权；军 事 服 役/忠 诚/上 交', '伊克塔 持有者：税 收/伊 克 塔/军饷；征 收/军 役/上 交/军 队', '迪赫坎/村社：征 收 中 介/税租 分 成/自 治/地 位；上 交/军 役/合 作', '农民/村社/低 阶层/妇女/奴隶：劳 动/谷 物/税/租；保护/信 仰/生 计（部 分）'],
         predominance: { status: '结构性/区域差异（呼罗珊/伊朗 高原/两 河；1037 初兴）', basis: '波斯/阿拉伯 编年（后起）/铭文/钱币/研究；1037 数据 有限/争议；伊克塔 非 单一 模式' },
-        settlement: { region: 'OZ-06', register: 'iqta_dinar', rates: { extraction: 0.2, incentive: 0.5, coercion: 0.2 }, requires: ['fact.seljuk.iqta_revenue'], note: '模拟：伊克塔 税/租/军 饷 约占 农 业 产 出 二 成（估算；W6待核）；以 iqta_dinar 计；非 精确 税率。' },
+        settlement: { region: 'OZ-06', register: 'iqta_dinar', rates: { extraction: 0.2, incentive: 0.5, coercion: 0.2 }, requires: ['fact.seljuk.iqta_revenue'], note: '模拟：伊克塔 税/租/军 饷 约占 农 业 产 出 二 成（估算；W9 校准口径）；以 iqta_dinar 计；非 精确 税率。' },
         coexistence: '与 乌里玛/苏菲 瓦 克 夫/赐 赠、迪赫坎 自 治、商 贸/市 场 并 存；伊 克 塔 与 迪 赫 坎/村 社 互 赖 又 争 资 源。',
         reversal_paths: ['税/租/军 饷 过 重/歉 收 → 逃 匿/抗 税/抗 租/迪 赫 坎 抵 抗', '苏 丹/埃 米 尔 争 伊 克 塔/军 饷 → 土 库 曼 埃 米 尔 叛 乱/军 队 不 稳', '1040 丹 丹 坎/1055 巴 格 达/1072 马 利 克 沙（后 起）→ 伊 克 塔/税 收 变 化', '花 剌 子 模/蒙 古（后 起）→ 伊 克 塔/农 业 破 坏/调 整'],
         recent_changes: ['1037 图格鲁勒/恰格里 贝格 初兴 → 伊克塔/税 收/军 队', '1040 丹 丹 坎/1055 巴 格 达（后起）→ 苏 丹 霸 权/伊 克 塔 扩 张', '1071 曼 齐 刻 尔 特/1072 马 利 克 沙/尼 扎 姆·穆 尔 克/尼 扎 米 亚（后起）→ 伊 克 塔/税 制/马 德 拉 萨 变 化'],
@@ -202,7 +202,7 @@ export const SEAT_PACK = {
         fields: { possession_control: '农 业 土 地 由 村 社/迪 赫 坎/农 民 持 有/使 用；土 库 曼 部 族 追 求 牧 场/战 利/分 封；苏 丹/埃 米 尔 主 张 上 级 权/税 收', labor_coercion_consent: '谷 粮/劳 役/兵 役 与 村 社/家 庭 义 务 混 合；非 纯 强 制；土 库 曼 部 族 役 使/奴 隶/依 附 部 分', surplus_extraction: '谷 物/劳 力 从 村 社/农 民 流 向 迪 赫 坎/伊 克 塔 持 有 者/苏 丹/土 库 曼 部 族/乌 里 玛 苏 菲（瓦 克 夫/供 养）', exchange_credit_redistribution: '村 社 谷 仓/再 分 配/宗 教 慈 善 部 分；市 场/钱 币 化（后 起/部 分）', membership_exit: '农 民/村 社 迁 徙/逃 匿/逃 税/依 附 迪 赫 坎/道 堂', legitimation_opposition: '苏 丹/乌 里 玛/苏 菲/迪 赫 坎 以 保 护/沙 里 亚/习 俗 正 当 化；抗 税/抗 租/逃 匿/不 合 作/土 库 曼 部 族 冲 突 挑 战' },
         terms: ['土 库 曼 部 族/埃 米 尔：牧 场/战 利/分 封/军 饷；服 役/忠 诚', '苏 丹/伊 克 塔 持 有 者：税 收/谷 粮/军 粮/劳役；分 封/军 饷/保 护', '迪 赫 坎/村 社/农民：土 地/谷 物/劳 力/税 租；保护/信 仰/生 计（部 分）', '乌 里 玛/苏 菲：瓦 克 夫/供 养/谷 粮；祝 福/调 解/正 统'],
         predominance: { status: '结构性/区域差异（呼罗珊/伊朗 高原/两 河；1037 初兴；游 牧—定 居 交 织）', basis: '波斯/阿拉伯 编年（后起）/维齐尔 文书/铭文/钱币/研究；1037 数据 有限' },
-        settlement: { region: 'OZ-06', register: 'grain_mann', rates: { extraction: 0.18, incentive: 0.5, coercion: 0.22 }, requires: ['fact.seljuk.tughril_1037', 'fact.seljuk.turkmen_pastoral'], note: '模拟：谷 粮 税/租/供 养 约占 村 社 产 出 一 成 八（估算；W6待核）；以 grain_mann 计；非 精确 税率。' },
+        settlement: { region: 'OZ-06', register: 'grain_mann', rates: { extraction: 0.18, incentive: 0.5, coercion: 0.22 }, requires: ['fact.seljuk.tughril_1037', 'fact.seljuk.turkmen_pastoral'], note: '模拟：谷 粮 税/租/供 养 约占 村 社 产 出 一 成 八（估算；W9 校准口径）；以 grain_mann 计；非 精确 税率。' },
         coexistence: '与 伊 克 塔 税 收、乌 里 玛/苏 菲 瓦 克 夫、迪 赫 坎 自 治 并 行；土 库 曼 部 族/定 居 农 民 交 织/张 力。',
         reversal_paths: ['税/租/劳役 过 重/歉 收 → 逃 匿/抗 税/抗 租', '土 库 曼 部 族 过 度 索 取/掠 夺 → 农 民/迪 赫 坎 抵 抗', '1040/1055/1072（后起）→ 税 收/伊 克 塔/农 业 变 化', '花 剌 子 模/蒙 古（后起）→ 农 业/城 市 破 坏 调 整'],
         recent_changes: ['1037 初兴 → 谷 粮/税/军 粮 需 求', '1040 丹 丹 坎/1055 巴 格 达（后起）→ 战 利/税 收/伊 克 塔 变 化', '1071/1072 马利克沙/尼扎姆·穆尔克/尼扎米亚（后起）→ 农 业/税 制/马 德 拉 萨 变 化'],
@@ -214,7 +214,7 @@ export const SEAT_PACK = {
         fields: { possession_control: '苏丹/埃 米 尔/维齐尔/信 众 赐 赠 瓦 克 夫/土 地/道 堂/马 德 拉 萨/供 养 给 乌 里 玛/苏 菲；宗 教 机 构 持 有/管 理；信 众 捐 赠', labor_coercion_consent: '供 养/捐 赠/瓦 克 夫 与 信 仰/互 惠 混 合；非 纯 强 制；道 堂/马 德 拉 萨 奴 仆/依 附 部 分', surplus_extraction: '谷 粮/金/布/土 地 从 苏 丹/土 库 曼 埃 米 尔/维 齐 尔/信 众 流 向 乌 里 玛/苏 菲/卡 迪/道 堂/马 德 拉 萨；瓦 克 夫/赐 赠/供 养', exchange_credit_redistribution: '道 堂/马 德 拉 萨 再 分 配 食 物/救 济/教 育/调 解 部 分；正 统/知 识/调 解 与 物 质 支 持 交 换', membership_exit: '乌 里 玛/苏 菲 可 转 向 其 他 苏 丹/道 堂/地 区；信 众 可 转 向 其 他 信 仰/道 堂', legitimation_opposition: '沙 里 亚/苏 菲 修 行/正 统/调 解 为 苏 丹/维 齐 尔/埃 米 尔 正 当 化；苏 丹/维 齐 尔 与 乌 里 玛/苏 菲 争 瓦 克 夫/影 响/自 治；乌 里 玛 与 苏 菲 张 力' },
         terms: ['苏 丹/维齐尔/埃米尔：瓦 克 夫/土 地/赐 赠/供 养/庇 护；沙 里 亚/苏 菲 正 统/调 解/教 育/祝 福', '乌 里 玛/苏菲/卡迪：法 学/苏 菲 修 行/道 堂/马 德 拉 萨/调 解/知 识；瓦 克 夫/供 养/信 众', '信 众/商 人/妇 女/地 方 社 群：捐 赠/道 堂/礼 拜/教 育；信 仰/调 解/归 属/医 疗（部 分）', '迪 赫 坎/地 方 首 领：捐 赠/支 持 苏 菲 道 堂/乌 里 玛；地 位/正 统/调 解/合 作'],
         predominance: { status: '结构性/重要（苏丹/维齐尔—乌里玛/苏菲 互 赖；1037 初 兴/后 起 更 盛）', basis: '波斯/阿拉伯 编年（后起）/苏菲 圣 传（后起）/道 堂 遗 址/研究；1037 数据 有限' },
-        settlement: { region: 'OZ-06', register: 'grain_mann', rates: { extraction: 0.08, incentive: 0.8, coercion: 0.05 }, requires: ['fact.seljuk.sunni_ulama'], note: '模拟：瓦 克 夫/赐 赠/供 养 约占 谷 粮 产 出 一 成 不 到（估算；W6待核）；以 grain_mann 计。' },
+        settlement: { region: 'OZ-06', register: 'grain_mann', rates: { extraction: 0.08, incentive: 0.8, coercion: 0.05 }, requires: ['fact.seljuk.sunni_ulama'], note: '模拟：瓦 克 夫/赐 赠/供 养 约占 谷 粮 产 出 一 成 不 到（估算；W9 校准口径）；以 grain_mann 计。' },
         coexistence: '与 伊 克 塔/迪 赫 坎、地 方 信 仰/习 俗/苏 菲/乌 里 玛/卡 迪 并 存/交 织；苏 菲 与 乌 里 玛 有 张 力/互 渗。',
         reversal_paths: ['苏 丹/维 齐 尔 削 瓦 克 夫/道 堂/马 德 拉 萨 → 乌 里 玛/苏 菲 不 满/反 抗', '乌 里 玛/苏 菲 派 系/道 堂/马 德 拉 萨 竞 争 → 分 裂/流 失', '宗 教 政 策 强 硬/改 宗 压 力 → 地 方 信 众/多 元 社 群 抵 抗', '战 乱/掠 夺/旱 涝 → 道 堂/马 德 拉 萨 衰 败'],
         recent_changes: ['1037 初兴 → 苏 丹 庇 护 乌 里 玛/苏 菲；道 堂/马 德 拉 萨 后 起', '1065+ 尼 扎 米 亚/尼 扎 姆·穆 尔 克（后起）→ 马 德 拉 萨/法 学 制 度 化', '1072 马 利 克 沙/1071 曼 齐 刻 尔 特/花 剌 子 模/蒙 古（后起）→ 宗 教 政 策/瓦 克 夫 变 化'],
@@ -457,7 +457,7 @@ export const SEAT_PACK = {
         id: 'outcome.seljuk.raiyat_burden', who_orders: ['actor.seljuk.sultan_tughril_turkmens', 'actor.seljuk.persian_vizier_bureaucracy', '苏 丹/土 库 曼 埃 米 尔/伊 克 塔 持 有 者 上 层/乌 里 玛/苏 菲'], who_executes: ['actor.seljuk.sultan_tughril_turkmens', '苏 丹 宫 廷/土 库 曼 埃 米 尔/军 队/伊 克 塔 持 有 者', 'actor.seljuk.persian_vizier_bureaucracy', 'actor.seljuk.sedentary_peasants_raiyat（迪 赫 坎 中 介 部 分）', 'actor.seljuk.ulama_madrasa_sufis（瓦 克 夫/调 解 部 分）'],
         who_bears: ['actor.seljuk.sedentary_peasants_raiyat', '农 民/村 社/工 匠/低 阶 层/妇 女/儿 童/奴 隶', '迪 赫 坎/地 方 首 领 下 层/土 库 曼 部 族 下 层（部 分/战 争/抵 抗）'],
         harms: ['税/租/军 粮/劳 役/兵 役 负担 落 农 民/村 社/工 匠/低 阶 层', '伊 克 塔 持 有 者/迪 赫 坎/苏 丹/土 库 曼 埃 米 尔 上 层 的 土 地/税 租/军 饷 成 本 转 嫁 农 民/村 社；低 阶 层/妇 女/儿 童/奴 隶 被 边 缘/征 劳 役', '地 方 信 仰/多 元 社 群/地 方 精 英 被 边 缘/改 宗 压 力（部 分）', '迪 赫 坎/地 方 首 领 自 治 受 侵/战 争/抵 抗（部 分）', '1040 丹 丹 坎/1055 巴 格 达/1071 曼 齐 刻 尔 特/1072 马 利 克 沙/尼 扎 米 亚/罗 姆 苏 丹/花 剌 子 模/蒙 古 后 起 成 本（条 件 性）'],
-        magnitude: { basis: '1037 塞 尔 柱 初 兴；税/租/军 粮/人 口 的 量 级 无 统 计；按 编 年/铭 文/钱 币/研 究 估 算；W6 待 核。' },
+        magnitude: { basis: '1037 塞 尔 柱 初 兴；税/租/军 粮/人 口 的 量 级 无 统 计；按 编 年/铭 文/钱 币/研 究 估 算；W9 校准口径。' },
         distribution: '按 阶 层/部 族/社 群/性 别/地 区/苏 丹—土 库 曼 埃 米 尔—伊 克 塔 持 有 者—迪 赫 坎—农 民 分 层：苏 丹/土 库 曼 埃 米 尔/伊 克 塔 持 有 者/迪 赫 坎 上 层/波 斯 维 齐 尔/乌 里 玛/苏 菲 得 税 租/军 饷/伊 克 塔/瓦 克 夫/正 统；农 民/村 社/工 匠/低 阶 层/妇 女/儿 童/奴 隶 承 担 税/租/军 粮/劳 役/兵 役 且 多 被 排 除 于 权 力/知 识。',
         text_concise: '1037 塞 尔 柱 初 兴 的 成 本 落 农 民/村 社/工 匠/低 阶 层/妇 女/奴 隶；苏 丹/土 库 曼 埃 米 尔/伊 克 塔 持 有 者/迪 赫 坎/波 斯 维 齐 尔/乌 里 玛/苏 菲 得 税 租/军 饷/瓦 克 夫/正 统；1040 丹 丹 坎/1055 巴 格 达/1071 曼 齐 刻 尔 特/1072 马 利 克 沙/尼 扎 米 亚/罗 姆 苏 丹/蒙 古 为 后 起 条 件 性。',
         text_explicit: '1037 图 格 鲁 勒 贝 格/恰 格 里 贝 格 初 兴 呼 罗 珊/尼 沙 普 尔；苏 丹/土 库 曼 埃 米 尔/伊 克 塔 持 有 者/波 斯 维 齐 尔/文 书/乌 里 玛/苏 菲/卡 迪/迪 赫 坎/农 民 共 构 初 兴 秩 序；农 民/村 社/工 匠/低 阶 层/妇 女/儿 童/奴 隶 承 担 税/租/军 粮/劳 役/兵 役；土 库 曼 游 牧/定 居 农 民/波 斯 文 书 交 织；乌 里 玛 与 苏 菲 有 张 力/互 渗；地 方 信 仰/多 元 社 群 并 存/交 织/部 分 被 边 缘；1040 丹 丹 坎/1055 巴 格 达/阿 拔 斯 保 护/1063 阿 尔 普·阿 尔 斯 兰/1071 曼 齐 刻 尔 特/1072 马 利 克 沙/尼 扎 姆·穆 尔 克/尼 扎 米 亚 1065+/罗 姆 苏 丹 1077/花 剌 子 模/蒙 古 为 后 起（条 件 性）；非 固 定/必 然 结 果；不 写 帝 国 全 盛/东 方 专 制/绝 对 独 断/突 厥 野 蛮/宗 教 狂 热/封 建 停 滞。',
@@ -475,12 +475,12 @@ export const SEAT_PACK = {
       { id: 'fact.seljuk.turkmen_pastoral', region_id: 'OZ-06', domain: '土 库 曼 乌 古 斯 部 族/牧 场/部 族 习 惯/牧 人/部 族 大 会', aspect: 'organization', statement: '1037 前 后 土 库 曼 乌 古 斯 部 族/牧 场/畜 群/部 族 大 会/世 系/战 利；图 格 鲁 勒/恰 格 里 贝 格 与 部 族 联 盟；游 牧 与 波 斯/两 河 定 居 社 会/伊 斯 兰/文 书 交 织/张 力；非 单 一 “野 蛮/落 后/破 坏 单 一/纯 血 统”。', evidence: '编 年（后起）/世 系/史 诗（后起）/考 古/研 究；1037 土 库 曼 自 述 缺。', carrier: ['土 库 曼 部 族/埃 米 尔/乌 古 斯 首 领/战 士', '牧 人/妇 女/家 族/部 族 长 老（部 分）'], constraint: '游 牧/定 居 互 动/合 作/冲 突 复 杂；部 族 内 部 差 异/阶 层/性 别 差 异；受 苏 丹/埃 米 尔/定 居 社 会 影 响。', trend: { direction: 'stable', evidence: '1037 土 库 曼 乌 古 斯/部 族 联 盟 初 兴；后 起 定 居/伊 斯 兰/波 斯 化（条 件 性）。' }, valid_from: 1037, valid_to: 1070, sources: ['Bosworth 1968', 'Bosworth 1996', 'Lambton 1988'], notes: '不 写“野 蛮/落 后/破 坏 单 一/单 一 民 族/纯 血 统”；土 库 曼 有 文 化/主 体 性；游 牧—定 居 关 系 复 杂。' },
     ],
     registers: [
-      { region: 'OZ-06', register: 'iqta_dinar', value: 600000, unit: DINAR, year: 1037, note: '1037 塞 尔 柱 伊 克 塔/税 租/军 饷（dīnār；估 算/模 拟；W6待核）；非 统 计。' },
-      { region: 'OZ-06', register: 'grain_mann', value: 250000, unit: MANN, year: 1037, note: '1037 塞 尔 柱 谷 粮/税/供 养（mann；估 算/模 拟；W6待核）；非 统 计。' },
+      { region: 'OZ-06', register: 'iqta_dinar', value: 600000, unit: DINAR, year: 1037, note: '1037 塞 尔 柱 伊 克 塔/税 租/军 饷（dīnār；估 算/模 拟；W9 校准口径）；非 统 计。' },
+      { region: 'OZ-06', register: 'grain_mann', value: 250000, unit: MANN, year: 1037, note: '1037 塞 尔 柱 谷 粮/税/供 养（mann；估 算/模 拟；W9 校准口径）；非 统 计。' },
     ],
     flows: [
-      { id: 'flow.seljuk.iqta_revenue', region: 'OZ-06', register: 'iqta_dinar', op: 'add', value: 25000, unit: DINAR, requires: ['fact.seljuk.iqta_revenue'], startYear: 1037, endYear: 1100, note: '1037—1100 伊 克 塔 税 收/军 饷 流 转（dīnār；估 算/模 拟；W6待核）；与 registers 同 名 同 单 位。' },
-      { id: 'flow.seljuk.grain_harvest', region: 'OZ-06', register: 'grain_mann', op: 'add', value: 4000, unit: MANN, requires: ['fact.seljuk.iqta_revenue', 'fact.seljuk.tughril_1037'], startYear: 1037, endYear: 1100, note: '1037—1100 谷 粮/税/军 粮 流 转（mann；估 算/模 拟；W6待核）；与 registers 同 名 同 单 位。' },
+      { id: 'flow.seljuk.iqta_revenue', region: 'OZ-06', register: 'iqta_dinar', op: 'add', value: 25000, unit: DINAR, requires: ['fact.seljuk.iqta_revenue'], startYear: 1037, endYear: 1100, note: '1037—1100 伊 克 塔 税 收/军 饷 流 转（dīnār；估 算/模 拟；W9 校准口径）；与 registers 同 名 同 单 位。' },
+      { id: 'flow.seljuk.grain_harvest', region: 'OZ-06', register: 'grain_mann', op: 'add', value: 4000, unit: MANN, requires: ['fact.seljuk.iqta_revenue', 'fact.seljuk.tughril_1037'], startYear: 1037, endYear: 1100, note: '1037—1100 谷 粮/税/军 粮 流 转（mann；估 算/模 拟；W9 校准口径）；与 registers 同 名 同 单 位。' },
     ],
     conditions: {
       seljuk_sultan_order_holds: true,

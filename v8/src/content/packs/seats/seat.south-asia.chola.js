@@ -1,8 +1,8 @@
 // W5 席位包：seat.south-asia.chola（朱罗初兴/维杰亚拉亚—坦贾武尔 850，B3/E4）
 // 契约：v8/docs/W2-CONTENT.md、W4.md §1、W5.md §1；canonical entryYears [850]，本包取 850（传统纪年；Vijayalaya 约 848/850 占 Thanjavur 有争议）。
 // 时点：约850 朱罗 初兴；Rajaraja I（985—1014）/Rajendra I（1014—1044）/三佛齐 远征 1025/锡兰/朱罗—遮娄其 战争/大庙 均为 条件性 后续。
-const PADDY = 'kalam（稻谷，估算/模拟；W6待核）';
-const SPICE = '包（胡椒/香料/棉布 海贸，估算/模拟；W6待核）';
+const PADDY = 'kalam（稻谷，估算/模拟；W9 校准口径）';
+const SPICE = '包（胡椒/香料/棉布 海贸，估算/模拟；W9 校准口径）';
 export const SEAT_PACK = {
   seat: {
     id: 'seat.south-asia.chola',
@@ -152,7 +152,7 @@ export const SEAT_PACK = {
     key_debates: ['Vijayalaya 848/850 攻占 Thanjavur 年代/性质', '寺庙 土地 赐赠/庙产/村社 的 性质（“寺庙 主导/封建/再分配” 之争）', '瓦尔那/阇提/韦拉拉/低瓦尔那 的 固化 程度', '海贸 规模/行会/三佛齐 远征 性质', 'Rajaraja I/Rajendra I 年代/大庙/行政 铭刻 的 评价', '南印度 身份/种姓 政治 对 中世纪 的 挪用'],
     sensitivity_notes: ['瓦尔那/阇提/种姓 的 污名/暴力：不美化、不自然化、不当作“印度 本质”', '女性/寡妇/女 虔信 者/女 奴：不猎奇/不本质化', '低瓦尔那/首陀罗/奴隶/渔民：不写“不洁/落后/懒惰”', '泰米尔/梵语/达罗毗荼 身份 政治：不作 本质化/种族化', '寺庙/湿婆/毗湿奴/虔信：不写“迷信/多神 落后”或“印度教 单一”', '三佛齐 远征/海权：不写“印度 海权 自古 霸权/帝国主义”', '人物/年代 争议：不写死', '现代 泰米尔 民族 运动/政治：不投射 到 约850'],
     avoid_list: ['Rajaraja I/Rajendra I/大庙/三佛齐 1025/锡兰 远征 在约850 已发生', '印度 停滞/精神性/无 海权/种姓 单一/东方 专制', '寺庙=纯 封建/纯 慈善/单一 压迫者', '瓦尔那/阇提=种姓 一成不变/本质', '海贸=自由 市场/资本主义/外来 主导', '泰米尔 虔信=印度教 单一/本质', '王=全能/绝对；村社=完全 自治/民主', '小农/佃农/低瓦尔那/妇女/奴隶=同质 被动', '约850 人口/产量/税/租 的 精确 数值'],
-    notes: 'W5 试点；只覆盖 entry_year 850；Rajaraja I/Rajendra I/三佛齐 远征 为 条件性 后续。数值 为 估算/模拟（W6待核）。反“印度 停滞/种姓 单一/无 海权”。',
+    notes: 'W5 试点；只覆盖 entry_year 850；Rajaraja I/Rajendra I/三佛齐 远征 为 条件性 后续。数值 为 估算/模拟（W9 校准口径）。反“印度 停滞/种姓 单一/无 海权”。',
   },
   objects: {
     actors: [
@@ -227,7 +227,7 @@ export const SEAT_PACK = {
         fields: { possession_control: '王/村社 赐赠 土地 给 寺庙/婆罗门；寺庙 持有/管理/出租；村社 耕作/习惯 权；绝对 私有 有限', labor_coercion_consent: '佃农/低瓦尔那/劳役 与 租佃 混合；非 纯 强制；寺庙 以 祭仪/救济/身份 吸 引 虔信/依附', surplus_extraction: '租/稻谷/劳役/金/牛/灯 从 村社/佃农 流向 寺庙/婆罗门；王 得 祭仪/正当性/文书', exchange_credit_redistribution: '寺庙 再分配 祭品/食物/救济/学校/医 疗 部分；稻谷/金 存 庙产', membership_exit: '村社/佃农 迁移/逃亡/依附 寺庙/其他 土地；寺庙 成员/学徒 可 转 寺庙', legitimation_opposition: '祭仪/神圣 正当性/王 赐赠 正当化 王权；村社/佃农 抗租/逃匿/诉讼；王/寺庙 争 土地/免税' },
         terms: ['王/村社：土地/金/牛/灯 赐赠；寺庙 祭仪/祝福/文书 回报', '寺庙/婆罗门：祭仪/知识/学校/救济；接受 土地/租/劳役/金', '佃农/低瓦尔那/工匠/渔民：租/劳役/税 与 村社/寺庙 互赖', '王：以 赐赠 换 寺庙/婆罗门 正当性/铭文 记 忆/祭仪 服务'],
         predominance: { status: '结构性/区域差异（Kaveri delta 寺庙 密集；约850 初兴/后 鼎盛）', basis: '泰米尔 铭文/寺庙 建筑/铜像/庙产 记录；后起 编年；考古 间接；无 单一 “寺庙 主导” 模式' },
-        settlement: { region: 'OZ-04', register: 'paddy_kalam', rates: { extraction: 0.15, incentive: 0.6, coercion: 0.1 }, requires: ['fact.chola.temple_order'], note: '模拟：寺庙 租/税 约占 村社 稻谷 产出 一成五（估算；W6待核）；以 paddy_kalam 计；非 精确 税率。' },
+        settlement: { region: 'OZ-04', register: 'paddy_kalam', rates: { extraction: 0.15, incentive: 0.6, coercion: 0.1 }, requires: ['fact.chola.temple_order'], note: '模拟：寺庙 租/税 约占 村社 稻谷 产出 一成五（估算；W9 校准口径）；以 paddy_kalam 计；非 精确 税率。' },
         coexistence: '与 村社 议会 税/王 税 并行；寺庙 土地 可能 免税/减税（条件性）；海商/商人 捐赠/贸易 交织。',
         reversal_paths: ['王/村社 收回 土地/免税 → 寺庙 资源 减少/冲突', '寺庙 管理 腐败/租 过重 → 佃农 抗租/逃匿', '战乱/掠夺/旱涝 → 庙产 毁/租 减', '虔信 运动/新 寺庙 → 捐赠 分流'],
         recent_changes: ['泰米尔 虔信（bhakti，7—9c）诗歌 → 寺庙 网络/王 庇护 扩张', '海贸 初兴 → 商人/行会 捐赠/信用/港口', '王 集权/铭刻 官僚 化（后起 Rajaraja I）→ 寺庙 管理 更 官僚/铭文 化'],
@@ -239,7 +239,7 @@ export const SEAT_PACK = {
         fields: { possession_control: '村社 土地 多 由 韦拉拉/小农/家庭 持有/使用；王/寺庙 主张 上级 权/税/租；村社 议会 管理 水/公地/习惯', labor_coercion_consent: '税/租/劳役 与 村社 自治/家长 制 混合；非 纯 奴役；依附/债权/低瓦尔那 劳役 存在', surplus_extraction: '稻谷/金/劳力 从 小农/佃农/低瓦尔那 流向 王/寺庙/地方 首领；村社 议会 留 部分 公共 用途', exchange_credit_redistribution: '村社 公共 谷 仓/寺庙/节庆/再分配 部分；市场/海贸 部分 商品 货币 化', membership_exit: '村社 成员 资格 与 瓦尔那/土地/家庭 交织；小农/佃农/低瓦尔那 迁移/逃亡/依附 存在', legitimation_opposition: '王/寺庙/村社 议会 以 祭仪/习惯/保护/文书 正 当化；抗税/抗租/诉讼/逃匿/不合作 挑战' },
         terms: ['王/寺庙：税/租/劳役/兵役；保护/司法/祭仪/水 利 部分', '村社 议会（ūr/sabhā/nāḍu）：自治/水/公地/纠纷 调解；上 交 税/租', '韦拉拉/小农/佃农：土地/劳动/税/租；村社 保护/身份', '低瓦尔那/工匠/渔民/奴隶/妇女：服务/劳动/受限 参与；被 排除 于 议会 资格（部分）'],
         predominance: { status: '结构性/区域差异（Kaveri delta 村社 议会 强；约850 前后）', basis: '泰米尔 铭文（税/租/议会/纠纷）/寺庙 记录；考古/聚落 间接；后起 研究 争议（“村社 自治/农民 社会”）' },
-        settlement: { region: 'OZ-04', register: 'paddy_kalam', rates: { extraction: 0.2, incentive: 0.5, coercion: 0.25 }, requires: ['fact.chola.kaveri_rice'], note: '模拟：王/寺庙/村社 税/租 约占 村社 稻谷 产出 二成（估算；W6待核）；以 paddy_kalam 计；非 精确 税率。' },
+        settlement: { region: 'OZ-04', register: 'paddy_kalam', rates: { extraction: 0.2, incentive: 0.5, coercion: 0.25 }, requires: ['fact.chola.kaveri_rice'], note: '模拟：王/寺庙/村社 税/租 约占 村社 稻谷 产出 二成（估算；W9 校准口径）；以 paddy_kalam 计；非 精确 税率。' },
         coexistence: '与 寺庙 土地 赐赠 关系 交织；王 税 与 寺庙 租/税 并行/重叠；海贸/商人 部分 现金/商品。',
         reversal_paths: ['税/租 过重/歉收 → 抗税/抗租/逃亡/诉讼', '王 集权/铭刻 官僚 化（后起）→ 村社 自治 缩小', '寺庙 土地 扩张 → 村社 可用 地/税 基 缩小', '战争/掠夺/旱涝 → 村社 破产/人口 流散'],
         recent_changes: ['寺庙/王 土地 赐赠 增 → 村社 税/租 结构 变化', '泰米尔 虔信/寺庙 网络 → 村社 捐赠/节庆/身份', '海贸/货币/市场 初兴 → 部分 商品 化/信用（条件性）'],
@@ -251,7 +251,7 @@ export const SEAT_PACK = {
         fields: { possession_control: '港口/商路 不 为 一方 独占；王/地方 首领 主张 港口/关税 权；海商 行会 有 自治 惯例（部分）', labor_coercion_consent: '船 员/水手/搬运/工匠 劳动 与 行会/商业 合作/契约；非 纯 强制；奴隶/债务 劳役 部分', surplus_extraction: '关税/港口 费/保护 费 从 贸易 流向 王/地方 首领；利润 流 向 海商/船主/行会', exchange_credit_redistribution: '胡椒/香料/棉布/稻米/宝石/象牙/木材 交换；信用/行会/使节；非 自由 市场/资本主义', membership_exit: '海商/船主 可 移 港/退出；行会 成员 资格/纠纷 调解；外来 商人 定居/混 居', legitimation_opposition: '王/地方 首领 以 保护/关税/使节 正 当化；海商 以 贸易/捐赠/信用 获得 地位；海盗/战争/关税 冲突' },
         terms: ['海商/船主：船/商品/信用/航海 知识/季风 航 线', '王/地方 首领：保护/港口/关税/通行/使节', '行会（Ayyāvoḷe/Anjuvannam? 后起/争议）：自治/纠纷/信用/代表', '寺庙/婆罗门：捐赠/庙产/信用/祝福（部分）；贸易 与 祭仪 互赖'],
         predominance: { status: '结构性/重要（约850 初兴；后 鼎盛；区域 差异）', basis: '泰米尔 铭文/港口 遗址/钱币/陶器/外来 文献（后）/海贸 研究；无 精确 统计' },
-        settlement: { region: 'OZ-04', register: 'spice_bales', rates: { extraction: 0.1, incentive: 0.7, coercion: 0.05 }, requires: ['fact.chola.maritime_trade'], note: '模拟：关税/港口 费 约占 海贸 商品 值 一成（估算；W6待核）；以 spice_bales 计；非 精确 税率。' },
+        settlement: { region: 'OZ-04', register: 'spice_bales', rates: { extraction: 0.1, incentive: 0.7, coercion: 0.05 }, requires: ['fact.chola.maritime_trade'], note: '模拟：关税/港口 费 约占 海贸 商品 值 一成（估算；W9 校准口径）；以 spice_bales 计；非 精确 税率。' },
         coexistence: '与 村社/寺庙 土地 关系 并行；海商 捐赠 寺庙/参与 祭仪；王/地方 首领 需 海商 关税/使节/声望。',
         reversal_paths: ['关税 过高/王 没收/战争 → 海商 转 港/减少', '海盗/封锁/季风/海难 → 贸易 中断', '竞争 港口/行会 → 价格/货源 变化', '王 集权/垄断（后起）→ 行会 自治 缩小'],
         recent_changes: ['Kaveri delta/Nagapattinam/马拉巴尔/锡兰/东南亚 贸易 初兴（后 鼎盛）', '行会/信用/使节 网络 形成（后起/条件性）', '中国/阿拉伯/波斯 贸易 联系 后起/条件性', '三佛齐 远征 1025（后起）→ 海权 格局 变化（条件性）'],
@@ -477,7 +477,7 @@ export const SEAT_PACK = {
       {
         id: 'outcome.chola.village_burden', who_orders: ['actor.chola.king_court', 'actor.chola.temple_brahmins', '王/宫廷/寺庙 上层'], who_executes: ['actor.chola.king_court', '王廷/地方 首领/村社 议会', 'actor.chola.temple_brahmins', '寺庙 管理/祭司', 'actor.chola.vellalar_villages'], who_bears: ['actor.chola.vellalar_villages', '小农/佃农/低瓦尔那/工匠/渔民/奴隶/妇女/儿童', 'actor.chola.tamil_maritime_merchants（关税 部分/条件性）'],
         harms: ['稻谷 租/税/劳役 负担 落 村社/小农/佃农', '寺庙 赐赠/庙产 的 租/税 成本 转嫁 村社；低瓦尔那/奴隶/妇女 被 排除/边缘', '瓦尔那/阇提/韦拉拉/村社 议会 资格 的 不平等（长期）', '海商/行会 的 关税/保护 成本（条件性）；海盗/战争 风险', 'Rajaraja I/Rajendra I 后起 集权/大庙/三佛齐 远征 的 成本（后起/条件性）'],
-        magnitude: { basis: '约850 朱罗 初兴；稻谷/租/税/劳役 的 量级 无 统计；按 铭文/考古/比较 估算；W6 待核。' },
+        magnitude: { basis: '约850 朱罗 初兴；稻谷/租/税/劳役 的 量级 无 统计；按 铭文/考古/比较 估算；W9 校准口径。' },
         distribution: '按 瓦尔那/阶层/性别/地区/王—寺庙—村社 分层：王/宫廷/寺庙/婆罗门/韦拉拉 上层 得 稻谷/租/税/祭仪/声望；小农/佃农/低瓦尔那/工匠/渔民/奴隶/妇女 承担 税/租/劳役 且 多 被 排除 于 议会/祭仪/知识。',
         text_concise: '约850 朱罗 初兴 的 王—寺庙—村社 秩序 成本 落 村社/小农/佃农/低瓦尔那/工匠/渔民/奴隶/妇女；寺庙 赐赠/海贸/王 正统 由 多方 互赖 但 不均；后起 Rajaraja I/三佛齐 远征 为 条件性。',
         text_explicit: '约850 朱罗 初兴（Vijayalaya 约848/850 攻占 Thanjavur；传统/争议），王/宫廷/寺庙/婆罗门 以 赐赠/祭仪/泰米尔 虔信/村社 议会 维持 王—寺庙—村社—海商 秩序；村社/韦拉拉/小农/佃农 出 稻谷/租/税/劳役；低瓦尔那/工匠/渔民/奴隶/妇女 被 排除 于 议会/祭仪/知识 并 承担 转嫁；海商/行会 以 关税/保护/捐赠 与 王/寺庙 互赖（条件性）；瓦尔那/阇提 固化 是 长期/未 完成 过程；Rajaraja I（985—1014）/Rajendra I（1014—1044）/大庙/三佛齐 远征 1025 为 后起（条件性）；非 固定/必然 结果。',
@@ -495,12 +495,12 @@ export const SEAT_PACK = {
       { id: 'fact.chola.maritime_trade', region_id: 'OZ-04', domain: 'Kaveri delta/Nagapattinam/马拉巴尔/锡兰/东南亚 海贸', aspect: 'land', statement: '约850 南印度 海贸 初兴（后 鼎盛）：Kaveri delta/Nagapattinam/马拉巴尔/锡兰/东南亚/中国；胡椒/香料/棉布/稻米/宝石/象牙/木材；海商/船主/行会/使节；非 自由 市场/资本主义/外来 主导。', evidence: '泰米尔 铭文/港口 遗址/钱币/陶器/外来 文献（后）/海贸 研究。', carrier: ['海商/船主/行会/使节', '王/地方 首领/港 官；外来 商人（后）'], constraint: '受 季风/海盗/战争/关税/港口 条件 制约；约850 初兴/区域 差异；三佛齐 远征 后起。', trend: { direction: 'improving', evidence: '约850 海贸 初兴；后 鼎盛；Rajendra I 三佛齐 远征 1025 后起（条件性）。' }, valid_from: 850, valid_to: 900, sources: ['Champakalakshmi 1996', 'Nilakanta Sastri 1955', 'Subbarayalu 2012'], notes: '不写“印度 无 海权/自由贸易/资本主义/外来 主导”；约850 初兴/区域 差异。' },
     ],
     registers: [
-      { region: 'OZ-04', register: 'paddy_kalam', value: 600000, unit: PADDY, year: 850, note: '约850 Kaveri delta/朱罗 核心 稻谷（kalam 容量；估算/模拟；W6待核）；非 统计。' },
-      { region: 'OZ-04', register: 'spice_bales', value: 12000, unit: SPICE, year: 850, note: '约850 南印度 海贸 商品（胡椒/香料/棉布；包；估算/模拟；W6待核）；初兴/区域 差异。' },
+      { region: 'OZ-04', register: 'paddy_kalam', value: 600000, unit: PADDY, year: 850, note: '约850 Kaveri delta/朱罗 核心 稻谷（kalam 容量；估算/模拟；W9 校准口径）；非 统计。' },
+      { region: 'OZ-04', register: 'spice_bales', value: 12000, unit: SPICE, year: 850, note: '约850 南印度 海贸 商品（胡椒/香料/棉布；包；估算/模拟；W9 校准口径）；初兴/区域 差异。' },
     ],
     flows: [
-      { id: 'flow.chola.rice_harvest', region: 'OZ-04', register: 'paddy_kalam', op: 'add', value: 8000, unit: PADDY, requires: ['fact.chola.kaveri_rice'], startYear: 850, endYear: 1000, note: '约850—1000 Kaveri 水系 稻作/村社 产出（估算/模拟；W6待核）；与 registers 同名同单位。' },
-      { id: 'flow.chola.spice_trade', region: 'OZ-04', register: 'spice_bales', op: 'add', value: 300, unit: SPICE, requires: ['fact.chola.maritime_trade'], startYear: 850, endYear: 1000, note: '约850 起 海贸 商品 流通（胡椒/香料/棉布；估算/模拟；W6待核）；初兴/后 鼎盛。' },
+      { id: 'flow.chola.rice_harvest', region: 'OZ-04', register: 'paddy_kalam', op: 'add', value: 8000, unit: PADDY, requires: ['fact.chola.kaveri_rice'], startYear: 850, endYear: 1000, note: '约850—1000 Kaveri 水系 稻作/村社 产出（估算/模拟；W9 校准口径）；与 registers 同名同单位。' },
+      { id: 'flow.chola.spice_trade', region: 'OZ-04', register: 'spice_bales', op: 'add', value: 300, unit: SPICE, requires: ['fact.chola.maritime_trade'], startYear: 850, endYear: 1000, note: '约850 起 海贸 商品 流通（胡椒/香料/棉布；估算/模拟；W9 校准口径）；初兴/后 鼎盛。' },
     ],
     conditions: {
       chola_temple_order_holds: true,

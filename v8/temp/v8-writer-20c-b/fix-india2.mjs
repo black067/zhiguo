@@ -1,0 +1,10 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+const f = 'src/content/extension/20c/seats/seat.20c.south-asia.india-colonial-1919.js';
+const p = JSON.parse(readFileSync(f, 'utf8').match(/export const EXT20_SEAT = ([\s\S]*);\nexport default/)[1]);
+const d = p.dossier;
+const ids = p.objects.currents.map((c) => c.id);
+console.log('current ids', ids.join(','));
+const notes = ['自治/不合作/国大党/甘地：1919 入场即具。', '基拉法特/哈里发/穆斯林联盟：1919 入场即具。', '阿姆利则/罗拉特法/抗议：1919 入场即具。'];
+d.names = { endonym: '英属印度（British Raj）—1919', exonyms: ['British India', '英属印度', 'Indian Empire（英方用语）'], period: '1919—（本席入局 1919；1930—34 不合作/1942 退出印度/1947 独立分治为后续）' };
+d.currents_by_era = ids.map((id, i) => ({ era: 'EXT20', year_start: 1919, year_end: 1930, current_ref: id, note: notes[i] || '1919 入场即具。' }));
+writeFileSync(f, 'export const EXT20_SEAT = ' + JSON.stringify(p, null, 1) + ';\nexport default EXT20_SEAT;\n');

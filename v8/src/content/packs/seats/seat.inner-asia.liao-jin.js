@@ -106,8 +106,8 @@ export const SEAT_PACK = {
       { era: 'B3（1115后/条件性）', candidate_ref: 'current.liaojin.jin', note: '1115女真/完颜阿骨打/金/猛安谋克/1125辽亡/1234金亡/蒙古（后）；fact.liaojin.jin=false at 907。' },
     ],
     sources: [
-      { label: '《辽史》（脱脱等，元修，1344）/《新五代史》（欧阳修）/《旧五代史》/《资治通鉴》/《契丹国志》', type: 'primary', note: '契丹/辽/阿保机/迭剌部/遥辇氏/痕德堇/部族联盟/916称帝/上京/斡鲁朵/捺钵/南北面官/科举/幽云/澶渊；元修/后世/宋人立场；年代/细节有争议。' },
-      { label: '《金史》（脱脱等，元修）/《宋史》/《三朝北盟会编》/辽代墓志/考古', type: 'primary', note: '金/女真/猛安谋克/1125辽亡/1234金亡/宋辽金关系；元修/宋人/考古；年代/细节有争议。' },
+      { label: '《辽史》（脱脱等，元修，1344）/《新五代史》（欧阳修）/《旧五代史》/《资治通鉴》/《契丹国志》', type: 'primary', note: '契丹/辽/阿保机/迭剌部/遥辇氏/痕德堇/部族联盟/916称帝/上京/斡鲁朵/捺钵/南北面官/科举/幽云/澶渊；元修/后世/宋人立场；年代/细节有争议。；成书/年代待考；W11 书目补全' },
+      { label: '《金史》（脱脱等，元修）/《宋史》/《三朝北盟会编》/辽代墓志/考古', type: 'primary', note: '金/女真/猛安谋克/1125辽亡/1234金亡/宋辽金关系；元修/宋人/考古；年代/细节有争议。；成书/年代待考；W11 书目补全' },
       { label: 'Karl A. Wittfogel & Feng Chia-sheng, History of Chinese Society: Liao (907—1125), 1949/Dennis Twitchett & Klaus-Peter Tietze, "The Liao", in The Cambridge History of China Vol. 6 (1994)/Herbert Franke & Denis Twitchett (eds.), CHC Vol. 6 (1994)', type: 'secondary', note: '契丹/辽/部族联盟/可汗/斡鲁朵/捺钵/南北面官/汉城/科举/幽云/金；研究视角；评价争议。' },
       { label: 'Denis Twitchett & Paul Jakov Smith (eds.), The Cambridge History of China Vol. 5: The Sung Dynasty and Its Precursors, 907—1279 (2009)/陈述《契丹史论证稿》/林鹄/刘浦江等', type: 'secondary', note: '契丹/辽/五代/宋/金/部族/汉城/南北面官/科举；研究视角；评价争议。' },
     ],

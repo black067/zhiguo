@@ -7,6 +7,7 @@ import { setSession, persistSession, makeSeed, getChosenMode, getSession } from 
 import { toNumber } from './format.js';
 import { buildSeatContentBundle } from './seat-adapter.js';
 import { enterExt20Seat } from './ext20-adapter.js';
+import { isVariantYear } from './variant-store.js';
 
 /**
  * @param {any} seat 规范化后的席位
@@ -33,7 +34,7 @@ export async function enterSeat(seat, opts = {}) {
     seed: chosenSeed,
     state: result.ok ? result.state : null,
     engineError: result.ok ? null : { code: result.code ?? null, reason: result.reason ?? '内核未就绪' },
-    contentMode: bundle ? 'seat-pack' : 'none',
+    contentMode: bundle ? (isVariantYear(seat.id, chosenYear) ? 'variant-pack' : 'seat-pack') : 'none',
     save: null,
   };
   if (result.ok) {

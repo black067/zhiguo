@@ -13,9 +13,10 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { validateCanonical, normalizeCanonical, deriveCoverage } from '../src/content/validate.js';
-import { AREA_PACK_LOAD, getAreaCoverageReport, AREA_IDS, scanSeatPackages } from '../src/content/packs/index.js';
+import { AREA_PACK_LOAD, getAreaCoverageReport, AREA_IDS, scanSeatPackages, scanSeatVariants, SEAT_VARIANT_FILES } from '../src/content/packs/index.js';
 import { LIB_STATUS } from '../src/content/lib/index.js';
 import { scanExtensionSeats } from '../src/content/extension/20c/loader.js';
+import { buildQaSection, qaSummaryLines } from './lint-content.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const V8_ROOT = path.resolve(HERE, '..');
@@ -110,28 +111,32 @@ export function buildSeatPacksCoverage(scan) {
     w5Required: scan.w5Required, w5Present: scan.w5Present,
     w6Required: scan.w6Required, w6Present: scan.w6Present,
     w7Required: scan.w7Required, w7Present: scan.w7Present,
+    w8Required: scan.w8Required, w8Present: scan.w8Present,
     entryPolicySeats: scan.entryPolicySeats || [], entryPolicyMissing: scan.entryPolicyMissing || [],
+    entryPolicyW7Seats: scan.entryPolicyW7Seats || [], entryPolicyW7Missing: scan.entryPolicyW7Missing || [],
     entryPolicyW6Seats: scan.entryPolicyW6Seats || [], entryPolicyW6Missing: scan.entryPolicyW6Missing || [],
     entryPolicyW5Seats: scan.entryPolicyW5Seats || [], entryPolicyW5Missing: scan.entryPolicyW5Missing || [],
     entryPolicyW4Seats: scan.entryPolicyW4Seats || [], entryPolicyW4Missing: scan.entryPolicyW4Missing || [],
-    w6Han: scan.w6Han || null, w7Han: scan.w7Han || null, hanCounts: scan.hanCounts || {},
+    w6Han: scan.w6Han || null, w7Han: scan.w7Han || null, w8Han: scan.w8Han || null, hanCounts: scan.hanCounts || {},
     optional: scan.optional, optionalPresent: scan.optionalPresent, optionalMissing: scan.optionalMissing,
     reports, gaps,
   };
 }
 
-/** W7：20c 扩展覆盖段（独立计数，不混入 canonical 80/100/120）。seed 6 + 规划 20 + 3 节点 + 自动发现 events/failureConditions。 */
+/** W8：20c 扩展覆盖段（独立计数，不混入 canonical 120/120）。seed 20 + 10 节点 + 5 继任边 + 自动发现 events/failureConditions。 */
 export function buildExt20Coverage(scan) {
   const gaps = [];
-  for (const id of scan.requiredMissing || []) gaps.push({ id: `ext20c-seat:${id}`, status: (scan.reports && scan.reports[id] && scan.reports[id].status === 'invalid') ? 'invalid' : 'missing', detail: `20c 种子席 ${id} ${(scan.reports && scan.reports[id] && scan.reports[id].status) === 'invalid' ? '校验失败' : '未落盘'}（W7 seed 6/6）` });
+  for (const id of scan.requiredMissing || []) gaps.push({ id: `ext20c-seat:${id}`, status: (scan.reports && scan.reports[id] && scan.reports[id].status === 'invalid') ? 'invalid' : 'missing', detail: `20c 种子席 ${id} ${(scan.reports && scan.reports[id] && scan.reports[id].status) === 'invalid' ? '校验失败' : '未落盘'}（W8 seed 20/20）` });
+  for (const nid of scan.missingNodeIds || []) gaps.push({ id: `ext20c-node:${nid}`, status: 'missing', detail: `20c 真实节点 ${nid} 未落盘/未在对象中（W8 目标 10/10）` });
   return {
-    ok: scan.invalid === 0 && (scan.loadErrors || []).length === 0,
-    skipped: false, extension: '20c', countsNote: '20c 独立计数，不混入 canonical 80/100/120',
+    ok: scan.invalid === 0 && (scan.loadErrors || []).length === 0 && (scan.invalidEdges || []).length === 0,
+    skipped: false, extension: '20c', countsNote: '20c 独立计数，不混入 canonical 80/120；W8 起 20/20 席 + 10 节点 + 5 继任边',
     expected: scan.expected, present: scan.present, valid: scan.valid, invalid: scan.invalid, missing: scan.missing, loadErrors: scan.loadErrors,
     required: scan.required, requiredPresent: scan.requiredPresent, requiredMissing: scan.requiredMissing,
     seedCount: scan.seedCount, plannedCount: scan.plannedCount, reservedMissing: scan.reservedMissing,
-    nodeSpecs: scan.nodeSpecs, nodeIds: scan.nodeIds, missingNodeIds: scan.missingNodeIds,
+    nodeSpecs: scan.nodeSpecs, nodeIds: scan.nodeIds, missingNodeIds: scan.missingNodeIds, nodeCount: scan.nodeIds.length, requiredNodeCount: scan.requiredNodeCount,
     eventIds: scan.eventIds, eventIdPrefix: scan.eventIdPrefix, failureConditionIds: scan.failureConditionIds,
+    edges: scan.edges || [], edgeIds: scan.edgeIds || [], edgeCount: scan.edgeCount || 0, invalidEdges: scan.invalidEdges || [],
     reports: Object.fromEntries(Object.entries(scan.reports || {}).map(([id, r]) => [id, { ok: r.ok, status: r.status, entryYear: r.entryYear, entryPeriod: r.entryPeriod, bandId: r.bandId, hanCount: r.hanCount, counts: r.counts || {}, errors: (r.errors || []).length, warnings: (r.warnings || []).length, entryPolicy: r.entryPolicy ? { eligible: r.entryPolicy.eligible, withExecution: r.entryPolicy.withExecution } : null }])),
     gaps,
   };
@@ -142,6 +147,24 @@ export function buildExt20Coverage(scan) {
  * @param {object} raw canonical 模块命名空间
  * @param {{source?: string, sourcePath?: string, isFixture?: boolean, noAreas?: boolean}} meta
  */
+/** W10：多年入局年变体覆盖（独立 36；不混入 canonical 120/20c 20）。 */
+export function buildVariantsCoverage(scan) {
+  const gaps = [];
+  for (const id of scan.requiredMissing || []) {
+    const r = scan.reports && scan.reports[id];
+    const status = r && r.status === 'invalid' ? 'invalid' : 'missing';
+    gaps.push({ id: `variant:${id}`, status, detail: `W10 变体 ${id} ${status === 'invalid' ? '校验失败' : '未落盘'}（variants ${scan.requiredPresent || 0}/${scan.required || 36}；见 v8:lint 变体段）` });
+  }
+  return {
+    ok: scan.invalid === 0 && (scan.loadErrors || []).length === 0,
+    skipped: false, kind: 'w10-variants', countsNote: 'W10 变体独立计数（36），不混入 canonical 120 / 20c 20',
+    expected: scan.expected, present: scan.present, valid: scan.valid, invalid: scan.invalid, missing: scan.missing, loadErrors: scan.loadErrors,
+    required: scan.required, requiredPresent: scan.requiredPresent, requiredMissing: scan.requiredMissing,
+    ids: scan.ids, han: scan.han, sources: scan.sources, unknownFiles: scan.unknownFiles, reports: scan.reports,
+    gaps,
+  };
+}
+
 export function analyzeCoverage(raw, meta = {}) {
   const v = validateCanonical(raw);
   const { norm, counts, stats } = v;
@@ -247,6 +270,8 @@ export function analyzeCoverage(raw, meta = {}) {
   const seatPacks = meta.seatScan ? buildSeatPacksCoverage(meta.seatScan) : { skipped: true, ok: true, gaps: [] };
   if (seatPacks.gaps) gaps.push(...seatPacks.gaps);
   const extension20c = meta.extScan ? buildExt20Coverage(meta.extScan) : { skipped: true, ok: true, gaps: [] };
+  const variants = meta.variantScan ? buildVariantsCoverage(meta.variantScan) : { skipped: true, ok: true, gaps: [] };
+  if (variants.gaps) gaps.push(...variants.gaps);
 
   return {
     tool: 'v8-coverage',
@@ -262,6 +287,8 @@ export function analyzeCoverage(raw, meta = {}) {
     areas,
     seatPacks,
     extension20c,
+    // W10：多年入局年变体（独立 36；不混入 canonical 120 / 20c 20）
+    variants,
     lib: { status: LIB_STATUS.status ?? LIB_STATUS },
     matrix: (() => {
       const map = new Map(norm.coverageCells.map((c) => [`${c.areaId}|${c.bandId}`, c]));
@@ -318,15 +345,18 @@ export function formatCoverageText(r) {
     L.push(`区包声明的 W1 研究缺口：${a.declaredGapCount} 条（writers 记录；非错误，见 JSON areas.declaredGaps）`);
   }
   L.push('');
-  L.push('— seat packs（W2/W3/W4/W5/W6/W7 批次，canonical X/100 of 120，packs/seats/<seatId>.js） —');
+  L.push('— seat packs（W2–W8 批次，canonical X/120，packs/seats/<seatId>.js） —');
   if (!r.seatPacks || r.seatPacks.skipped) L.push('SKIP（--no-seats）');
   else {
     const sp = r.seatPacks;
-    L.push(`有效 ${sp.valid}/${sp.expected}（canonical 冻结 120；已落盘 ${sp.present}，无效 ${sp.invalid}，载入失败 ${sp.loadErrors.length}）；必做 ${sp.requiredPresent}/${sp.required}（W2 必选 ${sp.w2RequiredPresent}/${sp.w2Required} + W3 新 ${sp.w3Present}/${sp.w3Required} + W4 新 ${sp.w4Present}/${sp.w4Required} + W5 新 ${sp.w5Present}/${sp.w5Required} + W6 新 ${sp.w6Present}/${sp.w6Required} + W7 新 ${sp.w7Present}/${sp.w7Required}）${sp.requiredMissing.length ? '（缺/未通过：' + sp.requiredMissing.join(', ') + '）' : ''}；可选 ${sp.optionalPresent}/${sp.optional}`);
-    if (sp.w7Required) L.push(`W7 入口可提且带 execution 的 policyTemplate（data 侧静态启发式，engine 硬验）：${(sp.entryPolicySeats || []).length}/${sp.w7Required} 席${(sp.entryPolicyMissing || []).length ? '；待补：' + sp.entryPolicyMissing.join(', ') : ''}`);
+    L.push(`有效 ${sp.valid}/${sp.expected}（canonical 冻结 120；已落盘 ${sp.present}，无效 ${sp.invalid}，载入失败 ${sp.loadErrors.length}）；必做 ${sp.requiredPresent}/${sp.required}（W2 必选 ${sp.w2RequiredPresent}/${sp.w2Required} + W3 新 ${sp.w3Present}/${sp.w3Required} + W4 新 ${sp.w4Present}/${sp.w4Required} + W5 新 ${sp.w5Present}/${sp.w5Required} + W6 新 ${sp.w6Present}/${sp.w6Required} + W7 新 ${sp.w7Present}/${sp.w7Required} + W8 新 ${sp.w8Present}/${sp.w8Required}）${sp.requiredMissing.length ? '（缺/未通过：' + sp.requiredMissing.join(', ') + '）' : ''}；可选 ${sp.optionalPresent}/${sp.optional}`);
+    if (sp.w8Required) L.push(`W8 入口可提且带 execution 的 policyTemplate（data 侧静态启发式，engine 硬验）：${(sp.entryPolicySeats || []).length}/${sp.w8Required} 席${(sp.entryPolicyMissing || []).length ? '；待补：' + sp.entryPolicyMissing.join(', ') : ''}`);
+    if (sp.w7Required) L.push(`W7 入口可提且带 execution 的 policyTemplate（历史口径）：${(sp.entryPolicyW7Seats || []).length}/${sp.w7Required} 席`);
     if (sp.w6Required) L.push(`W6 入口可提且带 execution 的 policyTemplate（历史口径）：${(sp.entryPolicyW6Seats || []).length}/${sp.w6Required} 席`);
     if (sp.w5Required) L.push(`W5 入口可提且带 execution 的 policyTemplate（历史口径）：${(sp.entryPolicyW5Seats || []).length}/${sp.w5Required} 席`);
     if (sp.w4Required) L.push(`W4 入口可提且带 execution 的 policyTemplate（历史口径）：${(sp.entryPolicyW4Seats || []).length}/${sp.w4Required} 席`);
+    if (sp.w8Required && sp.w8Han) L.push(`W8 篇幅（汉字数，目标 4–6k/席、上限约 10k，不硬阻断；超 10k 标名）：${sp.w8Han.count}/${sp.w8Required} 席；范围 ${sp.w8Han.min}–${sp.w8Han.max}，均值 ${sp.w8Han.avg}${sp.w8Han.over.length ? '；超 10k：' + sp.w8Han.over.map((x) => x.split('.').pop()).join(', ') : ''}${sp.w8Han.under.length ? '；<4k：' + sp.w8Han.under.map((x) => x.split('.').pop()).join(', ') : ''}`);
+    if (sp.w8Han && sp.w8Han.seats && sp.w8Han.seats.length) L.push(`W8 汉字数：${sp.w8Han.seats.map((x) => `${x.seatId.split('.').pop()}=${x.hanCount}`).join(' ')}`);
     if (sp.w7Required && sp.w7Han) L.push(`W7 篇幅（汉字数，目标 4–12k/席，不硬阻断）：${sp.w7Han.count}/${sp.w7Required} 席；范围 ${sp.w7Han.min}–${sp.w7Han.max}，均值 ${sp.w7Han.avg}${sp.w7Han.over.length ? '；超 12k：' + sp.w7Han.over.map((x) => x.split('.').pop()).join(', ') : ''}${sp.w7Han.under.length ? '；<4k：' + sp.w7Han.under.map((x) => x.split('.').pop()).join(', ') : ''}`);
     if (sp.w7Han && sp.w7Han.seats && sp.w7Han.seats.length) L.push(`W7 汉字数：${sp.w7Han.seats.map((x) => `${x.seatId.split('.').pop()}=${x.hanCount}`).join(' ')}`);
     if (sp.w6Required && sp.w6Han) L.push(`W6 篇幅（汉字数，目标 4–12k/席，不硬阻断）：${sp.w6Han.count}/${sp.w6Required} 席；范围 ${sp.w6Han.min}–${sp.w6Han.max}，均值 ${sp.w6Han.avg}${sp.w6Han.over.length ? '；超 12k：' + sp.w6Han.over.map((x) => x.split('.').pop()).join(', ') : ''}${sp.w6Han.under.length ? '；<4k：' + sp.w6Han.under.map((x) => x.split('.').pop()).join(', ') : ''}`);
@@ -341,16 +371,37 @@ export function formatCoverageText(r) {
     L.push(`共享库种子：tradition ${LIB_STATUS.traditions}，formation_schema ${LIB_STATUS.formation}${LIB_STATUS.traditions === 0 && LIB_STATUS.formation === 0 ? '（未落盘；W2 种子待 v7-hist-modes 落盘）' : ''}`);
   }
   L.push('');
-  L.push('— 20c 扩展（独立计数，不混入 canonical 80/100/120） —');
+  L.push('— 20c 扩展（独立计数，不混入 canonical 80/120） —');
   if (!r.extension20c || r.extension20c.skipped) L.push('SKIP（--no-seats）');
   else {
     const x = r.extension20c;
     L.push(`seed ${x.requiredPresent}/${x.required} 有效（已落盘 ${x.present}，无效 ${x.invalid}，缺失 ${x.missing.length}，载入失败 ${x.loadErrors.length}；规划 ${x.plannedCount} 席，预留未写 ${x.reservedMissing.length}）${x.requiredMissing.length ? '（缺/未通过：' + x.requiredMissing.join(', ') + '）' : ''}`);
-    L.push(`真实节点 ${x.nodeIds.length}/3${x.missingNodeIds.length ? '（缺：' + x.missingNodeIds.join(', ') + '）' : ''}；真实事件 ${x.eventIds.length}${x.eventIds.length ? '（' + x.eventIds.join(', ') + '）' : ''}；failureConditions ${x.failureConditionIds.length}`);
+    L.push(`真实节点 ${x.nodeIds.length}/${x.requiredNodeCount || 10}${x.missingNodeIds.length ? '（缺：' + x.missingNodeIds.join(', ') + '）' : ''}；真实事件 ${x.eventIds.length}${x.eventIds.length ? '（' + x.eventIds.join(', ') + '）' : ''}；failureConditions ${x.failureConditionIds.length}；继任边 ${x.edgeCount || 0}${(x.edgeIds || []).length ? '（' + x.edgeIds.join(', ') + '）' : ''}；边校验 ${(x.invalidEdges || []).length === 0 ? 'PASS' : 'FAIL ' + x.invalidEdges.length}`);
+    const hc = Object.values(x.reports || {}).map((rr) => rr && rr.hanCount).filter((n) => typeof n === 'number');
+    if (hc.length) {
+      const over = Object.entries(x.reports || {}).filter(([, rr]) => rr && typeof rr.hanCount === 'number' && rr.hanCount > 10000).map(([id]) => id);
+      L.push(`20c 篇幅（汉字数，目标 4–6k/席、上限约 10k，报告项不阻断）：${hc.length} 席；范围 ${Math.min(...hc)}–${Math.max(...hc)}，均值 ${Math.round(hc.reduce((a, b) => a + b, 0) / hc.length)}${over.length ? '；超 10k：' + over.map((s) => s.split('.').pop()).join(', ') : ''}`);
+    }
     for (const [id, rr] of Object.entries(x.reports || {})) {
       if (rr.status !== 'missing') L.push(`  ${rr.ok ? 'OK ' : 'BAD'} ${id} ${rr.entryPeriod || ''} @${rr.entryYear}${rr.entryPolicy ? ' 入口 ' + (rr.entryPolicy.eligible || []).join(',') : ''}${typeof rr.hanCount === 'number' ? ' 汉字 ' + rr.hanCount : ''}${rr.ok ? '' : '（errors ' + rr.errors + '；见 v8:lint 20c 段）'}`);
     }
   }
+  L.push('');
+  L.push('— 多年入局年变体（W10，独立计数，不混入 canonical 120 / 20c 20） —');
+  if (!r.variants || r.variants.skipped) L.push('SKIP（--no-seats）');
+  else {
+    const v = r.variants;
+    L.push(`variants ${v.valid}/${v.required} 有效（present ${v.present}，invalid ${v.invalid}，缺失 ${v.missing.length}；required ${v.requiredPresent}/${v.required}）；来源 ${v.sources.total} 条（${v.sources.count} 席，min ${v.sources.min}/max ${v.sources.max}${v.sources.below3.length ? '；<3：' + v.sources.below3.join(', ') : ''}）；字数 ${v.han.count} 席，min ${v.han.min}/max ${v.han.max}/均 ${v.han.avg}${v.han.over10k.length ? '；超 10k：' + v.han.over10k.map((x) => x.split('.').pop()).join(', ') : ''}`);
+    if (v.requiredMissing.length) L.push(`缺失/未通过：${v.requiredMissing.join(', ')}`);
+    for (const [id, rr] of Object.entries(v.reports || {})) {
+      if (rr.status === 'missing') continue;
+      L.push(`  ${rr.ok ? 'OK ' : 'BAD'} ${id} ${rr.entryPeriod || ''}/${rr.band || ''}${rr.entryPolicy ? ' 入口 ' + (rr.entryPolicy.eligible || []).join(',') : ''}${typeof rr.hanCount === 'number' ? ' 汉字 ' + rr.hanCount : ''}${rr.ok ? '' : '（errors ' + (rr.errors || []).length + '；见 v8:lint 变体段）'}`);
+    }
+  }
+  L.push('');
+  L.push('— 数据 QA（W9；统计/诊断，不阻断 canonical 冻结） —');
+  if (!r.qa || r.qa.skipped) L.push('SKIP（--no-seats）');
+  else for (const line of qaSummaryLines(r.qa)) L.push(line);
   L.push('');
   L.push('— 配额/覆盖目标（报告项；W0/W1 不要求全部达标） —');
   for (const q of r.quotaChecks) L.push(`[${q.status === 'pass' ? '通过' : q.status === 'gap' ? '缺口' : q.status === 'fail' ? '失败' : '缺数据'}] ${q.label} — ${q.detail}`);
@@ -387,7 +438,7 @@ const HELP = `用法：node v8/tools/coverage.mjs [--json] [--out file.json] [--
 默认读取 v8/src/content/canonical/index.js；未落盘时回退 content-fixtures/canonical-test 并提示。
 W1：同时统计 packs/areas/oz-01..13.js 的加载/校验/与 canonical COVERAGE 对账状态（缺失/无效如实列为缺口）。
 W2：同时扫描 packs/seats/<seatId>.js（试点 10 席 + 已发现）并用 validateSeatPack 完整校验；缺/无效列缺口；共享库种子计数。
-退出码：0 硬结构通过；1 硬结构错误（--strict 有缺口也算；--strict-areas 要求 13 区包齐全且有效/对账一致；--strict-seats 要求 W6 必做 79 席有效）；2 无法加载 canonical / 参数错误。`;
+退出码：0 硬结构通过；1 硬结构错误（--strict 有缺口也算；--strict-areas 要求 13 区包齐全且有效/对账一致；--strict-seats 要求 W8 canonical 必做 119 席有效且 20c seed 20/20 + 10 真实节点 + 继任边校验通过）；2 无法加载 canonical / 参数错误。`;
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
@@ -409,7 +460,13 @@ async function main() {
   if (!args.noSeats) {
     try { extScan = await scanExtensionSeats(); } catch (e) { console.error(`20c 扩展扫描异常（不中断硬结构报告）：${e && e.message || e}`); extScan = null; }
   }
-  const report = analyzeCoverage(loaded.raw, { ...loaded, noAreas: args.noAreas, seatScan, extScan });
+  let variantScan = null;
+  if (!args.noSeats) {
+    try { variantScan = await scanSeatVariants(); } catch (e) { console.error(`W10 变体扫描异常（不中断硬结构报告）：${e && e.message || e}`); variantScan = null; }
+  }
+  const report = analyzeCoverage(loaded.raw, { ...loaded, noAreas: args.noAreas, seatScan, extScan, variantScan });
+  // W9：数据 QA 段（统计/诊断；不阻断；--no-seats 时 skipped；不参与 exit code）
+  try { report.qa = await buildQaSection({ skip: args.noSeats === true }); } catch (e) { report.qa = { ok: true, skipped: false, nonBlocking: true, error: String((e && e.message) || e) }; }
   if (args.out) {
     const outPath = path.resolve(args.out);
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
@@ -423,7 +480,10 @@ async function main() {
   if (args.strict && report.gaps.length) code = 1;
   if (args.strictAreas && !report.areas.skipped && (!report.areas.ok || report.areas.missing.length > 0)) code = 1;
   if (args.strictSeats && !report.seatPacks.skipped && (!report.seatPacks.ok || report.seatPacks.requiredMissing.length > 0)) code = 1;
-  if (args.strictSeats && report.extension20c && !report.extension20c.skipped && (!report.extension20c.ok || report.extension20c.requiredMissing.length > 0)) code = 1;
+  if (args.strictSeats && report.extension20c && !report.extension20c.skipped && (!report.extension20c.ok || report.extension20c.requiredMissing.length > 0 || (report.extension20c.missingNodeIds || []).length > 0)) code = 1;
+  if (args.strictSeats && report.extension20c && !report.extension20c.skipped && (report.extension20c.invalidEdges || []).length > 0) code = 1;
+  // W10：--strict-seats 要求变体 36/36 有效（缺失/无效/载入失败 → 1）；--strict 时变体缺口已计入 report.gaps
+  if (args.strictSeats && report.variants && !report.variants.skipped && (!report.variants.ok || report.variants.invalid > 0 || (report.variants.requiredMissing || []).length > 0 || (report.variants.missing || []).length > 0)) code = 1;
   process.exitCode = code;
 }
 

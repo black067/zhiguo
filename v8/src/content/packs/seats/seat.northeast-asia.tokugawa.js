@@ -119,7 +119,7 @@ export const SEAT_PACK = {
       { era: 'B4—B5（1774后）', candidate_ref: 'current.tokugawa.lanxue', note: '兰学—穷理（杉田玄白《解体新书》1774等）：候选；条件 fact.tokugawa.lanxue=false（1603入场不生成）；长崎/荷兰/医学/天文/地理；不是现代科学/启蒙。' },
     ],
     sources: [
-      { label: '《德川实纪》（徳川実紀；江户幕府编年史料，19世纪编纂）', type: 'primary', note: '江户幕府/将军/大名/制度/事件编年；幕府/武士视角。' },
+      { label: '《德川实纪》（徳川実紀；江户幕府编年史料，19世纪编纂）', type: 'primary', note: '江户幕府/将军/大名/制度/事件编年；幕府/武士视角。；成书/年代待考；W11 书目补全' },
       { label: '《武家诸法度》（1615等）/《禁中并公家诸法度》（1615）/《寺社诸法度》', type: 'primary', note: '幕府对大名/朝廷/寺社的规范；将军/幕阁视角。' },
       { label: 'Conrad Totman, Early Modern Japan (University of California Press, 1993)', type: 'secondary', note: '江户/德川社会/政治/经济/环境；总论。' },
       { label: 'Marius B. Jansen, The Making of Modern Japan (Harvard University Press, 2000)', type: 'secondary', note: '德川—明治—近代日本；幕藩/开国/维新。' },

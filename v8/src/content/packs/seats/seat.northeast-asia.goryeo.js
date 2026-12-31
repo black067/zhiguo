@@ -109,8 +109,8 @@ export const SEAT_PACK = {
       { era: 'B3（1231后/条件性）', candidate_ref: 'current.goryeo.military-yuan', note: '武臣1170/崔氏/三别抄1270—73/蒙古1231/元干涉1259/恭愍王1351（后）；fact.goryeo.yuan=false at 918。' },
     ],
     sources: [
-      { label: '《三国史记》（金富轼，1145）/《三国遗事》（一然，1280s）/《高丽史》（朝鲜朝官修，1451）/《高丽史节要》', type: 'primary', note: '王建/弓裔/泰封/918/后三国/豪族/州郡/乡吏/佛教/燃灯/八关会；后世官修/佛教/儒家立场；年代/细节有争议。' },
-      { label: '《高丽图经》（徐兢，1123）/金石文/佛教史料/《高丽大藏经》/寺庙碑刻', type: 'primary', note: '高丽/开京/官僚/佛教/寺产/燃灯/八关会/宋使视角；见闻/立场/年代有争议。' },
+      { label: '《三国史记》（金富轼，1145）/《三国遗事》（一然，1280s）/《高丽史》（朝鲜朝官修，1451）/《高丽史节要》', type: 'primary', note: '王建/弓裔/泰封/918/后三国/豪族/州郡/乡吏/佛教/燃灯/八关会；后世官修/佛教/儒家立场；年代/细节有争议。；成书/年代待考；W11 书目补全' },
+      { label: '《高丽图经》（徐兢，1123）/金石文/佛教史料/《高丽大藏经》/寺庙碑刻', type: 'primary', note: '高丽/开京/官僚/佛教/寺产/燃灯/八关会/宋使视角；见闻/立场/年代有争议。；成书/年代待考；W11 书目补全' },
       { label: '李基白《韩国史新论》（1984）/John B. Duncan, The Origins of the Chosŏn Dynasty (2000)/Remco Breuker, Establishing a Pluralist Society in Medieval Korea (2010)/Peter H. Lee (ed.), Sources of Korean Tradition (1997)', type: 'secondary', note: '高丽/918/豪族联盟/田柴科/科举/成宗/佛教/官僚/武臣/蒙古/元干涉；研究视角；评价争议。' },
       { label: 'Sem Vermeersch, The Power of the Buddhas (2008)/Michael J. Seth, A History of Korea (2010)/Kenneth R. Robinson, Korean War and Tributary System', type: 'secondary', note: '佛教/寺产/燃灯/八关会/王室/豪族/民众/契丹/蒙古/元；研究视角；评价争议。' },
     ],

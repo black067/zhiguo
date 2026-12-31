@@ -5,11 +5,13 @@ import { model } from './data-adapter.js';
 import { engineStatus } from './engine-adapter.js';
 import { parseHash } from './router.js';
 import { getSessionFor, clearSession } from './session.js';
+import { isVariantYear, yearShortLabel } from './variant-store.js';
 import { ensureSessionFor } from './enter-game.js';
 import { renderEntry, renderIndex, renderLand } from './views/entry.js';
 import { renderCard } from './views/situation.js';
 import { renderShell } from './views/shell.js';
 import { w0Tag, notice, fine, linkBtn } from './components.js';
+import { markHowtoSeen } from './howto.js';
 import { scanElementText } from './forbidden.js';
 import { areaState } from './area-adapter.js';
 import { seatPackState } from './seat-adapter.js';
@@ -24,6 +26,7 @@ const ui = {
   indexRegion: '',
   indexType: '',
   indexQ: '',
+  howtoOpen: false,
 };
 
 let viewRoot = null;
@@ -41,6 +44,20 @@ function paintTopbar(route) {
   }
   // W7：20c 席在顶栏显示“20 世纪扩展 · EXT20 · 1914–2000”（独立清单；不是 B6/等级）
   if (inShell && isExt20SeatId(route.seatId)) items.push(h('span', { class: 'top-ext20-tag', title: '20 世纪扩展（EXT20 · 1914–2000）：主盘 1900 终年不动；1914/1945 为包内节点；不是 B6 或等级刻度' }, EXT20_SHORT));
+  // W10：多年入口变体——入局年为已落盘变体年（canonical 非 base 年）时顶栏显示“多年入口 · 入局年 X”
+  if (inShell && !isExt20SeatId(route.seatId)) {
+    let vs = null;
+    try { vs = getSessionFor(route.seatId); } catch { vs = null; }
+    if (vs && vs.entryYear !== undefined && vs.entryYear !== null && isVariantYear(route.seatId, vs.entryYear)) {
+      items.push(h('span', { class: 'top-variant-tag', title: '多年入口变体：本席从 canonical 非 base 入局年开局（各自独立处境；不是下一关/不是解锁）' }, `多年入口 · 入局年 ${yearShortLabel(vs.entryYear)}`));
+    }
+  }
+  // W9：「怎么玩（执国）」随时可开/可收（首访提示已读后仍可在此再次打开；不阻断，不改 state）
+  items.push(h('button', {
+    type: 'button', class: 'btn btn-quiet btn-sm howto-open-btn', 'aria-expanded': ui.howtoOpen ? 'true' : 'false',
+    title: '中性说明：选席/局面/政策/事件节点/目标史评/存读档；不设统一胜负或单一评分',
+    onClick: () => { ui.howtoOpen = !ui.howtoOpen; if (ui.howtoOpen) markHowtoSeen(); render({ scroll: 'keep' }); },
+  }, ui.howtoOpen ? '收起怎么玩' : '怎么玩（执国）'));
   items.push(w0Tag());
   replace(topRight, items);
 }
@@ -158,16 +175,16 @@ function boot() {
     ),
     viewRoot,
     h('footer', { class: 'appfoot' },
-      h('p', null, 'W0–W7 工程批次 · 真实入口、界面壳、canonical 主盘名录与 20 世纪扩展（EXT20 · 1914–2000）独立入口、W1 区域包、W2–W7 主盘席位包与规则状态、W3 可议政策采纳闭环、W4 目标解释/偏离/史评/退席/继任、W5 AI 世界试运行/撤销政策/目标改派、W6 事件/节点真实处置与推进/失败崩解条件只读/AI 世界本机存档、W7 20c 种子席（6/20）真实创建与同壳复用；其余席位档案、完整六环内容与玩法操作、安排单、回应、世界志、完整事件系统、完整 AI 世界与 20c 其余 14 席待 W8+ 填入。这不是完整游戏界面，也不是产品交付。'),
+      h('p', null, 'W0–W8 工程批次 · 真实入口、界面壳、canonical 主盘名录（120 席）与 20 世纪扩展（EXT20 · 1914–2000）独立入口、W1 区域包、W2–W8 主盘席位包与规则状态、W3 可议政策采纳闭环、W4 目标解释/偏离/史评/退席/继任、W5 AI 世界试运行/撤销政策/目标改派、W6 事件/节点真实处置与推进/失败崩解条件只读/AI 世界本机存档、W7 20c 种子席真实创建与同壳复用、W8 20c 20/20 席与 10 节点/20c 扩展 AI 席与 20c 继任边；其余席位档案、完整六环内容与玩法操作、安排单、回应、世界志、完整事件系统、完整 AI 世界（非全 120 席/校准）与来源外部核验、多年入口变体待 W9+。这不是完整游戏界面，也不是产品交付。'),
       h('p', { class: 'appfoot-meta' },
         model.ok ? `canonical：${model.seats.length} 席（主盘 120 名录；已纳入主盘席位包 ${seatPackState.ids.length} 席） · ${model.zones.length} 操作区 · ${model.subregions.length} 次区域 · ${model.bands.length} 年代档 · ${model.periods.length} 入局年段 · ${model.networks.length} 网络` : `canonical：${model.reason}`,
         ` ｜ W1 区域包：已落盘 ${areaState.present.length}/${areaState.expected} 区`,
-        ` ｜ 主盘席位包（W2–W7 批次）：已纳入 ${seatPackState.ids.length} 席（canonical 100 口径，不含 20c）`,
-        ` ｜ 20c 扩展（独立清单）：种子席 ${ext20PresentCount()}/${ext20State.seedExpected}（规划 ${ext20State.planned} 席）`,
+        ` ｜ 主盘席位包（W2–W8 批次）：已纳入 ${seatPackState.ids.length} 席（canonical 120 口径，不含 20c）`,
+        ` ｜ 20c 扩展（独立清单）：种子席 ${ext20PresentCount()}/${ext20State.seedExpected}（规划 ${ext20State.planned} 席） · 继任边 ${ext20State.successorEdges.length} 条`,
         ' ｜ 内核：',
         engineStatus().available ? 'createGame 已接入（按席位创局）' : '未就绪',
         ' ｜ ',
-        '未落盘/未初始化处均标 W2–W7 缺口或 20c 未落盘事实句，不造假内容。',
+        '未落盘/未初始化处均标 W2–W8 缺口或 20c 未落盘事实句，不造假内容。',
       ),
     ),
   );

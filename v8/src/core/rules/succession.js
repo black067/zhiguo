@@ -26,8 +26,127 @@
 import { CoreError } from '../errors.js';
 import { getRegisteredCanonical, normalizeCanonical, allowedEntryYears } from '../canonical.js';
 import { createGame } from '../state.js';
+import { getRegisteredExtension, normalizeExtension, isExtensionSeatId, loadExtensionContentForSeat } from '../extension.js';
 
 const arr = (v) => (v === undefined || v === null ? [] : Array.isArray(v) ? v : [v]);
+
+// ---------------------------------------------------------------------------
+// W8：20c 扩展继任/换席边 v1（独立于 canonical 480 边；不改 canonical）
+//   - 只对 `state.extension==='20c'`（或 seatId 前缀 seat.20c.）的 state 生效；主盘继任路径完全不变。
+//   - 边来自扩展描述（registerExtension/ensureExtension('20c') 的 edges；data 侧 edges.js 导出 EXT20_SUCCESSOR_EDGES）。
+//   - 目标为 20c 席（扩展元数据 EXT20_SEATS）；目标须已结束、边属于当前席、边年不晚于当前年、目标内容可用（bundle 或 loader）。
+// ---------------------------------------------------------------------------
+
+/** @param {any} state */
+function is20cState(state) {
+  return !!(state && (state.extension === '20c' || isExtensionSeatId(state.seatId)));
+}
+
+/** 取 20c 扩展描述（显式 options.extension ＞ 已注册）。 @param {any} options */
+function resolveExtension(options = {}) {
+  const raw = options && options.extension !== undefined ? options.extension : getRegisteredExtension('20c');
+  if (!raw) return null;
+  try {
+    return raw && raw.seatById && raw.entryPeriods ? raw : normalizeExtension(raw);
+  } catch {
+    return null;
+  }
+}
+
+/** 20c 边的只读视图（与 canonical describeEdge 同口径，多 extension:'20c'）。 */
+function describeExtensionEdge(state, ext, e) {
+  const toSeatId = e.toSeatId ?? e.toId ?? e.to ?? null;
+  const edgeId = e.edgeId ?? e.id ?? null;
+  const toSeat = toSeatId && ext && ext.seatById ? ext.seatById[toSeatId] ?? null : null;
+  const toName = e.toName ?? e.toSeatName ?? (toSeat ? toSeat.name : null) ?? toSeatId;
+  const year = typeof e.year === 'number' ? e.year : null;
+  const cur = typeof state.currentYear === 'number' ? state.currentYear : null;
+  const relation = year === null || cur === null ? 'unknown' : cur < year ? 'future' : cur === year ? 'current' : 'past';
+  const yearsFromNow = year !== null && cur !== null ? year - cur : null;
+  const isEnded = !!(state.ending && state.ending.declared === true);
+  const reasons = [];
+  if (!isEnded) reasons.push('seat_not_ended');
+  if (!toSeat) reasons.push('target_seat_not_in_extension');
+  if (relation === 'future') reasons.push('edge_year_in_future');
+  return {
+    edgeId,
+    edgeKind: e.edgeKind ?? e.kind ?? null,
+    label: e.label ?? null,
+    fromSeatId: e.fromSeatId ?? state.seatId ?? null,
+    toId: toSeatId,
+    toSeatId,
+    toAiId: null,
+    toType: 'seat',
+    toName,
+    year,
+    yearLabel: e.yearLabel ?? null,
+    certainty: e.certainty ?? null,
+    evidenceStatus: e.evidenceStatus ?? null,
+    conditions: arr(e.conditions),
+    evidence: arr(e.evidence),
+    disputes: arr(e.disputes),
+    weight: e.weight ?? null,
+    status: e.status ?? null,
+    note: e.note ?? null,
+    extension: '20c',
+    timing: { relation, yearsFromNow, isDue: relation === 'past' || relation === 'current' },
+    selectableNow: isEnded && !!toSeat && relation !== 'future',
+    requiresContent: true,
+    reasons,
+  };
+}
+
+/** 20c 席的继任候选列表（同步；扩展需已注册/ensureExtension('20c')）。 */
+function listExtensionSuccessorOptions(state, options = {}) {
+  const ext = resolveExtension(options);
+  if (!ext) {
+    return { ok: false, status: 'not_available', reason: 'extension_not_loaded', hint: "20c 继任边来自扩展：先 await ensureExtension('20c') 或 registerExtension(...)", options: [], extension: '20c' };
+  }
+  const all = options.edges !== undefined ? options.edges : ext.edges;
+  if (!Array.isArray(all)) return { ok: false, status: 'not_available', reason: 'successor_edges_absent', options: [], extension: '20c' };
+  const edges = all.filter((e) => e && e.fromSeatId === state.seatId);
+  const opts = edges.map((e) => describeExtensionEdge(state, ext, e));
+  return {
+    ok: true,
+    status: opts.length > 0 ? 'available' : 'none',
+    seatId: state.seatId ?? null,
+    year: state.currentYear ?? null,
+    ended: !!(state.ending && state.ending.declared === true),
+    count: opts.length,
+    options: opts,
+    extension: '20c',
+    note: '20c 扩展继任/换席边（独立于 canonical 480 边，非唯一正史/非强制剧本；certainty/conditions/evidence/note 为内容声明）。引擎按“席位已结束 + 边属于当前席 + 目标为 20c 席 + 边年不晚于当前年”决定可选性；目标内容需另传 bundle 或走 succeedToAsync 扩展 loader；不自由跳席。',
+  };
+}
+
+/** 校验 20c 继任（不建新局）。@returns {{ok:boolean, ext?:any, edge?:any, info?:any, seat?:any, reason?:string, ...}} */
+function resolveExtensionSuccession(state, params = {}) {
+  const ext = resolveExtension(params);
+  if (!ext) {
+    return { ok: false, status: 'not_available', reason: 'extension_not_loaded', hint: "20c 继任边来自扩展：先 await ensureExtension('20c') 或 registerExtension(...)", extension: '20c' };
+  }
+  if (!(state.ending && state.ending.declared === true)) {
+    return { ok: false, status: 'not_available', reason: 'seat_not_ended', hint: '继任/换席仅在席位终结后：先 retireSeat(state) 或 declareEnding(state,{kind,reason})（自动 failure ending 亦可）', extension: '20c' };
+  }
+  const all = params.edges !== undefined ? params.edges : ext.edges;
+  if (!Array.isArray(all)) return { ok: false, status: 'not_available', reason: 'successor_edges_absent', extension: '20c' };
+  const edges = all.filter((e) => e && e.fromSeatId === state.seatId);
+  const toId = params.toId ?? params.toSeatId ?? null;
+  const edgeId = params.edgeId ?? null;
+  let edge = null;
+  if (typeof edgeId === 'string') edge = edges.find((e) => e && (e.edgeId ?? e.id) === edgeId) ?? null;
+  if (!edge && typeof toId === 'string') edge = edges.find((e) => e && ((e.toSeatId ?? e.toId ?? e.to) === toId || (e.edgeId ?? e.id) === toId)) ?? null;
+  if (!edge) {
+    return { ok: false, status: 'not_available', reason: 'no_successor_edge', seatId: state.seatId, target: toId, edgeId, extension: '20c', hint: '只能经当前席的 20c 扩展继任边接续（独立于 canonical 480 边；不自由跳席）；可用 listSuccessorOptions 查看候选' };
+  }
+  const info = describeExtensionEdge(state, ext, edge);
+  const seat = info.toSeatId ? ext.seatById[info.toSeatId] ?? null : null;
+  if (!seat) return { ok: false, status: 'not_available', reason: 'target_seat_not_in_extension', targetSeatId: info.toSeatId, edge: info, extension: '20c', hint: '目标不在 20c 扩展席位元数据中（EXT20_SEATS）' };
+  if (info.timing.relation === 'future') {
+    return { ok: false, status: 'not_available', reason: 'edge_year_in_future', edge: info, targetSeatId: info.toSeatId, extension: '20c', hint: '该 20c 继任边年代晚于当前年，尚未到达；可先推进时间' };
+  }
+  return { ok: true, ext, edge, info, seat, extension: '20c' };
+}
 
 /** @param {any} options @returns {{canon:any|null, raw:any|null}} */
 function resolveCanons(options) {
@@ -108,6 +227,7 @@ function describeEdge(state, canon, e) {
  */
 export function listSuccessorOptions(state, options = {}) {
   if (!state || typeof state !== 'object') return { ok: false, status: 'not_available', reason: 'invalid_state', options: [] };
+  if (is20cState(state)) return listExtensionSuccessorOptions(state, options);
   const { canon, raw } = resolveCanons(options);
   if (!canon || !raw) {
     return { ok: false, status: 'not_available', reason: 'canonical_not_loaded', hint: '先 await ensureCanonical() 再读取继任图谱', options: [] };
@@ -161,6 +281,7 @@ function resolveSuccession(state, params = {}) {
  * @param {any} state @param {{toId?:string, toSeatId?:string, edgeId?:string, canonical?:any}} [params]
  */
 export function planSuccession(state, params = {}) {
+  if (is20cState(state)) return planExtensionSuccession(state, params);
   const r = resolveSuccession(state, params);
   if (!r.ok) return r;
   const allowed = allowedEntryYears(r.seat);
@@ -190,6 +311,7 @@ export function planSuccession(state, params = {}) {
  * @param {{toId?:string, toSeatId?:string, edgeId?:string, entryYear?:number, content?:any, canonical?:any}} [params]
  */
 export function succeedTo(state, params = {}) {
+  if (is20cState(state)) return succeedToExtension(state, params);
   const r = resolveSuccession(state, params);
   if (!r.ok) return r;
   const allowed = allowedEntryYears(r.seat);
@@ -255,3 +377,179 @@ export function succeedTo(state, params = {}) {
 
 /** changeSeat = succeedTo 别名（单席换席）。 */
 export const changeSeat = succeedTo;
+
+// ---------------------------------------------------------------------------
+// W8：20c 继任/换席实现（独立分支；不触碰上方 canonical 路径）
+// ---------------------------------------------------------------------------
+
+/** 20c 继任计划（同步；不建新局）。 */
+function planExtensionSuccession(state, params = {}) {
+  const r = resolveExtensionSuccession(state, params);
+  if (!r.ok) return r;
+  const allowed = allowedEntryYears(r.seat);
+  return {
+    ok: true,
+    status: 'planned',
+    extension: '20c',
+    plan: {
+      fromSeatId: state.seatId ?? null,
+      toSeatId: r.seat.id,
+      toName: r.info.toName,
+      edgeId: r.info.edgeId,
+      edge: r.info,
+      allowedEntryYears: allowed,
+      suggestedEntryYear: typeof r.seat.entryYear === 'number' ? r.seat.entryYear : allowed[0] ?? null,
+      worldMode: state.worldMode ?? null,
+      seed: state.seed ?? null,
+      continueFromYear: state.currentYear ?? null,
+      requiresContent: true,
+      extension: '20c',
+      note: 'W8 v1：20c 继任/换席需提供目标 20c 席内容（bundle 或 succeedToAsync 走扩展 loader）；世界级 AI/网络/他席状态未迁移（W8+），「世界不重置」仅体现为同 seed/worldMode + continuation 元数据。',
+    },
+  };
+}
+
+/** 建新 20c state（不继承旧席资源/不读档回溯）；成功返回 succeedTo 结果。 */
+function buildExtensionSuccessor(state, r, entryYear, content, params = {}) {
+  let next;
+  try {
+    next = createGame({
+      seatId: r.seat.id,
+      entryYear,
+      worldMode: state.worldMode,
+      seed: state.seed,
+      centuryExtension: true,
+      content,
+      extension: r.ext,
+      ...(params.canonical !== undefined ? { canonical: params.canonical } : {}),
+    });
+  } catch (e) {
+    if (e instanceof CoreError) {
+      return { ok: false, status: 'not_available', reason: 'target_init_failed', code: e.code, message: e.message, targetSeatId: r.seat.id, edge: r.info, extension: '20c' };
+    }
+    throw e;
+  }
+  next.meta.continuation = {
+    fromSeatId: state.seatId ?? null,
+    fromSeatName: state.seat && state.seat.name ? state.seat.name : null,
+    fromYear: state.currentYear ?? null,
+    fromEnding: state.ending ? { ...state.ending } : null,
+    fromExtension: state.extension ?? null,
+    edgeId: r.info.edgeId,
+    edgeLabel: r.info.label,
+    toSeatId: r.seat.id,
+    toSeatName: r.info.toName,
+    entryYear,
+    extension: '20c',
+    worldContinues: true,
+    inheritsResources: false,
+    note: 'W8 v1 20c 继任/换席：新席用目标 20c 席自身内容从其入局年开新局（同 seed/worldMode；extension 20c/EXT20/X 期/终年 2000）；不继承旧席资源/不读档回溯；世界级 AI/网络/他席状态尚未模拟/迁移（W8+），「世界不重置」v1 仅体现为同 seed/worldMode + continuation 元数据。',
+  };
+  next.ending = null;
+  next.log.push({
+    seq: ++next.counters.seq.log,
+    year: next.currentYear,
+    kind: 'succeeded_from',
+    fromSeatId: state.seatId ?? null,
+    fromYear: state.currentYear ?? null,
+    edgeId: r.info.edgeId,
+    edgeLabel: r.info.label,
+    extension: '20c',
+  });
+  return {
+    ok: true,
+    status: 'succeeded',
+    extension: '20c',
+    state: next,
+    from: { seatId: state.seatId ?? null, seatName: state.seat && state.seat.name ? state.seat.name : null, year: state.currentYear ?? null, ending: state.ending ? { ...state.ending } : null },
+    to: { seatId: r.seat.id, seatName: r.info.toName, entryYear, bandId: next.time.bandId, entryPeriod: next.entryPeriod, extension: '20c' },
+    edge: r.info,
+    worldContinues: true,
+    worldReset: false,
+    note: next.meta.continuation.note,
+  };
+}
+
+/** 同步 20c 继任：content 须为已加载 bundle 对象；load用默认 loader 时请用 succeedToAsync。 */
+function succeedToExtension(state, params = {}) {
+  const r = resolveExtensionSuccession(state, params);
+  if (!r.ok) return r;
+  const allowed = allowedEntryYears(r.seat);
+  const entryYear = params.entryYear ?? (typeof r.seat.entryYear === 'number' ? r.seat.entryYear : allowed[0] ?? null);
+  if (typeof entryYear !== 'number' || !allowed.includes(entryYear)) {
+    return { ok: false, status: 'not_available', reason: 'entry_year_not_allowed', targetSeatId: r.seat.id, allowedEntryYears: allowed, edge: r.info, extension: '20c' };
+  }
+  const content = params.content;
+  if (content === undefined || content === null) {
+    return { ok: false, status: 'not_available', reason: 'target_content_required', targetSeatId: r.seat.id, targetSeatName: r.info.toName, entryYear, edge: r.info, extension: '20c', hint: '20c 目标席需内容 bundle：先经 loadExtensionSeatContent 取 bundle 传 content（或使用 succeedToAsync(state,{...}) 走扩展 loader）；不用空壳/假内容建席' };
+  }
+  if (content === 'auto' || content === true || content === 'ext20c' || typeof content === 'function' || (content && typeof content === 'object' && typeof content.then === 'function')) {
+    return { ok: false, status: 'not_available', reason: 'target_content_required', targetSeatId: r.seat.id, targetSeatName: r.info.toName, entryYear, edge: r.info, extension: '20c', hint: "content 是异步/loader 标记：请用 await succeedToAsync(state,{...})（或先加载 bundle 再传 content）" };
+  }
+  if (typeof content !== 'object' || Array.isArray(content)) {
+    return { ok: false, status: 'invalid', code: 'E_CONTENT_INVALID', message: 'content 必须是已加载的目标 20c 席 bundle（对象）；函数/Promise/loader 标记请用 succeedToAsync', extension: '20c' };
+  }
+  return buildExtensionSuccessor(state, r, entryYear, content, params);
+}
+
+/**
+ * 异步 20c 继任/换席：content 可省略/'auto'/'ext20c'/函数/Promise/bundle；省略或标记时走扩展 loader
+ * （setExtensionContentLoader → ensureExtension('20c')/已注册扩展 loadContent → data loader）。
+ * @param {any} state @param {{edgeId?:string, toId?:string, toSeatId?:string, entryYear?:number, content?:any, canonical?:any, extension?:any, edges?:any[]}} [params]
+ */
+export async function succeedToAsync(state, params = {}) {
+  if (!state || typeof state !== 'object') return { ok: false, status: 'invalid', code: 'E_STATE_INVALID', message: 'state 无效' };
+  if (!is20cState(state)) {
+    // 非 20c（主盘）state：若无异步 content 直接走同步 succeedTo；有函数/Promise/auto 也按其规则回到 target_content_required（canonical 仍要求已加载 bundle）
+    return succeedTo(state, params);
+  }
+  const r = resolveExtensionSuccession(state, params);
+  if (!r.ok) return r;
+  const allowed = allowedEntryYears(r.seat);
+  const entryYear = params.entryYear ?? (typeof r.seat.entryYear === 'number' ? r.seat.entryYear : allowed[0] ?? null);
+  if (typeof entryYear !== 'number' || !allowed.includes(entryYear)) {
+    return { ok: false, status: 'not_available', reason: 'entry_year_not_allowed', targetSeatId: r.seat.id, allowedEntryYears: allowed, edge: r.info, extension: '20c' };
+  }
+  let content = params.content;
+  let loaderStatus = null;
+  try {
+    if (content === undefined || content === null || content === 'auto' || content === true || content === 'ext20c' || content === 'extension') {
+      const loaded = await loadExtensionContentForSeat(r.seat.id, entryYear, r.ext);
+      if (loaded && loaded.bundle !== null && loaded.bundle !== undefined) content = loaded.bundle;
+      else {
+        content = null;
+        loaderStatus = 'loader_unavailable';
+      }
+    } else if (typeof content === 'function') {
+      content = await content({ seatId: r.seat.id, entryYear, seat: r.seat, extension: '20c', centuryExtension: true });
+    } else if (content && typeof content === 'object' && typeof content.then === 'function') {
+      content = await content;
+    }
+  } catch (e) {
+    if (e instanceof CoreError) throw e;
+    content = null;
+    loaderStatus = 'loader_error';
+  }
+  if (content && typeof content === 'object' && content.ok === false) {
+    loaderStatus = `loader_${content.status ?? content.reason ?? 'unavailable'}`;
+    content = null;
+  }
+  if (content === null || content === undefined || typeof content !== 'object' || Array.isArray(content)) {
+    return {
+      ok: false,
+      status: 'not_available',
+      reason: 'target_content_required',
+      targetSeatId: r.seat.id,
+      targetSeatName: r.info.toName,
+      entryYear,
+      edge: r.info,
+      extension: '20c',
+      ...(loaderStatus ? { loaderStatus } : {}),
+      hint: '20c 目标席内容未提供/无法加载（不造假内容、不建空席）；可传 bundle，或确保扩展 loader 可用（ensureExtension(\'20c\')/setExtensionContentLoader）',
+    };
+  }
+  return buildExtensionSuccessor(state, r, entryYear, content, params);
+}
+
+/** changeSeatAsync = succeedToAsync 别名（单席换席，20c 扩展 loader 路径）。 */
+export const changeSeatAsync = succeedToAsync;

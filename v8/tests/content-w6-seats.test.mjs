@@ -302,13 +302,14 @@ test('W6 包错误拒绝/缺包：bundle 还原可校验、悬空引用/量化�
     const r3 = validateSeatPack(bad3, { seatId: id });
     assert.ok(rulesOf(r3).has('E-STRUCT-004'), [...rulesOf(r3)].join(','));
   }
-  // W7+ 未写的 canonical 席 → missing（不造假内容）
-  const unWritten = canonical.SEATS.find((s) => !SEAT_PACK_FILES[s.id] && !scan.reports[s.id]);
-  assert.ok(unWritten, '应存在 W7+ 未写的 canonical 席（80/120 之外）');
-  const rt = createContentRuntime({ seatPackages: {} });
-  const rm = await rt.loadSeatContent(unWritten.id);
+  // W8 后 canonical 120 席全部落盘（无未写 canonical 席）；用合成 ghost 席验证 missing 语义（不造假：未落盘 → status 'missing' + E-PACK-031）
+  const ghostId = 'seat.test.ghost-missing';
+  const ghostCanon = { ...canonical, SEATS: [...(canonical.SEATS || []), { id: ghostId, entryYears: [1900], entryYear: 1900, availableBands: ['B5'], areaId: 'OZ-01' }] };
+  const rt = createContentRuntime({ seatPackages: {}, canonical: ghostCanon, seatFiles: { [ghostId]: `${ghostId}.js` } });
+  const rm = await rt.loadSeatContent(ghostId, 1900);
   assert.equal(rm.ok, false); assert.equal(rm.status, 'missing');
   assert.ok(rm.errors.some((e) => e.rule_id === 'E-PACK-031'));
+  assert.equal(Object.keys(SEAT_PACK_FILES).length, 120, 'W8：canonical 120 席全部登记');
   for (const id of scan.optionalMissing) assert.ok(W6_OPTIONAL_SEAT_IDS.includes(id));
   assert.deepEqual([...W6_OPTIONAL_SEAT_IDS], ['seat.sub-saharan-africa.asante']);
 });
@@ -437,7 +438,7 @@ test('W6 收尾门（显式 W6 口径 79 必做全有效时自动生效）：W6 
   const rt2 = spawnSync(process.execPath, [path.join(ROOT, 'v8', 'tools', 'lint-content.mjs'), '--quiet', '--no-areas'], { cwd: ROOT, encoding: 'utf8', timeout: 300000 });
   assert.match(rt2.stdout, /W6 篇幅（汉字数，目标 4–12k\/席，不硬阻断）：24\/24 席/);
   assert.match(rt2.stdout, /W6 入口可提且带 execution 的 policyTemplate/);
-  assert.match(rt2.stdout, /seat packs（W2\/W3\/W4\/W5\/W6\/W7 批次/);
+  assert.match(rt2.stdout, /seat packs（W2–W8 批次/);
   const rc = spawnSync(process.execPath, [path.join(ROOT, 'v8', 'tools', 'coverage.mjs'), '--json', '--strict-areas'], { cwd: ROOT, encoding: 'utf8', timeout: 300000 });
   const cov = JSON.parse(rc.stdout);
   assert.equal(cov.seatPacks.w6Present, 24);

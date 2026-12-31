@@ -115,7 +115,7 @@ export const SEAT_PACK = {
       { era: 'B2（523后）', candidate_ref: 'current.wei.six-garrisons', note: '六镇—起义/河阴—分裂（后）：候选；条件 fact.wei.six-garrisons=false（386入场不生成）；523后。' },
     ],
     sources: [
-      { label: '《魏书》（魏收，北齐）；《北史》（李延寿）；《资治通鉴》（司马光，后）', type: 'primary', note: '386拓跋珪/代王/魏王/部族/部族大人/汉人士族/官制/儒学/离散/均田/三长/户调/孝文/迁都/六镇/河阴/分裂；北齐/北魏/后世视角。' },
+      { label: '《魏书》（魏收，北齐）；《北史》（李延寿）；《资治通鉴》（司马光，后）', type: 'primary', note: '386拓跋珪/代王/魏王/部族/部族大人/汉人士族/官制/儒学/离散/均田/三长/户调/孝文/迁都/六镇/河阴/分裂；北齐/北魏/后世视角。；成书/年代待考；W11 书目补全' },
       { label: '田余庆：《拓跋史探》（生活·读书·新知三联书店，2003）；唐长孺：《魏晋南北朝史论丛》（中华书局，1955/1978）', type: 'secondary', note: '拓跋/部族/部族大人/离散/均田/三长/户调/汉化/北朝；中国学界经典。' },
       { label: 'Mark Edward Lewis, China Between Empires: The Northern and Southern Dynasties (Harvard University Press, 2009)', type: 'secondary', note: '南北朝/北魏/拓跋/汉人士族/官制/儒学/部族/社会；通史概括。' },
       { label: 'Albert E. Dien, Six Dynasties Civilization (Yale University Press, 2007)', type: 'secondary', note: '六朝/北朝/北魏/制度/经济/社会/物质文化；考古/文献。' },

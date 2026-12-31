@@ -1,5 +1,5 @@
 // W7 席位包（v8-writer-west-south）：seat.south-asia.gupta（entry 320）
-// 契约：W6 席位包契约（objects/refs/execution/flows/events/nodes）；数值为估算/模拟（W7待核）。
+// 契约：W6 席位包契约（objects/refs/execution/flows/events/nodes）；数值为估算/模拟（W9 校准口径）。
 const SEAT_PACK = {
   "seat": {
     "id": "seat.south-asia.gupta",
@@ -521,7 +521,7 @@ const SEAT_PACK = {
           "requires": [
             "fact.gupta.gupta_320"
           ],
-          "note": "模拟：租税/劳役 约占 产出 一成五（估算；W7待核）；非 统计。"
+          "note": "模拟：租税/劳役 约占 产出 一成五（估算；W9 校准口径）；非 统计。"
         },
         "coexistence": "与 既有 惯例/宗教/村社 自治/贸易 并行",
         "reversal_paths": [
@@ -566,7 +566,7 @@ const SEAT_PACK = {
           "requires": [
             "fact.gupta.gupta_320"
           ],
-          "note": "模拟：租税/劳役 约占 产出 一成五（估算；W7待核）；非 统计。"
+          "note": "模拟：租税/劳役 约占 产出 一成五（估算；W9 校准口径）；非 统计。"
         },
         "coexistence": "与 既有 惯例/宗教/村社 自治/贸易 并行",
         "reversal_paths": [
@@ -611,7 +611,7 @@ const SEAT_PACK = {
           "requires": [
             "fact.gupta.gupta_320"
           ],
-          "note": "模拟：租税/劳役 约占 产出 一成五（估算；W7待核）；非 统计。"
+          "note": "模拟：租税/劳役 约占 产出 一成五（估算；W9 校准口径）；非 统计。"
         },
         "coexistence": "与 既有 惯例/宗教/村社 自治/贸易 并行",
         "reversal_paths": [
@@ -1926,7 +1926,7 @@ const SEAT_PACK = {
               "register": "karsha_pana",
               "op": "add",
               "value": 8000,
-              "unit": "kārṣāpaṇa（银币/租税，估算/模拟；W7待核）"
+              "unit": "kārṣāpaṇa（银币/租税，估算/模拟；W9 校准口径）"
             }
           ],
           "distortion": {
@@ -2065,7 +2065,7 @@ const SEAT_PACK = {
               "register": "grain_kumbha",
               "op": "add",
               "value": 5000,
-              "unit": "kumbha（谷粮，估算/模拟；W7待核）"
+              "unit": "kumbha（谷粮，估算/模拟；W9 校准口径）"
             }
           ],
           "distortion": {
@@ -2165,7 +2165,7 @@ const SEAT_PACK = {
               "register": "grain_kumbha",
               "op": "add",
               "value": 4000,
-              "unit": "kumbha（谷粮，估算/模拟；W7待核）"
+              "unit": "kumbha（谷粮，估算/模拟；W9 校准口径）"
             }
           ],
           "distortion": {
@@ -2234,7 +2234,7 @@ const SEAT_PACK = {
               "register": "karsha_pana",
               "op": "add",
               "value": 6000,
-              "unit": "kārṣāpaṇa（银币/租税，估算/模拟；W7待核）"
+              "unit": "kārṣāpaṇa（银币/租税，估算/模拟；W9 校准口径）"
             }
           ],
           "distortion": {
@@ -2447,17 +2447,17 @@ const SEAT_PACK = {
         "region": "OZ-04",
         "register": "karsha_pana",
         "value": 180000,
-        "unit": "kārṣāpaṇa（银币/租税，估算/模拟；W7待核）",
+        "unit": "kārṣāpaṇa（银币/租税，估算/模拟；W9 校准口径）",
         "year": 320,
-        "note": "320 恒河 平原 王廷/市场 银币 流动（估算；W7待核）。"
+        "note": "320 恒河 平原 王廷/市场 银币 流动（估算；W9 校准口径）。"
       },
       {
         "region": "OZ-04",
         "register": "grain_kumbha",
         "value": 240000,
-        "unit": "kumbha（谷粮，估算/模拟；W7待核）",
+        "unit": "kumbha（谷粮，估算/模拟；W9 校准口径）",
         "year": 320,
-        "note": "320 恒河 平原 谷粮 产出/仓储（估算；W7待核）。"
+        "note": "320 恒河 平原 谷粮 产出/仓储（估算；W9 校准口径）。"
       }
     ],
     "flows": [
@@ -2467,13 +2467,13 @@ const SEAT_PACK = {
         "register": "karsha_pana",
         "op": "add",
         "value": 9000,
-        "unit": "kārṣāpaṇa（银币/租税，估算/模拟；W7待核）",
+        "unit": "kārṣāpaṇa（银币/租税，估算/模拟；W9 校准口径）",
         "requires": [
           "fact.gupta.village_dharma_320"
         ],
         "startYear": 320,
         "endYear": 420,
-        "note": "320—420 村社 租税/银币 流动（估算；W7待核）；与 registers 同名同单位。"
+        "note": "320—420 村社 租税/银币 流动（估算；W9 校准口径）；与 registers 同名同单位。"
       },
       {
         "id": "flow.gupta.grain_harvest",
@@ -2481,13 +2481,13 @@ const SEAT_PACK = {
         "register": "grain_kumbha",
         "op": "add",
         "value": 12000,
-        "unit": "kumbha（谷粮，估算/模拟；W7待核）",
+        "unit": "kumbha（谷粮，估算/模拟；W9 校准口径）",
         "requires": [
           "fact.gupta.ganga_plains_320"
         ],
         "startYear": 320,
         "endYear": 420,
-        "note": "320—420 恒河 平原 谷粮 产出（估算；W7待核）。"
+        "note": "320—420 恒河 平原 谷粮 产出（估算；W9 校准口径）。"
       }
     ],
     "conditions": {

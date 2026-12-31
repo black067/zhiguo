@@ -13,6 +13,7 @@ import {
 import { serializeState, engineApi } from './engine-adapter.js';
 import { setSession, persistSession } from './session.js';
 import { renderEventsPanel } from './events-views.js';
+import { terminalInfo } from './terminal-views.js';
 
 function short(s, max = 220) {
   return clampText(String(s ?? '').replace(/\s+/g, ' ').trim(), max);
@@ -173,11 +174,17 @@ export function renderW4LegacyPanel({ seat, session, ui, rerender }) {
   const api = legacyApiInfo();
   const hist = historySnapshot(state);
   const succ = listSuccessorsSafe(state);
+  const ti = terminalInfo(state);
+  const terminal = ti.isTerminal;
 
   // ---- 事实行 ----
   body.append(h('p', { class: 'legacy-scope', 'data-ui-scan': 'skip' }, `席位状态：${ended ? '已结束（state.ending.declared=true）' : '在席（state.ending 未声明）'} · ${endingFacts(state.ending)}`));
   body.append(h('p', { class: 'goal-scope' }, `内核接口：evaluateHistory ${yesNo(api.evaluateHistory)} · retireSeat ${yesNo(api.retireSeat)} · declareEnding ${yesNo(api.declareEnding)} · listSuccessorOptions ${yesNo(api.listSuccessorOptions)} · succeedTo/changeSeat ${yesNo(api.succeedTo)}。`));
-  body.append(fine('退席/声明结局须经确认；结束后目标动作与政策采纳不再可用（引擎返回 seat_ended），世界时钟仍可推进。内核 W3/W4 不自动判定失败/崩解/被征服；任何结局都由调用方按证据显式声明，界面不提供统一胜负判定。'));
+  body.append(fine(`退席/声明结局须经确认；结束后目标动作与政策采纳不再可用（引擎返回 seat_ended），${terminal ? '已到时间轴终点（terminal）后时钟不再推进' : '世界时钟仍可推进'}。内核 W3/W4 不自动判定失败/崩解/被征服；任何结局都由调用方按证据显式声明，界面不提供统一胜负判定。`));
+  if (terminal) {
+    body.append(h('p', { class: 'terminal-fact-line', role: 'note', 'data-terminal-year': String(ti.terminalYear ?? ''), 'data-terminal-kind': ti.kind },
+      `时间轴终点（${ti.terminalYear}）· ${ti.isExt ? (ti.is20c ? '20 世纪扩展终年（EXT20）' : '扩展终年（EXT20）') : '主盘终年 1900'}：state.status=terminal（${ti.ended && ti.ended.reason ? ti.ended.reason : 'terminal_year'}）；推进不再前进。以下为史评六维事实、退席/声明结局与继任候选（均走真实内核；不可用处只列事实与原因；终年事实与六维史评亦见「局面」页时间轴终点块）。`));
+  }
 
   // ---- 上次操作结果（真实） ----
   const lastEnd = ui.lastEndingResult && ui.lastEndingResult.seatId === seat.id ? ui.lastEndingResult : null;
@@ -226,7 +233,7 @@ export function renderW4LegacyPanel({ seat, session, ui, rerender }) {
       box.append(fine('“主动退席”调用 retireSeat（kind=retire）；“声明其他结局”调用 declareEnding（需填理由，内核不自动判定）。两者都先展开确认块，确认后才写入 state.ending。'));
     } else if (confirm.kind === 'retire') {
       box.append(h('div', { class: 'legacy-confirm', 'data-kind': 'retire' },
-        h('p', null, '确认主动退席？将写入 state.ending（kind=retire：主动退席，非系统判定）。此后目标动作与政策采纳不再可用（seat_ended），世界时钟仍可推进；退席后可查看并选择继任。'),
+        h('p', null, `确认主动退席？将写入 state.ending（kind=retire：主动退席，非系统判定）。此后目标动作与政策采纳不再可用（seat_ended），${terminal ? '已到时间轴终点（terminal）后时钟不再推进' : '世界时钟仍可推进'}；退席后可查看并选择继任。`),
         h('div', { class: 'legacy-confirm-actions' },
           h('button', { type: 'button', class: 'btn btn-primary legacy-confirm-yes', 'data-kind': 'retire', onClick: () => runRetire() }, '确认退席（结束本席）'),
           h('button', { type: 'button', class: 'btn btn-ghost legacy-confirm-no', onClick: () => { ui.legacyConfirm = null; rerender(); } }, '取消'),
@@ -247,7 +254,7 @@ export function renderW4LegacyPanel({ seat, session, ui, rerender }) {
     }
     body.append(box);
   } else {
-    body.append(h('p', { class: 'legacy-ended-fact goal-empty', role: 'status' }, `本席已结束：${endingFacts(state.ending)} 不再提供退席/声明结局按钮；目标动作与政策采纳对已结束席位不可用（引擎返回 seat_ended）；世界时钟仍可推进。`));
+    body.append(h('p', { class: 'legacy-ended-fact goal-empty', role: 'status' }, `本席已结束：${endingFacts(state.ending)} 不再提供退席/声明结局按钮；目标动作与政策采纳对已结束席位不可用（引擎返回 seat_ended）；${terminal ? '已到时间轴终点（terminal），时钟不再推进（ended.reason=terminal_year）。' : '世界时钟仍可推进。'}`));
   }
 
   // ---- 继任 / 换席候选 ----
@@ -255,7 +262,10 @@ export function renderW4LegacyPanel({ seat, session, ui, rerender }) {
   body.append(h('p', { class: 'goal-scope' }, `内核 listSuccessorOptions：${succ.ok
     ? `可用 · 返回 ${succ.options.length} 条候选${succ.options.length ? `（可选 ${succ.options.filter((o) => o.selectableNow).length} 条）` : ''}`
     : `不可用（${successorReasonText(succ.reason) || succ.reason || '未知原因'}）`}。`));
-  body.append(fine('候选来自 canonical SUCCESSOR_EDGES（W1 工作图谱 480 条、每席若干条、status w1_working；证据/确定性/条件仍待核，不是唯一正史，也不把图谱写成必然）。只有“席位已结束 + 目标为席位 + 边年不晚于当前年 + 目标席内容包已纳入本构建”时才出现“继任到此席”按钮；不可用候选只列事实与原因，不摆灰按钮。'));
+  const succHasExt20 = succ.options.some((o) => o && (o.extension === '20c' || /^seat\.20c\./.test(String(o.toSeatId || ''))));
+  body.append(fine(succHasExt20
+    ? '候选来自 20c 扩展继任/换席边（EXT20_SUCCESSOR_EDGES，W8 v1：独立于 canonical 480 边，条件性史例，不是唯一正史/强制剧本；确定性/条件/证据为内容声明）。只有“席位已结束 + 目标为 20c 席 + 边年不晚于当前年 + 目标 20c bundle 已纳入本构建”时才出现“继任到此席”按钮；不可用候选只列事实与原因，不摆灰按钮。'
+    : '候选来自 canonical SUCCESSOR_EDGES（W1 工作图谱 480 条、每席若干条、status w1_working；证据/确定性/条件仍待核，不是唯一正史，也不把图谱写成必然）。只有“席位已结束 + 目标为席位 + 边年不晚于当前年 + 目标席内容包已纳入本构建”时才出现“继任到此席”按钮；不可用候选只列事实与原因，不摆灰按钮。'));
 
   if (!succ.ok) {
     body.append(h('p', { class: 'goal-empty goal-empty-fact' }, `继任候选不可用：${successorReasonText(succ.reason) || succ.reason || '未知原因'}${succ.error ? `（${short(succ.error, 90)}）` : ''}。`));
@@ -284,7 +294,8 @@ export function renderW4LegacyPanel({ seat, session, ui, rerender }) {
           seed: next.seed ?? session.seed,
           state: next,
           engineError: null,
-          contentMode: 'seat-pack',
+          contentMode: next.extension === '20c' ? 'ext20-pack' : 'seat-pack',
+          extension: next.extension === '20c' ? '20c' : null,
           save: null,
         };
         try { nextSession.save = serializeState(next); } catch { /* ignore */ }
@@ -295,6 +306,9 @@ export function renderW4LegacyPanel({ seat, session, ui, rerender }) {
           toSeatId: toId, toName: (res.to && res.to.seatName) || opt.toName || toId,
           entryYear: nextSession.entryYear, edgeId: opt.edgeId || null, edgeLabel: opt.label || opt.yearLabel || null,
           fromYear: res.from ? res.from.year ?? null : null, toYear: next.currentYear ?? null,
+          extension: next.extension === '20c' ? '20c' : null, entryPeriod: next.entryPeriod ?? null,
+          terminalYear: next.terminalYear ?? (next.world && next.world.terminalYear) ?? null,
+          hasContent: Boolean(next.meta && next.meta.content), rulesEnabled: next.rules ? next.rules.enabled === true : null,
           ok: true, status: res.status || 'succeeded', note: res.note || null,
         };
         ui.legacyConfirm = null;
@@ -331,6 +345,7 @@ export function renderW4LegacyPanel({ seat, session, ui, rerender }) {
         ['说明', opt.note ? short(opt.note, 180) : ''],
       ];
       if (opt.requiresContent) rows.push(['需目标内容', tgt.hasContent ? `已纳入（匹配入局年 ${tgt.entryYear}）` : '未纳入当前构建（requiresContent=true）']);
+      if (opt.extension === '20c') rows.push(['来源清单', '20c 扩展继任边（独立于 canonical 480 边；条件性史例，非唯一正史）']);
 
       let action;
       if (canClick) {
@@ -347,6 +362,7 @@ export function renderW4LegacyPanel({ seat, session, ui, rerender }) {
         h('div', { class: 'successor-head' },
           h('h4', { class: 'successor-name', 'data-ui-scan': 'skip' }, `${opt.toName || '（未写名）'} · ${opt.toId || ''}`),
           badge(isSeat ? '目标为席位' : 'AI / 世界体系实体', 'badge-plain'),
+          opt.extension === '20c' ? badge('20c 扩展边', 'badge-plain') : null,
           opt.selectableNow ? badge('引擎判定可选（selectableNow）', 'badge-evidence') : pendingTag('当前不可选（事实与原因见下）'),
         ),
         fields(rows),

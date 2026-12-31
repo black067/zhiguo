@@ -92,7 +92,7 @@ export const SEAT_PACK = {
       { era: 'B3（663/763后）', candidate_ref: 'current.tibet.expansion', note: '吐蕃—唐/河西/中亚/南诏/会盟/843（后）：候选；fact.tibet.expansion=false（600不生成）。' },
     ],
     sources: [
-      { label: '《敦煌吐蕃历史文书》（藏文/敦煌写卷）；《旧唐书·吐蕃传》《新唐书·吐蕃传》（后）；《唐会要》（后）', type: 'primary', note: '吐蕃赞普/贵族/部族/属部/苯教/盟誓/青稞/牧场/贡赋/兵役/松赞干布/文成公主/佛教/会盟/河西/中亚/南诏；藏文/汉文/后世视角。' },
+      { label: '《敦煌吐蕃历史文书》（藏文/敦煌写卷）；《旧唐书·吐蕃传》《新唐书·吐蕃传》（后）；《唐会要》（后）', type: 'primary', note: '吐蕃赞普/贵族/部族/属部/苯教/盟誓/青稞/牧场/贡赋/兵役/松赞干布/文成公主/佛教/会盟/河西/中亚/南诏；藏文/汉文/后世视角。；成书/年代待考；W11 书目补全' },
       { label: 'Tsepon W. D. Shakabpa, Tibet: A Political History (Yale University Press, 1967)', type: 'secondary', note: '吐蕃/赞普/贵族/苯教/佛教/松赞干布/会盟/843；藏/流亡/西藏视角。' },
       { label: 'Sam van Schaik, Tibet: A History (Yale University Press, 2011)', type: 'secondary', note: '吐蕃/赞普/苯教/佛教/寂护—莲花生/桑耶寺/843；通史概括。' },
       { label: 'Christopher I. Beckwith, The Tibetan Empire in Central Asia (Princeton University Press, 1987)', type: 'secondary', note: '吐蕃/扩张/唐/河西/中亚/南诏/会盟/843；内亚/军事/政治史。' },

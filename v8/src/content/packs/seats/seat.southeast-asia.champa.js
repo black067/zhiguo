@@ -1,5 +1,5 @@
 // W7 席位包（v8-writer-west-south）：seat.southeast-asia.champa（entry 192）
-// 契约：W6 席位包契约（objects/refs/execution/flows/events/nodes）；数值为估算/模拟（W7待核）。
+// 契约：W6 席位包契约（objects/refs/execution/flows/events/nodes）；数值为估算/模拟（W9 校准口径）。
 const SEAT_PACK = {
   "seat": {
     "id": "seat.southeast-asia.champa",
@@ -528,7 +528,7 @@ const SEAT_PACK = {
           "requires": [
             "fact.champa.champa_192"
           ],
-          "note": "模拟：租税/劳役 约占 产出 一成五（估算；W7待核）；非 统计。"
+          "note": "模拟：租税/劳役 约占 产出 一成五（估算；W9 校准口径）；非 统计。"
         },
         "coexistence": "与 既有 惯例/宗教/村社 自治/贸易 并行",
         "reversal_paths": [
@@ -573,7 +573,7 @@ const SEAT_PACK = {
           "requires": [
             "fact.champa.champa_192"
           ],
-          "note": "模拟：租税/劳役 约占 产出 一成五（估算；W7待核）；非 统计。"
+          "note": "模拟：租税/劳役 约占 产出 一成五（估算；W9 校准口径）；非 统计。"
         },
         "coexistence": "与 既有 惯例/宗教/村社 自治/贸易 并行",
         "reversal_paths": [
@@ -618,7 +618,7 @@ const SEAT_PACK = {
           "requires": [
             "fact.champa.champa_192"
           ],
-          "note": "模拟：租税/劳役 约占 产出 一成五（估算；W7待核）；非 统计。"
+          "note": "模拟：租税/劳役 约占 产出 一成五（估算；W9 校准口径）；非 统计。"
         },
         "coexistence": "与 既有 惯例/宗教/村社 自治/贸易 并行",
         "reversal_paths": [
@@ -1934,7 +1934,7 @@ const SEAT_PACK = {
               "register": "port_goods_units",
               "op": "add",
               "value": 1200,
-              "unit": "件（贸易品：沉香/象牙/犀角/陶，估算/模拟；W7待核）"
+              "unit": "件（贸易品：沉香/象牙/犀角/陶，估算/模拟；W9 校准口径）"
             }
           ],
           "distortion": {
@@ -2075,7 +2075,7 @@ const SEAT_PACK = {
               "register": "rice_thang",
               "op": "add",
               "value": 4000,
-              "unit": "thăng（稻谷，估算/模拟；W7待核）"
+              "unit": "thăng（稻谷，估算/模拟；W9 校准口径）"
             }
           ],
           "distortion": {
@@ -2177,7 +2177,7 @@ const SEAT_PACK = {
               "register": "rice_thang",
               "op": "add",
               "value": 3000,
-              "unit": "thăng（稻谷，估算/模拟；W7待核）"
+              "unit": "thăng（稻谷，估算/模拟；W9 校准口径）"
             }
           ],
           "distortion": {
@@ -2248,7 +2248,7 @@ const SEAT_PACK = {
               "register": "rice_thang",
               "op": "add",
               "value": 2500,
-              "unit": "thăng（稻谷，估算/模拟；W7待核）"
+              "unit": "thăng（稻谷，估算/模拟；W9 校准口径）"
             }
           ],
           "distortion": {
@@ -2463,17 +2463,17 @@ const SEAT_PACK = {
         "region": "OZ-05",
         "register": "port_goods_units",
         "value": 26000,
-        "unit": "件（贸易品：沉香/象牙/犀角/陶，估算/模拟；W7待核）",
+        "unit": "件（贸易品：沉香/象牙/犀角/陶，估算/模拟；W9 校准口径）",
         "year": 192,
-        "note": "192 林 邑 港 市 芳 香 木 材/贸 易 品 流 动（估 算；W7待核）。"
+        "note": "192 林 邑 港 市 芳 香 木 材/贸 易 品 流 动（估 算；W9 校准口径）。"
       },
       {
         "region": "OZ-05",
         "register": "rice_thang",
         "value": 120000,
-        "unit": "thăng（稻谷，估算/模拟；W7待核）",
+        "unit": "thăng（稻谷，估算/模拟；W9 校准口径）",
         "year": 192,
-        "note": "192 林 邑 沿 海 稻 米 产 出/仓 储（估 算；W7待核）。"
+        "note": "192 林 邑 沿 海 稻 米 产 出/仓 储（估 算；W9 校准口径）。"
       }
     ],
     "flows": [
@@ -2483,13 +2483,13 @@ const SEAT_PACK = {
         "register": "port_goods_units",
         "op": "add",
         "value": 1800,
-        "unit": "件（贸易品：沉香/象牙/犀角/陶，估算/模拟；W7待核）",
+        "unit": "件（贸易品：沉香/象牙/犀角/陶，估算/模拟；W9 校准口径）",
         "requires": [
           "fact.champa.simhapura_port"
         ],
         "startYear": 192,
         "endYear": 292,
-        "note": "192—292 林 邑 港 市 贸 易 品 流 动（估 算；W7待核）；与 registers 同 名 同 单 位。"
+        "note": "192—292 林 邑 港 市 贸 易 品 流 动（估 算；W9 校准口径）；与 registers 同 名 同 单 位。"
       },
       {
         "id": "flow.champa.rice_harvest",
@@ -2497,13 +2497,13 @@ const SEAT_PACK = {
         "register": "rice_thang",
         "op": "add",
         "value": 6000,
-        "unit": "thăng（稻谷，估算/模拟；W7待核）",
+        "unit": "thăng（稻谷，估算/模拟；W9 校准口径）",
         "requires": [
           "fact.champa.cham_village_rice"
         ],
         "startYear": 192,
         "endYear": 292,
-        "note": "192—292 林 邑 沿 海 稻 米 产 出（估 算；W7待核）。"
+        "note": "192—292 林 邑 沿 海 稻 米 产 出（估 算；W9 校准口径）。"
       }
     ],
     "conditions": {

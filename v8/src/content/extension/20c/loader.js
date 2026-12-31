@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import {
   EXT20_META, EXT20_SEAT_IDS, EXT20_RESERVED_SEAT_IDS, EXT20_ALL_SEAT_IDS, EXT20_SEATS_BY_ID, EXT20_SEAT_PACK_FILES,
   EXT20_NODE_IDS, EXT20_NODE_SPECS, EXT20_EVENT_ID_PREFIX, EXT20_BANDS, EXT20_TERMINAL_YEAR, EXT20_ENTRY_PERIODS,
+  EXT20_SUCCESSOR_EDGES, EXT20_EDGE_IDS, validateExtensionEdges,
 } from './manifest.js';
 import { validateSeatPack, buildSeatBundle } from '../../packs/seat-pack.js';
 import { pickSeatPackageFromModule } from '../../packs/seats/index.js';
@@ -112,17 +113,23 @@ export async function scanExtensionSeats(opts = {}) {
   const presentEventIds = [...new Set(eventIds.map((e) => e.id))];
   const presentFailureIds = [...new Set(failureConditionIds.map((f) => f.id))];
   const missingNodeIds = EXT20_NODE_IDS.filter((id) => !presentNodeIds.includes(id));
+  // W8：20c 继任/换席边（独立于 canonical 480 边；与 engine 对齐的 EXT20_SUCCESSOR_EDGES）
+  const edgeValidation = validateExtensionEdges();
+  const edgeErrors = edgeValidation.errors.map((e) => ({ ...e, rule_id: e.rule_id || 'E-EXT20-EDGE-001', severity: 'error' }));
+  for (const e of edgeErrors) errors.push(e);
+  for (const w of edgeValidation.warnings) warnings.push(w);
   return {
-    ok: invalid === 0 && loadErrors.length === 0,
+    ok: invalid === 0 && loadErrors.length === 0 && edgeValidation.ok,
     extension: EXT,
     meta: EXT20_META,
     expected: Object.keys(files).length, present, valid, invalid, missing, loadErrors,
     required: requiredIds.length, requiredPresent: requiredPresent.length, requiredMissing,
     seedCount: EXT20_SEAT_IDS.length, plannedCount: EXT20_META.plannedCount,
     reservedMissing: (EXT20_RESERVED_SEAT_IDS || []).filter((id) => !isOk(id)),
-    nodeSpecs: EXT20_NODE_SPECS, nodeIds: presentNodeIds, missingNodeIds,
+    nodeSpecs: EXT20_NODE_SPECS, nodeIds: presentNodeIds, missingNodeIds, nodeCount: presentNodeIds.length, requiredNodeCount: EXT20_NODE_IDS.length,
     eventIds: presentEventIds, eventIdPrefix: EXT20_EVENT_ID_PREFIX,
     failureConditionIds: presentFailureIds,
+    edges: EXT20_SUCCESSOR_EDGES, edgeIds: EXT20_EDGE_IDS, edgeCount: EXT20_EDGE_IDS.length, invalidEdges: edgeErrors, edgeValidation,
     errors, warnings, reports, discovered, files,
   };
 }
@@ -237,6 +244,6 @@ export function loadExtensionManifest() { return { meta: EXT20_META, seats: Obje
 export const defaultExtensionContentRuntime = { loadSeatContent: loadExtensionSeatContent, loadSeatContents: loadExtensionSeatContents, scanSeatPackages: scanExtensionSeats, validateSeatPack: validateExtensionSeat, buildBundle: buildExtensionBundle, listSeats: listExtensionSeats };
 /** 别名（engine/UI 约定） */
 export const loadExtensionContent = loadExtensionSeatContent;
-export { EXT20_META, EXT20_SEAT_IDS, EXT20_RESERVED_SEAT_IDS, EXT20_ALL_SEAT_IDS, EXT20_SEATS_BY_ID, EXT20_ENTRY_PERIODS, EXT20_NODE_IDS, EXT20_NODE_SPECS, EXT20_BANDS, EXT20_TERMINAL_YEAR };
+export { EXT20_META, EXT20_SEAT_IDS, EXT20_RESERVED_SEAT_IDS, EXT20_ALL_SEAT_IDS, EXT20_SEATS_BY_ID, EXT20_ENTRY_PERIODS, EXT20_NODE_IDS, EXT20_NODE_SPECS, EXT20_BANDS, EXT20_TERMINAL_YEAR, EXT20_SUCCESSOR_EDGES, EXT20_EDGE_IDS, validateExtensionEdges };
 
 export default defaultExtensionContentRuntime;

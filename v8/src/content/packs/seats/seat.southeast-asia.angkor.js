@@ -2,8 +2,8 @@
 // 契约：v8/docs/W2-CONTENT.md、W4.md §1、W5.md §1；canonical entryYears [802]，本包取 802（传统/有争议）。
 // 时点：802 Jayavarman II 于 Mahendraparvata（Phnom Kulen）宣布 chakravartin/devaraja；王廷—婆罗门—属邦—稻作村社。
 // 后续/条件性：吴哥窟（Suryavarman II 1113—1150）/大乘（Jayavarman VII 1181—1218）/上座部（12—13c）/阿瑜陀耶 1431—32；不写已发生。
-const RICE = '吨（稻谷，估算/模拟；W6待核）';
-const TRADE = '件/担（贸易品：陶瓷/布/香料/林产，估算/模拟；W6待核）';
+const RICE = '吨（稻谷，估算/模拟；W9 校准口径）';
+const TRADE = '件/担（贸易品：陶瓷/布/香料/林产，估算/模拟；W9 校准口径）';
 export const SEAT_PACK = {
   seat: {
     id: 'seat.southeast-asia.angkor',
@@ -155,7 +155,7 @@ export const SEAT_PACK = {
     key_debates: ['Jayavarman II 在位/802 立国 年代/地点/devarāja 含义', 'devarāja=国家 祭仪/神王 或 祖先/Śiva 林伽/王 神 格', '水 利/稻作/巨型 聚 落/大 baray 与 王权/人口/环境（水 利 决定论 受 批 判；LiDAR 后 出）', '高棉 王权 是 集 权/集 权 化 还 是 patchy/间 接 统 治/面 状 网 络', '大 乘（1181—1218）/上 座 部（12—13c）/阿瑜陀耶 1431—32 的 年 代/性 质', '高棉/印 度 化/本 土 化/区域 交 流 的 理 论 争 论', '现 当 代 柬 埔 寨/泰 国 对 吴 哥 的 历 史/政 治 挪 用'],
     sensitivity_notes: ['奴隶/依 附/劳 役/水 利 工 程：不 美 化/不 自 然 化/不 当 作 “先 进 文 明 代 价 理 所 当 然”', '妇 女/王 后/女 工/女 奴/女 信 众：不 猎 奇/不 本 质 化', '低 阶 层/奴 隶/边 民/占 婆/大 越/属 邦 下 层：不 写 “野 蛮/原 始/落 后/不 洁”', 'devarāja/Śiva/林 伽/婆 罗 门/大 乘/上 座 部：不 猎 奇/不 写 “迷 信/多 神 落 后”/不 写 单 一 宗 教 本 质', '水 利 决 定 论/东 方 专 制/印 度 化 被 动：不 作 本 质 主 义 解 释', '吴 哥 窟/吴 哥 古 迹：尊 重 柬 埔 寨 文 化 遗 产/不 猎 奇/不 神 秘 化', '大 乘/上 座 部/阿 瑜 陀 耶：不 妖 魔 化/不 神 化；年 代/性 质 有 争 议', '现 当 代 柬 泰/柬 越 边 界/历 史 争 议：不 投 射/不 挑 动', '人 物/年 代 争 议：不 写 死'],
     avoid_list: ['大 baray（877+/889+）/吴哥窟（1113—1150）/Angkor Thom/Bayon（1181—1218）/大乘（1181—1218）/上座部（12—13c）/阿瑜陀耶 1431—32 在802 已发生', '占婆 1471/阿瑜陀耶 1431—32 在802 已发生', '东方 专制/水 利 决定论/水 利 国家=绝对 权力', '印度化=被动/印度教=本质/单一 信仰/上座部=本质', 'devarāja=神王 绝对 独 断/单一 国家 崇拜（无 争议）', '稻作 村社/农户/妇女/奴隶=同 质 被 动/原 始/停 滞/水 利 国家 螺 丝 钉', '属邦/地方 首领=完 全 被 动 臣 服/无 自 治', '802 已 有 大 规模 水 利/巨型 聚 落/人 口 百 万（后 起/争议）', '802 人口/产量/属邦 范围 的 精 确 数 值（估算/争议）', '高棉 文明=印度 殖 民 产 物/停 滞 不 变'],
-    notes: 'W5 试点；只覆盖 entry_year 802；大 baray 877+/吴哥窟 1113—1150/大乘 1181—1218/上座部 12—13c/阿瑜陀耶 1431—32 为 条件性 后续。数值 为 估算/模拟（W6待核）。反 东方 专制/水 利 决定论/印度化 被动。',
+    notes: 'W5 试点；只覆盖 entry_year 802；大 baray 877+/吴哥窟 1113—1150/大乘 1181—1218/上座部 12—13c/阿瑜陀耶 1431—32 为 条件性 后续。数值 为 估算/模拟（W9 校准口径）。反 东方 专制/水 利 决定论/印度化 被动。',
   },
   objects: {
     actors: [
@@ -230,7 +230,7 @@ export const SEAT_PACK = {
         fields: { possession_control: '土地/水 田 由 村社/家庭 使用；王/王廷/属邦/寺庙 主张 贡 礼/税/租/上级 权；802 水 利 小 规模/土 地 占 有 区 域 差 异', labor_coercion_consent: '水 利 劳 役/兵 役/祭 仪 服 役 与 村 社/属 邦 义 务 混 合；非 纯 奴 役；奴 隶/依 附/债 务 存 在', surplus_extraction: '稻 谷/劳 力 从 村 社/农 户 流 向 王/王 廷/属 邦 首 领/寺 庙/婆 罗 门；贡 礼/税/租/劳 役', exchange_credit_redistribution: '寺 庙/王 廷/属 邦 再 分 配 祭 品/稻 谷/食 物/赐 赠 部 分；市 场/贸 易 有 限/后 起', membership_exit: '村 社 成 员/属 邦 农 户 迁 徙/逃 匿/逃 役/依 附 寺 庙/强 者；属 邦 自 治/叛 乱/离 心（后 起）', legitimation_opposition: 'devarāja 祭 仪/Śiva/婆 罗 门/王 德/稻 作 丰 收 正 当 化；抗 役/逃 匿/抗 税/属 邦 叛 乱（后 起）挑 战' },
         terms: ['王/王 廷：保 护/秩 序/祭 仪/水 利（部 分）；稻 谷/劳 役/税/兵 役', '寺 庙/婆 罗 门：祭 仪/正 当 性/知 识/救 济（部 分）；稻 谷/土 地/劳 役/供 养', '属 邦/地 方 首 领：自 治/贡 礼/兵 役/劳 役 中 介；保 护/部 分 利 益', '村 社/农 户/妇 女/儿 童/奴 隶：稻 谷/劳 力/照 料；保 护/丰 收/意 义（部 分）'],
         predominance: { status: '结构性/区域 差异（洞里萨 湖 流 域/Mahendraparvata 等；802 初 兴；后 起 大 规 模）', basis: '后 起 高 棉 铭 文/寺 庙 遗 址/考 古/LiDAR（后 出）/研 究；802 数 据 有 限/争 议；无 单 一 水 利 国 家 模 式' },
-        settlement: { region: 'OZ-05', register: 'rice_tons', rates: { extraction: 0.15, incentive: 0.5, coercion: 0.25 }, requires: ['fact.angkor.rice_water'], note: '模拟：王/寺庙/属邦 贡 礼/税/租 约占 稻 谷 产 出 一 成 五（估算；W6待核）；以 rice_tons 计；非 精确 税率。' },
+        settlement: { region: 'OZ-05', register: 'rice_tons', rates: { extraction: 0.15, incentive: 0.5, coercion: 0.25 }, requires: ['fact.angkor.rice_water'], note: '模拟：王/寺庙/属邦 贡 礼/税/租 约占 稻 谷 产 出 一 成 五（估算；W9 校准口径）；以 rice_tons 计；非 精确 税率。' },
         coexistence: '与 寺庙 赐 赠/土 地/属 邦 自 治/贸 易 并 行；水 利 不 限 于 王/国 家（村 社/寺 庙/地 方 首 领 也 组 织）；非 水 利 决 定 论。',
         reversal_paths: ['旱 涝/季 风 不 稳/水 利 失 修 → 稻 谷 歉 收/饥 荒/抗 役/逃 匿', '劳 役/税/租 过 重/属 邦 首 领 加 征 → 村 社 逃 匿/抗 争/迁 徙', '属 邦 叛 乱/战 争 → 王 收 入/控 制 减 弱（后 起/条 件 性）', '大 规 模 水 利/聚 落 扩 张（后 起）→ 生 态/社 会 压 力/崩 溃 争 议'],
         recent_changes: ['802 阇耶跋摩二世 立 国/devarāja 初 兴 → 王/婆 罗 门/属 邦 秩 序', '稻 作/村 社/小 规模 水 利/劳 役 基 础 延 续（802）', '大 baray（877+/889+）/大 规 模 水 利/巨 型 聚 落（后 起/条 件 性）→ 变 化'],
@@ -242,7 +242,7 @@ export const SEAT_PACK = {
         fields: { possession_control: '王/王 族/属 邦 赐 赠 土 地/稻 谷/劳 役 给 寺 庙/婆 罗 门（部 分/后 起 更 多）；寺 庙 持 有/管 理（后 起）；802 规 模 有 限', labor_coercion_consent: '祭 仪/供 养/劳 役 与 王 族/村 社 义 务 混 合；非 纯 强 制；婆 罗 门 以 祭 仪/知 识/正 当 性 回 报', surplus_extraction: '稻 谷/劳 力/金/器 物/灯 从 王/属 邦/村 社 流 向 寺 庙/婆 罗 门；祭 品/供 养/赐 赠', exchange_credit_redistribution: '寺 庙 再 分 配 祭 品/食 物/救 济/学 校 部 分；婆 罗 门 知 识/历 法/铭 文 为 王 跨 区 域 服 务', membership_exit: '婆 罗 门/祭 司 可 转 向 其 他 王/寺 庙/地 区；王 可 改 换 祭 仪/祭 司（部 分）；寺 庙 可 失/得 赐 赠', legitimation_opposition: 'devarāja 祭 仪/Śiva 林 伽/婆 罗 门 知 识 为 王 提 供 正 当 性/秩 序；王 与 婆 罗 门 争 祭 仪 解 释/土 地/影 响；地 方 信 仰/大 乘（后）/上 座 部（后）挑 战' },
         terms: ['王/王 族：赐 赠/供 养/土 地/保 护；Śiva 祭 仪/林 伽/devarāja 仪 式/正 当 性/铭 文 记 忆', '婆 罗 门/祭 司：祭 仪/知 识/历 法/铭 文/学 校/祝 福；供 养/土 地/稻 谷/劳 役（后 起）', '寺 庙：祭 仪/供 养/赐 赠/救 济/知 识；土 地/稻 谷/劳 役（后 起）', '村 社/属 邦：稻 谷/劳 役/供 养；祭 仪/正 当 性/意 义/保 护（部 分）'],
         predominance: { status: '结构性/重要（王—婆 罗 门 互 赖 为 802 王 权 核 心；后 起 寺 庙 经 济 更 大）', basis: '后 起 高 棉 铭 文/寺 庙 遗 址/考 古/研 究；802 直 接 证 据 有 限/争 议；不 写 单 一 国 家 崇 拜' },
-        settlement: { region: 'OZ-05', register: 'rice_tons', rates: { extraction: 0.1, incentive: 0.8, coercion: 0.05 }, requires: ['fact.angkor.devaraja_802', 'fact.angkor.hindu_buddhist_culture'], note: '模拟：王/属 邦 以 稻 谷/劳 役 供 养 寺 庙/婆 罗 门 约 占 产 出 一 成（估算；W6待核）；以 rice_tons 计；非 精确 比例。' },
+        settlement: { region: 'OZ-05', register: 'rice_tons', rates: { extraction: 0.1, incentive: 0.8, coercion: 0.05 }, requires: ['fact.angkor.devaraja_802', 'fact.angkor.hindu_buddhist_culture'], note: '模拟：王/属 邦 以 稻 谷/劳 役 供 养 寺 庙/婆 罗 门 约 占 产 出 一 成（估算；W9 校准口径）；以 rice_tons 计；非 精确 比例。' },
         coexistence: '与 王/属 邦 贡 礼/税 并 行；婆 罗 门/Śiva 与 地 方 神 灵 信 仰/佛 教（后 起）并 存/竞 争；非 单 一 信 仰 本 质。',
         reversal_paths: ['王/王 族 减 少/收 回 赐 赠 → 寺 庙/婆 罗 门 资 源 减 少/不 满', '婆 罗 门 派 系/祭 仪 解 释 竞 争 → 王 与 婆 罗 门 关 系 紧 张', '大 乘（后）/上 座 部（后）/地 方 信 仰 兴 起 → 祭 仪/供 养 分 流（后 起/条 件 性）', '战 乱/掠 夺/旱 涝/王 权 衰 弱 → 寺 庙/祭 仪 受 损'],
         recent_changes: ['802 阇耶跋摩二世 与 婆 罗 门（Śivakaivalya/Śiva）/devarāja 祭 仪 互 赖 → 王 权 初 兴', '后 起 大 规 模 寺 庙/水 利/赐 赠（9—13c）→ 寺 庙 经 济/铭 文 更 盛', '大 乘（1181—1218）/上 座 部（12—13c）→ 信 仰/祭 仪 格 局 变 化（后 起/条 件 性）'],
@@ -254,7 +254,7 @@ export const SEAT_PACK = {
         fields: { possession_control: '属 邦 土 地/稻 谷/兵 力 由 地 方 首 领 持 有/使 用；王 主 张 上 级 权/封 号/贡 礼；外 部 势 力/港 口 竞 争', labor_coercion_consent: '属 邦 兵 役/劳 役/贡 礼 与 自 治/谈 判 混 合；非 完 全 强 制；贸 易/使 节 激 励 合 作', surplus_extraction: '贡 礼/稻 谷/林 产/劳 役 从 属 邦/村 社 流 向 王/王 廷；贸 易 商 品/港 口/使 节 利 益（后 起）', exchange_credit_redistribution: '王 廷 赐 赠/封 号/祭 仪/保 护 给 属 邦 首 领；贸 易 网络/商 人/港 口/朝 贡 再 分 配（后 起）', membership_exit: '属 邦 首 领 叛 乱/离 心/拒 贡/结 盟 外 部（后 起/条 件 性）；使 节/商 人 迁 徙/转 向 其 他 港 口', legitimation_opposition: '王 以 封 号/祭 仪/保 护 正 当 化 对 属 邦 的 上 级 权；属 邦 以 自 治/惯 例/谈 判 抵 制；外 部 势 力/战 争 挑 战（后 起）' },
         terms: ['王/王 廷：封 号/承 认/保 护/祭 仪/赐 赠；贡 礼/兵 役/劳 役/联 盟', '属 邦 首 领：自 治/地 方 秩 序/稻 谷/兵 力；贡 礼/朝 贡/中 介', '占婆/大越/唐/马来—爪哇：使 节/朝 贡/贸 易/联 姻/战 争（后 起/条 件 性）', '商 人/港 口：贸 易/林 产/陶 瓷/布/香 料；保 护/关 税（后 起/条 件 性）'],
         predominance: { status: '结构性/区域 差异（802 初 兴；后 起 鼎 盛；属 邦 自 治/叛 乱 为 常 态）', basis: '后 起 高 棉 铭 文/周 达 观（后）/外 部 文 献/考 古/研 究；802 直 接 证 据 有 限' },
-        settlement: { region: 'OZ-05', register: 'trade_goods_units', rates: { extraction: 0.1, incentive: 0.7, coercion: 0.1 }, requires: ['fact.angkor.vassal_foreign'], note: '模拟：王/属 邦 贡 礼/贸 易 利 益 约 占 商 品 值 一 成（估算；W6待核）；以 trade_goods_units 计；非 精确 税收。' },
+        settlement: { region: 'OZ-05', register: 'trade_goods_units', rates: { extraction: 0.1, incentive: 0.7, coercion: 0.1 }, requires: ['fact.angkor.vassal_foreign'], note: '模拟：王/属 邦 贡 礼/贸 易 利 益 约 占 商 品 值 一 成（估算；W9 校准口径）；以 trade_goods_units 计；非 精确 税收。' },
         coexistence: '与 王/寺 庙/村 社 关 系 交 织；属 邦 首 领 同 时 服 务 王 与 地 方/外 部 势 力（条 件 性）；贸 易/使 节 和 战 争 并 存。',
         reversal_paths: ['王 过 度 索 取 贡 礼/劳 役/兵 役/干 预 继 承 → 属 邦 叛 乱/离 心（后 起/条 件 性）', '属 邦 联 盟 外 部 势 力（占 婆/大 越/唐/马 来—爪 哇）→ 王 权 受 挑 战', '战 争/掠 夺/贸 易 中 断 → 属 邦/商 人 损 失/转 向', '王 权 衰 弱/大 规 模 上 座 部（后）/阿 瑜 陀 耶（后）→ 属 邦 离 心'],
         recent_changes: ['802 阇耶跋摩二世 立 国 → 属 邦/地 方 首 领 联 盟/朝 贡 初 步 整 合（区 域 有 限）', '占 婆/大 越/唐/马 来—爪 哇 贸 易/使 节/朝 贡 后 起（9—13c）', '大 规 模 吴 哥/大 庙/上 座 部/阿 瑜 陀 耶（后 起/条 件 性）→ 变 化'],
@@ -505,7 +505,7 @@ export const SEAT_PACK = {
       {
         id: 'outcome.angkor.village_corvee_burden', who_orders: ['actor.angkor.devaraja_king', 'actor.angkor.brahmana_temple_priests', '王/王 廷/王 族/属 邦 首 领'], who_executes: ['actor.angkor.devaraja_king', '王 廷/属 邦 首 领/村 社 首 领', 'actor.angkor.brahmana_temple_priests', 'actor.angkor.rice_villages'], who_bears: ['actor.angkor.rice_villages', '稻 作 村 社/农 户/妇 女/儿 童/奴 隶/低 阶 层/边 民', 'actor.angkor.vassal_lords_foreign（属 邦 首 领 部 分/战 乱）'],
         harms: ['稻 谷/劳 役/税/租/兵 役 负担 落 稻 作 村 社/农 户', '王/寺 庙/属 邦 首 领 的 土 地/稻 谷/供 养/水 利 成 本 转 嫁 村 社；低 阶 层/妇 女/儿 童/奴 隶/边 民 被 边 缘/征 劳 役', '地 方 神 灵/地 方 祭 仪/村 社 传 统 被 王/婆 罗 门/Śiva 祭 仪 边 缘/吸 收（部 分/争 议）', '属 邦/地 方 首 领 的 自 治 受 侵/战 乱/叛 乱（后 起/条 件 性）', '大 baray/吴 哥 窟/大 乘/上 坐 部/阿 瑜 陀 耶 后 起 的 成 本（后 起/条 件 性）'],
-        magnitude: { basis: '802 阇耶跋摩二世 初 兴；稻 谷/劳 役/税/租/属 邦 范围 的 量 级 无 统计；按 铭 文/考 古/研 究 估 算；W6 待 核。' },
+        magnitude: { basis: '802 阇耶跋摩二世 初 兴；稻 谷/劳 役/税/租/属 邦 范围 的 量 级 无 统计；按 铭 文/考 古/研 究 估 算；W9 校准口径。' },
         distribution: '按 阶 层/性 别/地 区/王—婆 罗 门—属 邦—村 社 分 层：王/王 族/王 廷/婆 罗 门/寺 庙/属 邦 首 领/村 社 首 领 得 稻 谷/税/租/供 养/正 当 性/声 望；稻 作 村 社/农 户/妇 女/儿 童/奴 隶/低 阶 层/边 民 承 担 稻 谷/劳 役/税/租 且 多 被 排 除 于 权 力/祭 仪/知 识。',
         text_concise: '802 阇耶跋摩二世 立 国 初 兴 的 成 本 落 稻 作 村 社/农 户/妇 女/儿 童/奴 隶/边 民；王/王 族/婆 罗 门/寺 庙/属 邦/村 社 上 层 得 稻 谷/供 养/正 当 性；大 baray/吴 哥 窟/大 乘/上 坐 部/阿 瑜 陀 耶 为 后 起 条 件 性。',
         text_explicit: '802 阇耶跋摩二世（约 802—835）在 Mahendraparvata（Phnom Kulen）宣布 chakravartin/devarāja；王/王 族/王 廷 与 婆 罗 门（Śivakaivalya/Śiva 祭 仪/林 伽）/属 邦 首 领（mratan）/村 社 首 领 以 祭 仪/封 号/联 盟/战 功/赐 赠 建 立 王 权 初 兴；稻 作 村 社/农 户/妇 女/儿 童/奴 隶/低 阶 层/边 民 承 担 稻 谷/劳 役/税/租/兵 役；地 方 神 灵/地 方 祭 仪 与 Śiva 祭 仪 并 存/交 织/部 分 被 边 缘；属 邦 有 自 治/谈 判/叛 乱 空 间（条 件 性）；大 baray（877+/889+）/吴 哥 窟（1113—1150）/Angkor Thom/Bayon（1181—1218）/大 乘/上 座 部（12—13c）/阿 瑜 陀 耶（1431—32）为 后 起（条 件 性）；非 固定/必然 结 果；不 写 绝 对 独 断/水 利 决 定 论/印 度 化 被 动/单 一 信 仰 本 质。',
@@ -523,12 +523,12 @@ export const SEAT_PACK = {
       { id: 'fact.angkor.hindu_buddhist_culture', region_id: 'OZ-05', domain: '高 棉 本 土 化—Śiva/林 伽/婆 罗 门/地 方 神 灵/佛 教（后 起）多 样 文 化', aspect: 'knowledge', statement: '802 前后 高 棉 湿 婆（Śiva）/林 伽（liṅga）/婆 罗 门（Śivakaivalya 等）/devarāja 祭 仪/梵 语/高 棉 铭 文 与 地 方 神 灵（neak ta）/祖 先 信 仰 并 存/交 织；大 乘（1181—1218）/上 座 部（12—13c）后 起；非 单 一 信 仰 本 质/非 印 度 化 被 动。', evidence: '后 起 高 棉 铭 文（Sanskrit/Khmer）/寺 庙 遗 址/雕 刻/考 古/周 达 观（后）/研 究。', carrier: ['王/王 族/婆 罗 门/Śiva 祭 仪 主 持/祭 司/学 者', '地 方 神 灵/祖 先 信 仰 者/村 社/大 乘（后）/上 座 部（后）僧 团'], constraint: '受 王 权/婆 罗 门/地 方 信 仰/后 起 大 乘/上 座 部/战 乱 影 响；非 单 一 信 仰 本 质；802 直 接 证 据 有 限。', trend: { direction: 'stable', evidence: '802 湿 婆/Śiva 林 伽/婆 罗 门/地 方 神 灵 并 存；大 乘/上 座 部 后 起（条 件 性）。' }, valid_from: 802, valid_to: 850, sources: ['Coe 2003', 'Mabbett & Chandler 1995', 'Jacques & Lafond 2007', 'Chandler 2008'], notes: '不 写 单 一 信 仰 本 质/印 度 教 本 质/印 度 化 被 动/宗 教 冲 突 本 质；大 乘/上 座 部 后 起。' },
     ],
     registers: [
-      { region: 'OZ-05', register: 'rice_tons', value: 120000, unit: RICE, year: 802, note: '802 阇耶跋摩二世 初 兴 稻 作 区 稻 谷（吨；估算/模拟；W6待核）；非 统计。' },
-      { region: 'OZ-05', register: 'trade_goods_units', value: 15000, unit: TRADE, year: 802, note: '802 属 邦/贸 易/使 节 商 品（陶 瓷/布/香 料/林 产；件/担；估算/模拟；W6待核）；初 兴/区 域 差 异。' },
+      { region: 'OZ-05', register: 'rice_tons', value: 120000, unit: RICE, year: 802, note: '802 阇耶跋摩二世 初 兴 稻 作 区 稻 谷（吨；估算/模拟；W9 校准口径）；非 统计。' },
+      { region: 'OZ-05', register: 'trade_goods_units', value: 15000, unit: TRADE, year: 802, note: '802 属 邦/贸 易/使 节 商 品（陶 瓷/布/香 料/林 产；件/担；估算/模拟；W9 校准口径）；初 兴/区 域 差 异。' },
     ],
     flows: [
-      { id: 'flow.angkor.rice_harvest', region: 'OZ-05', register: 'rice_tons', op: 'add', value: 6000, unit: RICE, requires: ['fact.angkor.rice_water'], startYear: 802, endYear: 900, note: '802—900 稻 作 村 社/小 规 模 水 利 稻 谷 产 出（吨；估算/模拟；W6待核）；与 registers 同 名 同 单 位。' },
-      { id: 'flow.angkor.trade_goods', region: 'OZ-05', register: 'trade_goods_units', op: 'add', value: 400, unit: TRADE, requires: ['fact.angkor.vassal_foreign'], startYear: 802, endYear: 900, note: '802—900 属 邦/贸 易/使 节 商 品 流 转（件/担；估算/模拟；W6待核）；初 兴/后 起。' },
+      { id: 'flow.angkor.rice_harvest', region: 'OZ-05', register: 'rice_tons', op: 'add', value: 6000, unit: RICE, requires: ['fact.angkor.rice_water'], startYear: 802, endYear: 900, note: '802—900 稻 作 村 社/小 规 模 水 利 稻 谷 产 出（吨；估算/模拟；W9 校准口径）；与 registers 同 名 同 单 位。' },
+      { id: 'flow.angkor.trade_goods', region: 'OZ-05', register: 'trade_goods_units', op: 'add', value: 400, unit: TRADE, requires: ['fact.angkor.vassal_foreign'], startYear: 802, endYear: 900, note: '802—900 属 邦/贸 易/使 节 商 品 流 转（件/担；估算/模拟；W9 校准口径）；初 兴/后 起。' },
     ],
     events: [
       {

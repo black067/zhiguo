@@ -107,10 +107,10 @@ export const SEAT_PACK = {
       { era: 'B3（840后/条件性）', candidate_ref: 'current.uyghur.diaspora', note: '840黠戛斯/汗国崩解/西迁/高昌回鹘/甘州回鹘/喀喇汗/维吾尔关系争议（后）；fact.uyghur.collapse=false at 744。' },
     ],
     sources: [
-      { label: '《旧唐书·回纥传》/《新唐书·回鹘传》/《唐会要》/《册府元龟》/《资治通鉴》', type: 'primary', note: '回纥/回鹘/骨力裴罗/药罗葛/可汗/鄂尔浑/漠北/部族/唐册封/绢马贸易/互市/贡赐/助唐平叛757/摩尼教/回鹘城/840黠戛斯/西迁；汉文/唐/后世立场；年代/数字有争议。' },
-      { label: '《九姓回鹘可汗碑》（汉文/回鹘文/粟特文）/《暾欲谷碑》/《阙特勤碑》（突厥文/后）/摩尼教文书/回鹘文文书/考古/碑刻', type: 'primary', note: '回纥/回鹘/可汗/部族/摩尼教/粟特/回鹘文/城镇/840黠戛斯/西迁；回鹘/粟特/突厥/考古；年代/解读有争议。' },
+      { label: '《旧唐书·回纥传》/《新唐书·回鹘传》/《唐会要》/《册府元龟》/《资治通鉴》', type: 'primary', note: '回纥/回鹘/骨力裴罗/药罗葛/可汗/鄂尔浑/漠北/部族/唐册封/绢马贸易/互市/贡赐/助唐平叛757/摩尼教/回鹘城/840黠戛斯/西迁；汉文/唐/后世立场；年代/数字有争议。；成书/年代待考；W11 书目补全' },
+      { label: '《九姓回鹘可汗碑》（汉文/回鹘文/粟特文）/《暾欲谷碑》/《阙特勤碑》（突厥文/后）/摩尼教文书/回鹘文文书/考古/碑刻', type: 'primary', note: '回纥/回鹘/可汗/部族/摩尼教/粟特/回鹘文/城镇/840黠戛斯/西迁；回鹘/粟特/突厥/考古；年代/解读有争议。；成书/年代待考；W11 书目补全' },
       { label: 'Colin Mackerras, The Uighur Empire According to the T\'ang Dynastic Histories (1968)/Michael R. Drompp, Tang China and the Collapse of the Uighur Empire (2005)/Peter B. Golden, An Introduction to the History of the Turkic Peoples (1992)', type: 'secondary', note: '回纥/回鹘/744/部族联盟/可汗/鄂尔浑/唐册封/绢马贸易/粟特/摩尼教/840黠戛斯/西迁/高昌回鹘/甘州回鹘/喀喇汗；研究视角；评价争议。' },
-      { label: 'Takao Moriyasu/森安孝夫/护雅夫/林幹《突厥与回纥史》/Peter Zieme/回鹘文研究/《回鹘史》/研究', type: 'secondary', note: '回纥/回鹘/部族/内九族/外九部/摩尼教/粟特/回鹘文/城镇/840西迁/高昌回鹘/甘州回鹘/维吾尔关系；研究视角；评价争议。' },
+      { label: 'Takao Moriyasu/森安孝夫/护雅夫/林幹《突厥与回纥史》/Peter Zieme/回鹘文研究/《回鹘史》/研究', type: 'secondary', note: '回纥/回鹘/部族/内九族/外九部/摩尼教/粟特/回鹘文/城镇/840西迁/高昌回鹘/甘州回鹘/维吾尔关系；研究视角；评价争议。；成书/年代待考；W11 书目补全' },
     ],
     evidence: [
       { id: 'ev.dossier.uyghur.744', statement: '744骨力裴罗/药罗葛/回纥/回鹘/可汗/鄂尔浑/漠北/牙帐/于都斤山/部族联盟/内九族/外九部/部族大人/俟斤/唐册封/绢马贸易/互市/贡赐/粟特商人/丝路；744未摩尼教/未回鹘城/未西迁。', evidence_status: 'attested', source_refs: ['《旧唐书·回纥传》', '《新唐书·回鹘传》', '《唐会要》', 'Mackerras 1968', 'Golden 1992'] },

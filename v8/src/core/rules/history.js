@@ -219,6 +219,8 @@ export function evaluateHistory(state) {
     entryPeriod: state.entryPeriod ?? null,
     yearsSinceEntry: typeof state.currentYear === 'number' && typeof state.entryYear === 'number' ? state.currentYear - state.entryYear : null,
     status: state.status ?? null,
+    terminal: state.status === 'terminal',
+    terminalYear: state.world && typeof state.world.terminalYear === 'number' ? state.world.terminalYear : null,
     ending,
     dimensions: {
       production: { registers, productionFacts, relations, available: registers.length + productionFacts.length + relations.length > 0, unknown: prodUnknown },

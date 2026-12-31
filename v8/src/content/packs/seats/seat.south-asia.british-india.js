@@ -2,8 +2,8 @@
 // 契约：v8/docs/W2-CONTENT.md、W4.md §1、W5.md §1；canonical entryYears [1757,1858]，本包只取 1757。
 // 时点：1757 普拉西（Clive/Siraj-ud-Daulah/Mir Jafar/Jagat Seth 等；Company 政治势力 初起）；1765 Diwani 起 一切 后续/条件化。
 // 后续：Diwani 1765/1770 孟加拉 饥荒/1793 永久居留/莱特瓦尔（1810s—1820s）/马哈尔瓦尔（1830s）/1835 英语 教育/1853 铁路/1857 起义/1858 王权/1885 国大党/1906 穆斯林联盟/甘地/安贝德卡尔/1947 分治。
-const RUPEES = 'rupees/年（田赋/包税/贸易 模拟初始量；W6待核）';
-const SEPOY = '人（东印度公司 印度士兵，估算/模拟；W6待核）';
+const RUPEES = 'rupees/年（田赋/包税/贸易 模拟初始量；W9 校准口径）';
+const SEPOY = '人（东印度公司 印度士兵，估算/模拟；W9 校准口径）';
 export const SEAT_PACK = {
   seat: {
     id: 'seat.south-asia.british-india',
@@ -156,7 +156,7 @@ export const SEAT_PACK = {
     key_debates: ['普拉西 1757 日期/规模/Clive/Mir Jafar/Siraj 评价', 'Company 政治 势力 初起 的 性质/连续性（1757 vs 1765 Diwani）', '孟加拉 田赋/包税/柴明达尔/永久居留 1793 的 性质/影响', '1770 孟加拉 饥荒 死亡（约 1000 万 估计/争议）与 原因', '1857 起义/1858 王权 性质/评价', '种姓/瓦尔那 与 英国 分类/固定化 的 历史 建构', '国大党/穆斯林联盟/甘地/安贝德卡尔/1947 分治 的 评价（后起）'],
     sensitivity_notes: ['种姓/瓦尔那/“不可 接触”/达利特：不美化、不自然化、不当作“印度 本质”；Ambedkar 批判 需 尊重', '宗教 冲突/印度 教—伊斯兰/锡克/基督教：不本质化/不 煽动 对立；多种 信仰 共存/交织', '妇女/寡妇/女工/女奴：不猎奇/不本质化', '低 阶层/奴隶/部落/边民：不写“不洁/原始/落后/懒惰”', '1857/1947 分治/暴力/难民：不 猎奇/不 单一 归因/不 挑动 社群 对立', '甘地/安贝德卡尔/穆斯林联盟/国大党：不 神化/不 妖魔化；内部 分歧 需 呈现', '英国/Company：不 辩护 “文明 使命/恩赐” 也不 简化 为 单一 恶', '现代 印度/巴基斯坦/孟加拉国 政治：不 投射 到 1757/不 作 本质化'],
     avoid_list: ['1765 Diwani/1770 饥荒/1793 永久居留/莱特瓦尔/马哈尔瓦尔/1835 英语 教育/1853 铁路/1857 起义/1858 王权 在1757 已发生', '1885 国大党/1906 穆斯林联盟/甘地/安贝德卡尔/1947 独立 分治 在1757 已发生', '文明 使命/殖民 现代化 恩赐/英国=进步/印度=停滞/自由 市场/工业化 恩赐', '种姓=一成不变/本质/单一', '宗教=单一 对立 本质/“印度 教 vs 伊斯兰” 本质化', '农户/织工/低 阶层/妇女/奴隶=同质 被动 落后', 'sepoy=傀儡/无 主见', '1757 人口/田赋/贸易 的 精确 数值（估算/争议）', 'Company=统一 理性 现代化 推动者/单一 掠夺者'],
-    notes: 'W5 试点；只覆盖 entry_year 1757；1765 起 全部 条件性 后续。数值 为 估算/模拟（W6待核）。反 文明 使命/殖民 恩赐/种姓 本质化/宗教 本质化。',
+    notes: 'W5 试点；只覆盖 entry_year 1757；1765 起 全部 条件性 后续。数值 为 估算/模拟（W9 校准口径）。反 文明 使命/殖民 恩赐/种姓 本质化/宗教 本质化。',
   },
   objects: {
     actors: [
@@ -231,7 +231,7 @@ export const SEAT_PACK = {
         fields: { possession_control: '土地 多 由 农户/村社/柴明达尔 持有/使用；Company/纳瓦布 主张 税/征收 权；包税 权 可 转 让/拍卖（后起 1793 永久居留）', labor_coercion_consent: '田赋/徭役/预付款 债务 与 村社/包税人 中介 混合；非 纯 奴役；织工 预付款（dadni）依附/债务 存在', surplus_extraction: '稻谷/黄麻/田赋/租 从 农户/织工 流向 柴明达尔/包税人 再 到 Company/纳瓦布；Company 关税/商馆/预付款 利润', exchange_credit_redistribution: '银行家/banian 信用/贷款/汇款；商馆/市场/贸易；预付款/债务 链；再分配 多 向上 层', membership_exit: '农户/织工 迁移/逃 匿/改 业；柴明达尔/包税人 包税 权 得 失/拍卖（后起）', legitimation_opposition: 'Company/纳瓦布 以 条约/莫卧儿 名义/保护/法律 正当化；农户/织工/柴明达尔 抗 税/抗 租/逃 匿/罢 市/抵抗（部分）' },
         terms: ['Company/纳瓦布：田赋/租/关税/贷 款 利息；保护/司法/条约 名义', '柴明达尔/包税人：征收 权/包税 利 润；上 交/预 付/贷 款', '农户/织工/工匠/渔民：土地/预付款/信用；田赋/租/劳役/货 物', '银行家/banian：信用/贷款/汇款；利息/佣金/影响'],
         predominance: { status: '结构性/重要（孟加拉 田赋/包税 为核心；1757 Company 初起）', basis: 'Company 档案/纳瓦布 记录/后起 税收 记录/研究；田赋 数额/人口/产量 估算/争议；无 精确 统计' },
-        settlement: { region: 'OZ-04', register: 'land_revenue_rupees', rates: { extraction: 0.3, incentive: 0.4, coercion: 0.3 }, requires: ['fact.britishindia.bengal_revenue'], note: '模拟：田赋/包税 占 孟加拉 农户 产出 估计 三成（估算；W6待核）；以 land_revenue_rupees 计；非 精确 税率。' },
+        settlement: { region: 'OZ-04', register: 'land_revenue_rupees', rates: { extraction: 0.3, incentive: 0.4, coercion: 0.3 }, requires: ['fact.britishindia.bengal_revenue'], note: '模拟：田赋/包税 占 孟加拉 农户 产出 估计 三成（估算；W9 校准口径）；以 land_revenue_rupees 计；非 精确 税率。' },
         coexistence: '与 纳瓦布/莫卧儿 名义 税 权 并存/重叠；Company 贸易 特权/关税 与 田赋 交织；银行家/banian 信用 贯穿。',
         reversal_paths: ['田赋/租 过 重/饥荒/歉收 → 农户 逃 匿/抗 税/织工 罢 市', 'Company 收入 减少/战 争 成本 → 加 征/包税 拍卖（后起）', '纳瓦布/莫卧儿 名义 反 抗/撤 销 特权 → Company 以 武力/条约 巩固（条件性）', '1765 Diwani 后 Company 直接 税 权 → 体系 变化（后起）'],
         recent_changes: ['1757 普拉西 后 Company 政治 势力 初起 → 田赋/包税 更 受 Company 影响', '1765 Diwani（后起）→ Company 税 权 合法 化/官僚 化（条件性）', '1770 饥荒/1793 永久居留/莱特瓦尔/马哈尔瓦尔（后起/条件性）→ 田赋 制度 变化'],
@@ -243,7 +243,7 @@ export const SEAT_PACK = {
         fields: { possession_control: '武器/装备/驻防/军纪 由 Company 军官 控制；士兵 身体/劳力/技艺 被 雇 用（非 奴 隶）', labor_coercion_consent: '兵饷/合同/荣誉 与 军纪/强制 混合；非 纯 自愿/非 纯 强 制；士 兵 有 抗命/兵变 可能（1857 后起）', surplus_extraction: '兵饷/战利 从 Company/纳瓦布 流向 sepoy/土 官；Company 以 军事 服务 获得 政治 势力/税收', exchange_credit_redistribution: '兵饷/战利/退伍 金 再分配 给 士 兵/家 属/家 族；土 官/军 官 中 介', membership_exit: '士 兵 退伍/返 乡/转 投/兵变 逃 亡（1857 后起/条件性）', legitimation_opposition: 'Company 以 兵饷/条约/保护/荣誉 正当化；士 兵 以 宗教/种姓 习俗/兵饷 不 公 抗命/兵变（1857 后起）' },
         terms: ['Company 军官：兵饷/装备/训练/军纪/驻防；忠诚/服役/纪律', 'sepoy：兵员/劳力/风险；兵饷/战利/晋升/退伍 金/尊重', '土 官：管 理/中 介/纪律；地 位/报酬', '纳瓦布/地方：合作/供 给/驻防/战 争'],
         predominance: { status: '结构性/重要（Company 武力 关键；1757 普拉西/后 战役）', basis: 'Company 军事 档案/后 起 1857 调查/研究；兵饷/士 气/兵变 数据 估算/争议' },
-        settlement: { region: 'OZ-04', register: 'sepoy_men', rates: { extraction: 0.05, incentive: 0.8, coercion: 0.15 }, requires: ['fact.britishindia.sepoy_army'], note: '模拟：Company 以 兵饷/战利 维持 approx 20,000 sepoy（估算；W6待核）；以 sepoy_men 计；非 精确 数字。' },
+        settlement: { region: 'OZ-04', register: 'sepoy_men', rates: { extraction: 0.05, incentive: 0.8, coercion: 0.15 }, requires: ['fact.britishindia.sepoy_army'], note: '模拟：Company 以 兵饷/战利 维持 approx 20,000 sepoy（估算；W9 校准口径）；以 sepoy_men 计；非 精确 数字。' },
         coexistence: '与 Company 贸易/田赋/纳瓦布 合作 并行；sepoy 也 可能 被 用于 征 税/镇 压/驻防（后起/条件性）。',
         reversal_paths: ['兵饷 拖欠/宗教 习俗 受 辱/军 法 不 公 → 士 兵 不 满/兵变（1857 后起）', '战 败/伤 亡 高 → 士 气 降/逃 亡/招 募 难', 'Company 军 缩 编/退 伍 → 退伍 兵 生 计/不 满', '1857 起义/1858 王权（后起）→ Company 军 重组'],
         recent_changes: ['1757 普拉西 Company 军 击败 纳瓦布 → 政 治 声 望/扩 张（条件性）', '1765 Diwani/后 英国 议会/王权 对 军 队 改革（后起）', '1857 起义/1858 王权（后起/条件性）→ 军 队 结构 变化'],
@@ -255,7 +255,7 @@ export const SEAT_PACK = {
         fields: { possession_control: '银行家/商人 持有 资本/信用/货币/商 品/票 据；Company/纳瓦布 持有 政治/军 事 权力；互 赖 非 单 方 控制', labor_coercion_consent: '信用/合同/利 息 与 家族 网络/声 誉 混合；非 纯 强 制；违约/赖 债 可 导致 冲 突', surplus_extraction: '利 息/佣金/利润 从 Company/纳瓦布/农户/织工 流向 银行家/banian/商人；信用 扩 张/债务 链', exchange_credit_redistribution: '贷款/汇 款/票 据/预付款（dadni）为 Company 贸 易/战 争/田赋 融 资；再分配 向 上 层/城 市', membership_exit: '银行家/商人 可 移 动/转 向 其 他 势力；Company 可 换 中 介；信 任 破 裂/破 产（部分）', legitimation_opposition: 'Company 以 合同/信用 正当化；银行家 以 家族 声 誉/慈善/宗教 正 当化；违约/赖 债 冲 突' },
         terms: ['Company/纳瓦布：贷款/信用/汇款/预付款/利息/佣金；保护/合同', '银行家/banian：资本/信用/地方 知识/汇 兑；利润/影响/地 位', '商人/织工/农户：预付款 信用/市场 渠道；债务/价格/货 物', '后起：银行/保险/现代 金融（后起/条件性）'],
         predominance: { status: '结构性/重要（Jagat Seth 等 银行家 在 1757 孟加拉 政治 中 关键；Company 依赖 信用）', basis: 'Company 档案/孟加拉 史料/后起 金融 史 研究；人物/规模 有 争议' },
-        settlement: { region: 'OZ-04', register: 'trade_rupees', rates: { extraction: 0.08, incentive: 0.75, coercion: 0.02 }, requires: ['fact.britishindia.plassey_power', 'fact.britishindia.bengal_revenue'], note: '模拟：信用/中介 费 约占 贸易 值 一成 以内（估算；W6待核）；以 trade_rupees 计；非 精确 利率。' },
+        settlement: { region: 'OZ-04', register: 'trade_rupees', rates: { extraction: 0.08, incentive: 0.75, coercion: 0.02 }, requires: ['fact.britishindia.plassey_power', 'fact.britishindia.bengal_revenue'], note: '模拟：信用/中介 费 约占 贸易 值 一成 以内（估算；W9 校准口径）；以 trade_rupees 计；非 精确 利率。' },
         coexistence: '与 纳瓦布/莫卧儿 名义/Company 贸易 特权 并行；银行家/banian 可能 同时 服务 多方；信 用 网络 跨 政治 边界。',
         reversal_paths: ['Company/纳瓦布 违约/赖 债 → 信 用 破裂/冲突', '战 争/政治 不稳 → 资本 外 逃/信 用 收缩', 'Company 建 立 自身 金融/税收 体系（后起）→ 银行家 中 介 角色 变化', '银 行 家 家族 内 斗/破产 → 网 络 瓦 解'],
         recent_changes: ['1757 普拉西 前后 Jagat Seth 等 银行家 角色（争议）→ Company 政治 势力 初起', '1765 Diwani 后 Company 税 权/信用 → 银行家 关系 变化（后起）', '19c 银行/保险/股份 公司/英语 教育 中 产（后起/条件性）'],
@@ -524,7 +524,7 @@ export const SEAT_PACK = {
       {
         id: 'outcome.britishindia.bengal_burden', who_orders: ['actor.britishindia.company_officials', '纳瓦布/莫卧儿 名义/柴明达尔 上层/银行家'], who_executes: ['actor.britishindia.company_officials', '公司 官员/商馆/收 税 者/banian/翻译', 'actor.britishindia.landlords_peasants（柴明达尔/包税人）', 'actor.britishindia.sepoy_company_army（护 商/征 税/驻防 部分）'], who_bears: ['actor.britishindia.landlords_peasants', '孟加拉 农户/织工/工匠/渔民/盐工/小 商贩/低 阶层/妇女/儿童/奴隶', '纳瓦布/莫卧儿 名义/地方 商 人（部分）'],
         harms: ['孟加拉 田赋/租/预付款 债务 负担 落 农户/织工/工匠/渔民/盐工', 'Company 官员 私人 贸易/腐败/织工 预付款 债务/低价；纳瓦布/地方 商 人 受损', '低 阶层/妇女/儿童/奴隶 被 转 嫁/边缘/饥 饿（条件性）', 'sepoy 兵饷/军纪/宗教/种姓 习俗 紧张（1857 后起 条件）', '1765 Diwani/1770 饥荒/1793 永久居留/1857 起义/1947 分治 的 成本（后起/条件性）'],
-        magnitude: { basis: '1757 孟加拉 普拉西 后 初起；田赋/贸易/人口 的 量级 无 统计；按 档案/后世 调查/比较 估算；W6 待核。' },
+        magnitude: { basis: '1757 孟加拉 普拉西 后 初起；田赋/贸易/人口 的 量级 无 统计；按 档案/后世 调查/比较 估算；W9 校准口径。' },
         distribution: '按 阶层/种姓/瓦尔那/性别/地区/宗教 分层：Company 股东/官员/纳瓦布 上层/银行家/包税人/柴明达尔 上层 得 利润/税/信用/地位；农户/织工/工匠/渔民/盐工/低 阶层/妇女/儿童/奴隶 承担 田赋/租/债务/劳役 且 多 被 排除 于 权力/法律/知识。',
         text_concise: '1757 普拉西 后 Company 孟加拉 政治 势力 初起的 成本 落 农户/织工/工匠/低 阶层/妇女/奴隶；Company/纳瓦布 上层/银行家/包税人 得 利润/税收/信用；1765 后 条约/饥荒/王权/分治 为 条件性 后续。',
         text_explicit: '1757 普拉西 后，Company 在 孟加拉 取得 政治 势力 初起；以 条约/纳瓦布 Mir Jafar 合作/银行家 Jagat Seth 等 信用/sepoy/贸易 特权/关税/田赋 包税/预付款 取得 收入/控制；农户/织工/工匠/渔民/盐工 承担 田赋/租/预付款 债务/低价；低 阶层/妇女/儿童/奴隶 被 转 嫁/边缘；纳瓦布/莫卧儿 名义/地方 商 人 主权/收入 受 损（部分）；sepoy 兵饷/军纪/信仰 习俗 紧张（1857 后起）；1765 Diwani/1770 饥荒（约 1000 万 死亡 估计/争议）/1793 永久居留/莱特瓦尔/马哈尔瓦尔/1835 英语 教育/1853 铁路/1857 起义/1858 王权/1885 国大党/1906 穆斯林联盟/甘地/安贝德卡尔/1947 分治 为 后起（条件性）；非 固定/必然 结果；不写 文明 使命/殖民 恩赐/瓦尔那 单一/信仰 对立 单一。',
@@ -542,13 +542,13 @@ export const SEAT_PACK = {
       { id: 'fact.britishindia.sepoy_army', region_id: 'OZ-04', domain: 'Company sepoy/土 官/军官/兵饷/驻防', aspect: 'security', statement: '1757 前后 Company 军 中 sepoy（印度 士兵）/土 官（subedar/jemadar）/欧洲 军官/艇队；兵饷/军纪/驻防/战利；普拉西 后 孟加拉 扩张；1857 起义 后起（条件性）。', evidence: 'Company 军事 档案/同时代 记述/后起 研究；士兵 自述 缺。', carrier: ['sepoy/土 官/军官/水 手/仆 役', 'Company 总督/参事会/军官；纳瓦布（合作/部分）'], constraint: '兵饷/纪律/宗教/种姓 习俗/家族 网络 影响 士 气/忠 诚；1857 起义 后起 条件；非 傀儡。', trend: { direction: 'improving', evidence: '1757 普拉西 前后 Company sepoy 扩张；1857 起义 后起（条件性）。' }, valid_from: 1757, valid_to: 1765, sources: ['Bayly 1988', 'Marshall 1987', 'Chandra et al. 1989'], notes: '不写“sepoy=傀儡/无 主见”；1857 起 义 后 起；不写 种姓 单一。' },
     ],
     registers: [
-      { region: 'OZ-04', register: 'land_revenue_rupees', value: 20000000, unit: RUPEES, year: 1757, note: '1757 孟加拉 田赋/包税 收入（rupees/年；估算/模拟；W6待核）；非 统计。' },
-      { region: 'OZ-04', register: 'trade_rupees', value: 10000000, unit: RUPEES, year: 1757, note: '1757 Company 孟加拉 贸易/关税/商馆 收入（rupees/年；估算/模拟；W6待核）；初起。' },
-      { region: 'OZ-04', register: 'sepoy_men', value: 20000, unit: SEPOY, year: 1757, note: '1757 前后 Company 孟加拉 sepoy 人数（人；估算/模拟；W6待核）；非 精确 数字。' },
+      { region: 'OZ-04', register: 'land_revenue_rupees', value: 20000000, unit: RUPEES, year: 1757, note: '1757 孟加拉 田赋/包税 收入（rupees/年；估算/模拟；W9 校准口径）；非 统计。' },
+      { region: 'OZ-04', register: 'trade_rupees', value: 10000000, unit: RUPEES, year: 1757, note: '1757 Company 孟加拉 贸易/关税/商馆 收入（rupees/年；估算/模拟；W9 校准口径）；初起。' },
+      { region: 'OZ-04', register: 'sepoy_men', value: 20000, unit: SEPOY, year: 1757, note: '1757 前后 Company 孟加拉 sepoy 人数（人；估算/模拟；W9 校准口径）；非 精确 数字。' },
     ],
     flows: [
-      { id: 'flow.britishindia.bengal_land_revenue', region: 'OZ-04', register: 'land_revenue_rupees', op: 'add', value: 400000, unit: RUPEES, requires: ['fact.britishindia.bengal_revenue', 'fact.britishindia.plassey_power'], startYear: 1757, endYear: 1857, note: '1757—1857 孟加拉 田赋/包税 流转（rupees/年；估算/模拟；W6待核）；与 registers 同名同单位。' },
-      { id: 'flow.britishindia.company_trade', region: 'OZ-04', register: 'trade_rupees', op: 'add', value: 150000, unit: RUPEES, requires: ['fact.britishindia.plassey_power', 'fact.britishindia.sepoy_army'], startYear: 1757, endYear: 1857, note: '1757—1857 Company 孟加拉 贸易/关税 流转（rupees/年；估算/模拟；W6待核）；初起/后 鼎盛。' },
+      { id: 'flow.britishindia.bengal_land_revenue', region: 'OZ-04', register: 'land_revenue_rupees', op: 'add', value: 400000, unit: RUPEES, requires: ['fact.britishindia.bengal_revenue', 'fact.britishindia.plassey_power'], startYear: 1757, endYear: 1857, note: '1757—1857 孟加拉 田赋/包税 流转（rupees/年；估算/模拟；W9 校准口径）；与 registers 同名同单位。' },
+      { id: 'flow.britishindia.company_trade', region: 'OZ-04', register: 'trade_rupees', op: 'add', value: 150000, unit: RUPEES, requires: ['fact.britishindia.plassey_power', 'fact.britishindia.sepoy_army'], startYear: 1757, endYear: 1857, note: '1757—1857 Company 孟加拉 贸易/关税 流转（rupees/年；估算/模拟；W9 校准口径）；初起/后 鼎盛。' },
     ],
     conditions: {
       india_company_order_holds: true,

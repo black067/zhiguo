@@ -6,8 +6,9 @@
 //       scope 为种子期允许的年代档×区域范围（可按 W3+ 校准）；不能产生什么写在 cannot_if / forbidden_contexts / notes。
 // 字段严格按 content/schema/objects.js 的 formation_schema（无 sources 字段；来源写 origin_cases 子项与 notes）。
 // appears_if/cannot_if 为条件表 fact key（字符串）；build 期条件由 state.conditionTable / facts / flags 提供。
-// W2 种子（17 个）+ W5 扩充（10 个，见 ./w5.js，合计 27 个）；不是全量；W6+ 继续按区域—时代扩充与校准。
+// W2 种子（17 个）+ W5 扩充（10 个，见 ./w5.js）+ W9 扩充（13 个，见 ./w9.js），合计 40 个；不是全量；W10+ 继续按区域—时代扩充与校准。
 import { FORMATION_SCHEMAS_W5 } from './w5.js';
+import { FORMATION_SCHEMAS_W9 } from './w9.js';
 
 export const FORMATION_SCHEMAS = [
   {
@@ -599,6 +600,8 @@ export const FORMATION_SCHEMAS = [
 
 // W5 追加（保留 W2 的 17 条语义不删；在计算 FORMATION_SCHEMA_BY_ID 之前并入）。
 FORMATION_SCHEMAS.push(...FORMATION_SCHEMAS_W5);
+// W9 追加（保留 W2 17 / W5 10 语义不删；在计算 FORMATION_SCHEMA_BY_ID 之前并入）。
+FORMATION_SCHEMAS.push(...FORMATION_SCHEMAS_W9);
 
 /** id → formation_schema，便于引用解析（derived_from.formation_schema_ref）。 */
 export const FORMATION_SCHEMA_BY_ID = Object.freeze(

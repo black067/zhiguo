@@ -228,14 +228,15 @@ test('loadSeatContent（注入试点包）：ok，bundle 完整、含 areaPack/c
   assert.equal(rb.ok, false);
   assert.equal(rb.status, 'invalid');
   assert.ok(rb.errors.some((e) => e.rule_id === 'E-STRUCT-001'));
-  // 未落盘/未注册的 canonical 席位（W6+ 才写的席：不在当前 SEAT_PACK_FILES 的席）→ missing（可读）
-  const rt3 = createContentRuntime({ seatPackages: {} });
-  const unWrittenSeat = (canonical.SEATS || []).find((s) => !SEAT_PACK_FILES[s.id]);
-  assert.ok(unWrittenSeat, '应存在未落盘 canonical 席（56/120 之外）');
-  const rMissing = await rt3.loadSeatContent(unWrittenSeat.id);
-  assert.equal(rMissing.ok, false);
-  assert.equal(rMissing.status, 'missing');
-  assert.ok(rMissing.errors.some((e) => e.rule_id === 'E-PACK-031'));
+  // 未落盘/未注册的 canonical 席位语义（W8 后 canonical 120 全落盘 → 用合成 ghost 席）→ missing（可读）
+  // W8 后 canonical 120 席全部落盘（无未写 canonical 席）；用合成 ghost 席验证 missing 语义（不造假：未落盘 → status 'missing' + E-PACK-031）
+  const ghostId = 'seat.test.ghost-missing';
+  const ghostCanon = { ...canonical, SEATS: [...(canonical.SEATS || []), { id: ghostId, entryYears: [1900], entryYear: 1900, availableBands: ['B5'], areaId: 'OZ-01' }] };
+  const rtGhost = createContentRuntime({ seatPackages: {}, canonical: ghostCanon, seatFiles: { [ghostId]: `${ghostId}.js` } });
+  const rm = await rtGhost.loadSeatContent(ghostId, 1900);
+  assert.equal(rm.ok, false); assert.equal(rm.status, 'missing');
+  assert.ok(rm.errors.some((e) => e.rule_id === 'E-PACK-031'));
+  assert.equal(Object.keys(SEAT_PACK_FILES).length, 120, 'W8：canonical 120 席全部登记');
   // W1 式包（无 objects）：仅按 seat+dossier schema 校验（不做对象引用闭合），给 warning E-PACK-W40
   const w1 = { seat: clone(SEAT_PACK.seat), dossier: clone(SEAT_PACK.dossier) };
   const vw = validateSeatPack(w1, { seatId: QIN });
@@ -347,15 +348,16 @@ test('scanSeatPackages（注入）：valid/invalid/missing/loadErrors 计数自�
   assert.equal(scan2.valid, 1);
   assert.equal(scan2.requiredPresent, 1);
   assert.equal(scan2.requiredMissing.length, 6);
-  // 缺省（W7 口径）required = W7_REQUIRED_SEAT_IDS（99）：同样注入下 required 99、present 1、missing 98
+  // 缺省（W8 口径）required = W8_REQUIRED_SEAT_IDS（119）：同样注入下 required 119、present 1、missing 118
   const scan3 = await scanSeatPackages({ files: { [QIN]: 'a.js' }, modules: { [QIN]: { SEAT_PACK } }, includeDiscovered: false });
-  assert.equal(scan3.required, 99);
+  assert.equal(scan3.required, 119);
   assert.equal(scan3.requiredPresent, 1);
-  assert.equal(scan3.requiredMissing.length, 98);
+  assert.equal(scan3.requiredMissing.length, 118);
   assert.equal(scan3.w4Required, 16);
   assert.equal(scan3.w5Required, 20);
   assert.equal(scan3.w6Required, 24);
   assert.equal(scan3.w7Required, 20);
+  assert.equal(scan3.w8Required, 20);
 });
 
 test('真实试点 seat packs：扫描报告自洽（present+missing+loadErrors=expected；有效包 ok 且含 objects）；有效包 loadSeatContent 成功', async () => {
@@ -394,11 +396,11 @@ test('W2 收尾门（W2 必选 7 席全部有效）：scanSeatPackages({required
   assert.equal(scan.requiredPresent, 7);
   assert.equal(scan.w2RequiredPresent, 7);
   assert.equal(scan.requiredMissing.length, 0);
-  // 默认口径（W7）下仍记录 W2 必选 7/7 通过
+  // 默认口径（W8）下仍记录 W2 必选 7/7 通过
   const dflt = await scanSeatPackages();
   assert.equal(dflt.w2Required, 7);
   assert.equal(dflt.w2RequiredPresent, 7);
-  assert.equal(dflt.required, 99);
+  assert.equal(dflt.required, 119);
 });
 
 test('CLI：lint --no-seats 跳过 seat packs/共享库段；--json 的 seatPacks 段与退出码自洽', () => {
@@ -416,7 +418,7 @@ test('CLI：lint --no-seats 跳过 seat packs/共享库段；--json 的 seatPack
   assert.equal(r2.status, rep2.ok ? 0 : 1, r2.stderr + r2.stdout.slice(-300));
   // 文本输出含 seat packs 段
   const r3 = spawnSync(process.execPath, [path.join(ROOT, 'v8', 'tools', 'lint-content.mjs'), '--quiet', '--no-areas'], { cwd: ROOT, encoding: 'utf8', timeout: 180000 });
-  assert.match(r3.stdout, /seat packs（W2\/W3\/W4\/W5\/W6\/W7 批次/);
+  assert.match(r3.stdout, /seat packs（W2–W8 批次/);
 });
 
 test('导出清单：W2 新导出存在（validateSeatPack/buildSeatBundle/scanSeatPackages/createLibRegistry）', () => {

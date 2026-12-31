@@ -117,8 +117,8 @@ export const SEAT_PACK = {
       { era: 'B3（960起）', current_ref: 'current.tangsong.land-market', note: '不抑兼并—田制不立（两税/租佃）：宋初两税/租佃/土地买卖/商业；后经熙宁/南宋/财政变化。' },
     ],
     sources: [
-      { label: '《宋史》（元脱脱等修）', type: 'primary', note: '宋朝正史；制度/人物/经济/对外；元朝史臣立场。' },
-      { label: '李焘《续资治通鉴长编》（北宋编年）；《宋会要辑稿》', type: 'primary', note: '北宋/南宋制度/财政/政治/诏令；士大夫视角。' },
+      { label: '《宋史》（元脱脱等修）', type: 'primary', note: '宋朝正史；制度/人物/经济/对外；元朝史臣立场。；成书/年代待考；W11 书目补全' },
+      { label: '李焘《续资治通鉴长编》（北宋编年）；《宋会要辑稿》', type: 'primary', note: '北宋/南宋制度/财政/政治/诏令；士大夫视角。；成书/年代待考；W11 书目补全' },
       { label: 'Richard von Glahn, The Economic History of China: From Antiquity to the Nineteenth Century (Cambridge University Press, 2016)', type: 'secondary', note: '宋代经济/市场/财政/白银/商业；反对“资本主义萌芽”目的论。' },
       { label: 'Frederick W. Mote, Imperial China 900–1800 (Harvard University Press, 1999)', type: 'secondary', note: '宋/辽/金/元/明/清通史；制度/文化/对外。' },
       { label: 'Mark Elvin, The Pattern of the Chinese Past (Stanford University Press, 1973)', type: 'secondary', note: '宋代经济/技术/高水平均衡；争议性解释。' },

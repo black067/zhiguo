@@ -1,4 +1,4 @@
-// W6 席位包（精简版：保留全部字段/对象/引用/规则与 events/nodes；描述性数组项按 2 项、长串按 20 汉字上限压缩。数值为估算/模拟，W6待核。）
+// W6 席位包（精简版：保留全部字段/对象/引用/规则与 events/nodes；描述性数组项按 2 项、长串按 20 汉字上限压缩。数值为估算/模拟，W9 校准口径。）
 const SEAT_PACK = {
   "seat": {
     "id": "seat.south-asia.delhi-sultanate",
@@ -1695,7 +1695,7 @@ const SEAT_PACK = {
               "register": "iqta_revenue_tanka",
               "op": "add",
               "value": 80000,
-              "unit": "tanka（税/军饷，估算/模拟；W6待核）"
+              "unit": "tanka（税/军饷，估算/模拟；W9 校准口径）"
             }
           ],
           "distortion": {
@@ -1875,7 +1875,7 @@ const SEAT_PACK = {
               "register": "grain_man",
               "op": "add",
               "value": 5000,
-              "unit": "man（谷粮，估算/模拟；W6待核）"
+              "unit": "man（谷粮，估算/模拟；W9 校准口径）"
             }
           ],
           "distortion": {
@@ -1942,7 +1942,7 @@ const SEAT_PACK = {
               "register": "iqta_revenue_tanka",
               "op": "add",
               "value": 60000,
-              "unit": "tanka（税/军饷，估算/模拟；W6待核）"
+              "unit": "tanka（税/军饷，估算/模拟；W9 校准口径）"
             }
           ],
           "distortion": {
@@ -2129,17 +2129,17 @@ const SEAT_PACK = {
         "region": "OZ-04",
         "register": "iqta_revenue_tanka",
         "value": 800000,
-        "unit": "tanka（税/军饷，估算/模拟；W6待核）",
+        "unit": "tanka（税/军饷，估算/模拟；W9 校准口径）",
         "year": 1206,
-        "note": "1206 德 里 苏 丹 国 伊 克 塔/税 租/军 饷（tanka；估 算/模 拟；W6待核）；非 …"
+        "note": "1206 德 里 苏 丹 国 伊 克 塔/税 租/军 饷（tanka；估 算/模 拟；W9 校准口径）；非 …"
       },
       {
         "region": "OZ-04",
         "register": "grain_man",
         "value": 300000,
-        "unit": "man（谷粮，估算/模拟；W6待核）",
+        "unit": "man（谷粮，估算/模拟；W9 校准口径）",
         "year": 1206,
-        "note": "1206 德 里 苏 丹 国 谷 粮/税/供 养（man；估 算/模 拟；W6待核）；非 统 计。"
+        "note": "1206 德 里 苏 丹 国 谷 粮/税/供 养（man；估 算/模 拟；W9 校准口径）；非 统 计。"
       }
     ],
     "flows": [
@@ -2149,13 +2149,13 @@ const SEAT_PACK = {
         "register": "iqta_revenue_tanka",
         "op": "add",
         "value": 30000,
-        "unit": "tanka（税/军饷，估算/模拟；W6待核）",
+        "unit": "tanka（税/军饷，估算/模拟；W9 校准口径）",
         "requires": [
           "fact.delhi.iqta_revenue"
         ],
         "startYear": 1206,
         "endYear": 1300,
-        "note": "1206—1300 伊 克 塔 税 收/军 饷 流 转（tanka；估 算/模 拟；W6待核）；与 registers 同 名 同 …"
+        "note": "1206—1300 伊 克 塔 税 收/军 饷 流 转（tanka；估 算/模 拟；W9 校准口径）；与 registers 同 名 同 …"
       }
     ],
     "conditions": {

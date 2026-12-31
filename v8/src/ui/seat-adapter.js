@@ -5,6 +5,7 @@
 
 import { SEAT_PACK_BUNDLES, SEAT_PACK_FILES_PRESENT } from './seat-packs.generated.js';
 import { model } from './data-adapter.js';
+import { getVariantPack } from './variant-store.js';
 
 const OBJ_KEYS = ['actors', 'relations', 'institutions', 'venues', 'channels', 'traditions', 'currents', 'currentCandidates', 'programs', 'goalClusters', 'policyTemplates', 'policies', 'obligations', 'outcomes', 'facts', 'registers', 'events', 'networks', 'regions', 'knowledgeItems', 'worldProcesses', 'flows', 'flowRules'];
 
@@ -58,16 +59,18 @@ export function packEntryYearOf(pack) {
  */
 export function getSeatPackFor(seatId, entryYear) {
   const pack = getSeatPack(seatId);
-  if (!pack) return null;
-  const years = packEntryYears(pack);
   let year = entryYear;
   if (year === null || year === undefined) {
     const canon = model.seatById ? model.seatById.get(String(seatId)) : null;
     year = canon && Number.isFinite(canon.entryYear) ? canon.entryYear : null;
   }
-  if (!years.length) return pack;
-  if (year === null || year === undefined) return null;
-  return years.includes(Number(year)) ? pack : null;
+  if (pack) {
+    const years = packEntryYears(pack);
+    if (!years.length) return pack;
+    if (year !== null && year !== undefined && years.includes(Number(year))) return pack;
+  }
+  // W10：base 席位包不覆盖该入局年 → 查多年入口变体（独立清单；未落盘/未通过校验 → null，不造假内容）。
+  try { return getVariantPack(seatId, year); } catch { return null; }
 }
 
 /**

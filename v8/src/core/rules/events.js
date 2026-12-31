@@ -639,6 +639,8 @@ export function listEventWindows(state, options = {}) {
 export function resolveEventWindow(state, params = {}) {
   if (!state || typeof state !== 'object') return { ok: false, status: 'invalid', reason: 'invalid_state' };
   ensureEventState(state);
+  // W9：终年后玩家动作被拒（时间轴终点；已 pending 的窗口保持原状，不再可处置）
+  if (state.status === 'terminal') return { ok: false, status: 'not_available', reason: 'terminal_year', year: state.currentYear ?? null, windowId: typeof params.windowId === 'string' ? params.windowId : null, reasons: ['terminal_year'] };
   const windowId = typeof params.windowId === 'string' ? params.windowId : null;
   if (!windowId) return { ok: false, status: 'invalid', code: 'E_EVENT_WINDOW', message: 'windowId 必填', reasons: ['windowId_required'] };
   const w = state.eventWindows[windowId];
@@ -834,6 +836,8 @@ export function listNodes(state, options = {}) {
 export function advanceNodeStep(state, params = {}) {
   if (!state || typeof state !== 'object') return { ok: false, status: 'invalid', reason: 'invalid_state' };
   ensureEventState(state);
+  // W9：终年后玩家动作被拒（时间轴终点；未决节点保持原状，不再可走步）
+  if (state.status === 'terminal') return { ok: false, status: 'not_available', reason: 'terminal_year', year: state.currentYear ?? null, nodeId: typeof params.nodeId === 'string' ? params.nodeId : null, reasons: ['terminal_year'] };
   const nodeId = typeof params.nodeId === 'string' ? params.nodeId : null;
   if (!nodeId) return { ok: false, status: 'invalid', code: 'E_NODE_ID', message: 'nodeId 必填', reasons: ['nodeId_required'] };
   const inst = state.nodeInstances[nodeId];

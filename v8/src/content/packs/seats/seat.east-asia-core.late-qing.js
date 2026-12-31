@@ -142,8 +142,8 @@ export const SEAT_PACK = {
       { era: 'B5（1894—1912）', candidate_ref: 'current.lateqing.revolution', note: '排满反清—共和：候选；条件 fact.lateqing.revolution=false（1861入场不生成）；兴中会1894/同盟会1905/1911—12。' },
     ],
     sources: [
-      { label: '《筹办夷务始末》（咸丰朝/同治朝；贾桢等编）', type: 'primary', note: '两次鸦片战争/条约/总理衙门/洋务/通商/交涉；清廷/督抚/使臣视角。' },
-      { label: '《清实录》（文宗/穆宗实录）、《清史稿》', type: 'primary', note: '咸丰/同治朝/太平天国/湘军/总理衙门/自强/甲午/维新/新政/立宪/辛亥；清史官视角。' },
+      { label: '《筹办夷务始末》（咸丰朝/同治朝；贾桢等编）', type: 'primary', note: '两次鸦片战争/条约/总理衙门/洋务/通商/交涉；清廷/督抚/使臣视角。；成书/年代待考；W11 书目补全' },
+      { label: '《清实录》（文宗/穆宗实录）、《清史稿》', type: 'primary', note: '咸丰/同治朝/太平天国/湘军/总理衙门/自强/甲午/维新/新政/立宪/辛亥；清史官视角。；成书/年代待考；W11 书目补全' },
       { label: '《曾国藩全集》《李鸿章全集》；魏源《海国图志》；冯桂芬《校邠庐抗议》（1861）', type: 'primary', note: '督抚/湘淮军/自强/师夷长技/采西学/制洋器；督抚/士大夫视角。' },
       { label: '《天朝田亩制度》；《资政新篇》（1859）；《太平天国印书》', type: 'primary', note: '太平天国土地/男女/拜上帝/资政新篇/反孔；太平天国视角/清方记录。' },
       { label: 'Immanuel C. Y. Hsu, The Rise of Modern China (Oxford University Press, 2000)', type: 'secondary', note: '晚清/自强/条约/甲午/维新/新政/立宪/辛亥；通史概括。' },

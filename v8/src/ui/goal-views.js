@@ -115,10 +115,14 @@ export function renderW4GoalsPanel({ seat, session, ui, rerender }) {
   const snap = listGoalActionsSafe(state);
   const raw = rawGoalEntries(state);
   const ended = !!(state.ending && state.ending.declared === true);
+  const terminal = state.status === 'terminal';
+  const locked = ended || terminal;
 
   // 事实行
   if (snap.ok) {
-    const st = snap.status === 'seat_ended' ? '席位已结束（seat_ended）：目标动作均不可用' : '可用';
+    const st = snap.status === 'seat_ended' ? '席位已结束（seat_ended）：目标动作均不可用'
+      : terminal ? '时间轴终点（terminal）：终局后界面不提供目标动作（只读史评与结局/继任）'
+        : '可用';
     body.append(h('p', { class: 'goal-scope' }, `内核 listGoalActions：${st} · 返回 ${snap.goals.length} 个目标。state 目标簇：${raw.length} 条承诺。`));
   } else {
     body.append(h('p', { class: 'goal-scope' }, `内核 listGoalActions 当前不可用：${goalReasonText(snap.reason)}${snap.error ? `（${short(snap.error, 100)}）` : ''}。以下只读展示 state 目标簇；不提供解释/偏离按钮。`));
@@ -126,6 +130,12 @@ export function renderW4GoalsPanel({ seat, session, ui, rerender }) {
   body.append(fine('解释与偏离都会写入 state 与 log，并进入后续检验与史评；解释会改变后续检验口径，不是无代价的重写；偏离是公开记录下来的破约，内容给出的代价随结果展示（引擎不自动做数值结算）。界面不判断哪种做法更好，也不虚构可做性。'));
   if (ended) {
     body.append(h('p', { class: 'goal-empty', role: 'status' }, '席位已结束（state.ending.declared）：引擎对目标动作返回 seat_ended（不可解释、不可偏离）；以下为已发生事实与历史记录，世界时钟仍可推进。'));
+  }
+  if (terminal) {
+    const tyT = state.terminalYear ?? (state.world && state.world.terminalYear) ?? 2000;
+    const extT = state.extension === '20c' || state.centuryExtension === true || tyT === 2000;
+    body.append(h('p', { class: 'goal-empty goal-terminal-fact', role: 'status', 'data-terminal-year': String(tyT), 'data-terminal-kind': extT ? 'ext20' : 'main' },
+      `时间轴终点（${tyT}）· ${extT ? (state.extension === '20c' ? '20 世纪扩展终年（EXT20）' : '扩展终年（EXT20）') : '主盘终年'}：state.status = terminal（terminal_year）。终局后界面只读：不提供目标解释/偏离/改派按钮（不造假动作；以下为已发生事实与历史记录）；史评、退席/声明结局/继任按真实可用性在史评·继任面板呈现。`));
   }
 
   // 上次操作结果（真实）
@@ -255,6 +265,10 @@ export function renderW4GoalsPanel({ seat, session, ui, rerender }) {
       actionBox.append(h('p', { class: 'goal-action-unavailable' }, snap.ok
         ? '该目标没有出现在内核 listGoalActions 的返回中：没有可执行的目标动作（不给按钮）。'
         : `目标动作 API 不可用：${goalReasonText(snap.reason)}（只读展示，不给按钮）。`));
+    } else if (locked) {
+      actionBox.append(h('p', { class: 'goal-action-unavailable terminal-locked' }, ended
+        ? '席位已结束（seat_ended）：不提供目标动作按钮。'
+        : '已到时间轴终点（终年，terminal）：终局后不提供目标动作按钮（不造假解释/偏离/改派）；可查看史评与退席/声明结局/继任（若可用）。'));
     } else {
       // 解释
       const ia = act.interpret && typeof act.interpret === 'object' ? act.interpret : null;

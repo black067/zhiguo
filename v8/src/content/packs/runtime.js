@@ -9,12 +9,16 @@ import {
 } from './registry.js';
 import { loadDossier as loadDossierFile, validateDossierContent } from './dossiers/index.js';
 import { SEAT_FILES, loadSeatPackageFile, validateSeatPackage as validateSeatPackageBase, pickSeatPackageFromModule } from './seats/index.js';
-import { makeAllSeatFiles, SEAT_PACK_FILES, ALL_SEAT_PACK_FILES, W4_SEAT_IDS, W5_SEAT_IDS, W6_SEAT_IDS, W7_SEAT_IDS } from './manifest.js';
-/** W4–W7 新席：loadSeatContent 时启用入口可提 execution 模板检查（W46 warning 不阻断 ok） */
-const ENTRY_POLICY_SEAT_IDS = new Set([...W4_SEAT_IDS, ...W5_SEAT_IDS, ...W6_SEAT_IDS, ...W7_SEAT_IDS]);
+import { makeAllSeatFiles, SEAT_PACK_FILES, ALL_SEAT_PACK_FILES, W4_SEAT_IDS, W5_SEAT_IDS, W6_SEAT_IDS, W7_SEAT_IDS, W8_SEAT_IDS } from './manifest.js';
+/** W4–W8 新席：loadSeatContent 时启用入口可提 execution 模板检查（W46 warning 不阻断 ok） */
+const ENTRY_POLICY_SEAT_IDS = new Set([...W4_SEAT_IDS, ...W5_SEAT_IDS, ...W6_SEAT_IDS, ...W7_SEAT_IDS, ...W8_SEAT_IDS]);
 import { validateSeatPack, buildSeatBundle, normalizeSeatObjects, OBJECT_KEYS } from './seat-pack.js';
 import { scanSeatPackages } from './seat-loader.js';
 import * as lib from '../lib/index.js';
+// W10：多年入局年变体（独立于 base 120 席与 20c）：变体路由 + 变体 bundle 标记 variant/variantYear/variantKey
+import { SEAT_VARIANT_FILES, getVariantSpec, variantIdFor } from './variants/manifest.js';
+import { validateSeatVariant } from './variants/validate.js';
+import { loadVariantById } from './variants/loader.js';
 
 /**
  * 创建一个内容运行时（独立状态；测试可注入 packs/seatPackages/dossiers/lib）。
@@ -26,6 +30,13 @@ export function createContentRuntime(opts = {}) {
   const seatPackages = new Map(Object.entries(opts.seatPackages || {}));
   const dossierMap = new Map(Object.entries(opts.dossiers || {}));
   const seatFiles = { ...makeAllSeatFiles(canon.SEATS || []), ...SEAT_FILES, ...(opts.seatFiles || {}) };
+  // W10：变体（默认读真实 packs/variants/ 36 文件；可注入 variantPackages（variantId=`<seatId>@<year>` → pkg）或 variantFiles（{} 即禁用/缺变体负例））
+  // 夹具/注入模式：传了 seatPackages 或 seatFiles（自定义 base 席注入，如测试夹具）且未显式给 variantFiles 时，默认**不**去磁盘找变体（variantFiles={}），
+  //   保持注入式夹具的 base 语义（未落盘变体 → E-PACK-036）；需要变体时显式传 variantFiles / variantPackages。默认运行时（无注入）走真实 36 变体。
+  const customSeatInjection = opts.seatPackages !== undefined || opts.seatFiles !== undefined;
+  const variantFiles = opts.variantFiles !== undefined ? { ...opts.variantFiles } : (customSeatInjection ? {} : { ...SEAT_VARIANT_FILES });
+  const variantPackages = new Map(Object.entries(opts.variantPackages || {}));
+  const variantBaseUrl = opts.variantBaseUrl || new URL('./variants/', import.meta.url);
   const libTraditions = opts.libTraditions || lib.LIB_TRADITIONS;
   const libFormation = opts.libFormation || lib.LIB_FORMATION;
   const missingAreas = opts.missing || AREA_PACK_LOAD.missing;
@@ -51,6 +62,14 @@ export function createContentRuntime(opts = {}) {
   }
   function getSeatPackage(seatId) { return seatPackages.get(seatId) || null; }
   function listSeatPackages() { return [...seatPackages.keys()].sort(); }
+  // W10：变体内存注册表（key = `<seatId>@<year>`；优先于 variantFiles）
+  function registerVariantPackage(seatId, year, pkg) {
+    if (!isPlainObject(pkg) || !isPlainObject(pkg.seat)) throw new Error('registerVariantPackage: pkg 须为 {seat, dossier?, objects?, eraContext?}');
+    variantPackages.set(variantIdFor(seatId, year), pkg);
+    return variantIdFor(seatId, year);
+  }
+  function getVariantPackage(seatId, year) { return variantPackages.get(variantIdFor(seatId, year)) || null; }
+  function listVariantPackages() { return [...variantPackages.keys()].sort(); }
 
   /** 加载 dossier（本地注入优先 → 文件表 → 缺失）；返回 {ok,status,id,dossier,errors,warnings} */
   async function loadDossier(dossierRef) {
@@ -99,6 +118,23 @@ export function createContentRuntime(opts = {}) {
       errors.push(issue('E-PACK-031', '$.seat', `席位内容未落盘/未注册：${seatId}（文件约定 packs/seats/${seatId}.js；W2 仅 10 个试点席，W3+ 继续）`));
       return { ok: false, status: 'missing', ...baseReturn, bandId: bandId0, seat: null, dossier: null, eraContext: null, cell: null, bundle: null, errors, warnings, counts: {}, validation: null };
     }
+    // 1b) W10：变体路由 —— 请求年 ≠ base pack 年：先查内存注册变体（registerVariantPackage）→ 变体文件表（packs/variants/seat.<slug>@<year>.js）；
+    //     找到 → 用变体包走变体校验；找不到 → E-PACK-036（缺变体如实报告，不造假）。base 年（含省略 entryYear）仍走 base pack，口径不变。
+    let isVariant = false; let variantKey = null; let variantSpec = null;
+    if (packYear !== null && year !== packYear) {
+      variantKey = variantIdFor(seatId, year);
+      variantSpec = getVariantSpec(seatId, year);
+      let vPkg = variantPackages.get(variantKey) || null;
+      if (!vPkg && variantFiles[variantKey]) {
+        const loaded = await loadVariantById(variantKey, { files: variantFiles, importFn: opts.variantImportFn || opts.importFn, baseUrl: variantBaseUrl });
+        if (loaded && loaded._loadError) errors.push(issue('E-PACK-V-LOAD', '$.seat', `变体包载入失败（${variantKey}）：${loaded._loadError.error}`));
+        else if (loaded) vPkg = loaded;
+      }
+      if (!vPkg) {
+        return { ok: false, status: 'invalid', ...baseReturn, bandId: bandId0, seat: null, dossier: null, eraContext: null, cell: null, bundle: null, errors: [...errors, issue('E-PACK-036', '$.seat.entry_year', `该 seat pack 仅覆盖入局年 ${packYear}，请求的 entryYear=${year}（该年无变体落盘/未登记；W10 变体见 packs/variants/seat.<slug>@<year>.js）`)], warnings, counts: {}, validation: null, variant: false, variantYear: null, variantKey: null, baseEntryYear: packYear };
+      }
+      isVariant = true; pkg = vPkg;
+    }
     // 2) dossier：包内 → 本地/文件加载（拆分时）
     let dossier = pkg.dossier || null;
     if (!dossier && isPlainObject(pkg.seat) && pkg.seat.dossier_ref) {
@@ -107,8 +143,10 @@ export function createContentRuntime(opts = {}) {
     }
     // 3) 原始 pack（objects 可写在 pkg.objects，也容忍 W1 式 extras 键）
     const rawPack = { seat: pkg.seat ?? null, dossier, objects: pkg.objects !== undefined ? pkg.objects : (pkg.extras !== undefined ? pkg.extras : undefined), eraContext: pkg.eraContext };
-    // 4) 完整校验（seat + dossier + objects + 引用闭合；W4 新席另做入口可提 execution 模板的静态检查 → W46 报告/warning）
-    const vr = validateSeatPack(rawPack, { seatId, canonical: canon, libTraditions, libFormation, expectedEntryYear: year, requireEntryPolicy: ENTRY_POLICY_SEAT_IDS.has(seatId) });
+    // 4) 完整校验：base → validateSeatPack（原口径不变）；变体 → validateSeatVariant（追加 W10 变体规则；变体须 ≥1 入口 eligible 模板 → W46 warning）
+    const vr = isVariant
+      ? validateSeatVariant(rawPack, { seatId, year, baseYear: packYear, canonical: canon, libTraditions, libFormation, requireEntryPolicy: true })
+      : validateSeatPack(rawPack, { seatId, canonical: canon, libTraditions, libFormation, expectedEntryYear: year, requireEntryPolicy: ENTRY_POLICY_SEAT_IDS.has(seatId) });
     for (const e of vr.errors) errors.push(e);
     for (const w of vr.warnings) warnings.push(w);
     // 5) 区域包 / 年代格
@@ -141,13 +179,19 @@ export function createContentRuntime(opts = {}) {
     bundle.eraContext = rawPack.eraContext ?? null;
     bundle.areaPack = areaPack;
     bundle.cell = cell ?? null;
+    // W10：变体 bundle 顶层标记（engine/UI 只认标记，不猜 canonical 年）：variant:true + variantYear(number) + variantKey（`<seatId>@<year>`）+ baseEntryYear；
+    //      base bundle 与 20c bundle 不写 variant 键（保持原状）。
+    if (isVariant) { bundle.variant = true; bundle.variantYear = year; bundle.variantKey = variantKey; bundle.baseEntryYear = packYear; }
     const ok = errors.length === 0;
     return {
       ok, status: ok ? 'ok' : 'invalid', seatId, entryYear: year, bandId: contentBand, canonicalSeat: canonSeat,
       seat: rawPack.seat || null, dossier: rawPack.dossier || null, eraContext: rawPack.eraContext ?? null, areaPack, cell, bundle,
       errors, warnings, counts: vr.counts, hanCount: vr.hanCount,
       entryPolicy: vr.entryPolicy || null,
-      validation: { ok: vr.ok, errors: vr.errors, warnings: vr.warnings, counts: vr.counts, ids: vr.ids, hasObjects: vr.hasObjects, reports: vr.reports, entryPolicy: vr.entryPolicy || null },
+      // W10：变体标识（base：variant:false / variantYear:null / variantKey:null；变体：variant:true / variantYear=变体年 / variantKey）
+      variant: isVariant, variantYear: isVariant ? year : null, variantKey: isVariant ? variantKey : null, baseEntryYear: packYear,
+      variantSpec: isVariant ? variantSpec : null,
+      validation: { ok: vr.ok, errors: vr.errors, warnings: vr.warnings, counts: vr.counts, ids: vr.ids, hasObjects: vr.hasObjects, reports: vr.reports, entryPolicy: vr.entryPolicy || null, variant: isVariant, variantYear: isVariant ? year : null },
     };
   }
 
@@ -186,6 +230,7 @@ export function createContentRuntime(opts = {}) {
     getAreaPack, getAreaCells, getAreaCell, validateAreaPack, getAreaCoverage, getAreaPackReport, listAreaIdsWithPacks, getMissingAreas, getAreaLoadErrors,
     registerDossier, getDossier, listDossiers, loadDossier,
     registerSeatPackage, getSeatPackage, listSeatPackages,
+    registerVariantPackage, getVariantPackage, listVariantPackages, variantFiles,
     loadSeatContent, loadSeatContents, validateSeatPackage, validateSeatPack: validateSeatPackFull, buildSeatBundle: buildBundle, scanSeatPacks: scanSeats,
     validateDossierContent, validateContent, validateBag,
     // 共享库（只读）
@@ -201,6 +246,11 @@ export const contentRuntime = defaultContentRuntime;
 /** 批量只读加载多席（W4 AI 世界 helper；不写规则）：等价 defaultContentRuntime.loadSeatContents */
 export function loadSeatContents(seatIds, opts = {}) {
   return defaultContentRuntime.loadSeatContents(seatIds, opts);
+}
+
+/** W10：单席加载便捷导出（等价 defaultContentRuntime.loadSeatContent；按 (seatId, entryYear) 路由 base/变体：`{ok, bundle, variant, variantYear, …}`） */
+export function loadSeatContent(seatId, entryYear) {
+  return defaultContentRuntime.loadSeatContent(seatId, entryYear);
 }
 
 /** 给 core.setContentLoader 用的加载器：async ({seatId, entryYear}) => loadSeatContent 结果（含 seat/dossier/eraContext/areaPack/bundle） */

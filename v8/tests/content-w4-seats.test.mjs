@@ -251,13 +251,14 @@ test('W4 包错误拒绝/缺包：悬空引用/量化禁字段 → invalid；W5+
     const r3 = validateSeatPack(bad3, { seatId: id });
     assert.ok(rulesOf(r3).has('E-STRUCT-004'), [...rulesOf(r3)].join(','));
   }
-  // W5+ 未写的 canonical 席 → missing（不造假内容）
-  const unWritten = canonical.SEATS.find((s) => !SEAT_PACK_FILES[s.id] && !scan.reports[s.id]);
-  assert.ok(unWritten, '应存在 W5+ 未写的 canonical 席（36/120 之外）');
-  const rt = createContentRuntime({ seatPackages: {} });
-  const rm = await rt.loadSeatContent(unWritten.id);
+  // W8 后 canonical 120 席全部落盘（无未写 canonical 席）；用合成 ghost 席验证 missing 语义（不造假：未落盘 → status 'missing' + E-PACK-031）
+  const ghostId = 'seat.test.ghost-missing';
+  const ghostCanon = { ...canonical, SEATS: [...(canonical.SEATS || []), { id: ghostId, entryYears: [1900], entryYear: 1900, availableBands: ['B5'], areaId: 'OZ-01' }] };
+  const rt = createContentRuntime({ seatPackages: {}, canonical: ghostCanon, seatFiles: { [ghostId]: `${ghostId}.js` } });
+  const rm = await rt.loadSeatContent(ghostId, 1900);
   assert.equal(rm.ok, false); assert.equal(rm.status, 'missing');
   assert.ok(rm.errors.some((e) => e.rule_id === 'E-PACK-031'));
+  assert.equal(Object.keys(SEAT_PACK_FILES).length, 120, 'W8：canonical 120 席全部登记');
   // 可选缺口只来自 W4_OPTIONAL；W4 必做缺失与可选缺失不混
   for (const id of scan.optionalMissing) assert.ok(W4_OPTIONAL_SEAT_IDS.includes(id));
   assert.deepEqual([...W4_OPTIONAL_SEAT_IDS], ['seat.sub-saharan-africa.asante']);

@@ -106,8 +106,8 @@ export const SEAT_PACK = {
       { era: 'B3（1333后/条件性）', candidate_ref: 'current.kamakura.muromachi', note: '建武1333/南北朝1336/室町/应仁1467/战国/江户1603（后）；fact.kamakura.muromachi=false at 1185。' },
     ],
     sources: [
-      { label: '《吾妻镜》（镰仓幕府官修，13c—14c）/《玉叶》（九条兼实日记）/《镰仓幕府追加法》/《平家物语》', type: 'primary', note: '源氏/源赖朝/坛之浦/御家人/守护/地头/京都朝廷/后白河/庄园/年贡；幕府/公家/后世立场；年代/细节有争议。' },
-      { label: '《大日本史》（水户藩，17c—19c）/文书/金石文/《吾妻镜》诸本/《吾妻镜》研究', type: 'primary', note: '源氏/镰仓/御家人/守护/地头/京都朝廷/庄园；后世/儒学/水户立场；年代/细节有争议。' },
+      { label: '《吾妻镜》（镰仓幕府官修，13c—14c）/《玉叶》（九条兼实日记）/《镰仓幕府追加法》/《平家物语》', type: 'primary', note: '源氏/源赖朝/坛之浦/御家人/守护/地头/京都朝廷/后白河/庄园/年贡；幕府/公家/后世立场；年代/细节有争议。；成书/年代待考；W11 书目补全' },
+      { label: '《大日本史》（水户藩，17c—19c）/文书/金石文/《吾妻镜》诸本/《吾妻镜》研究', type: 'primary', note: '源氏/镰仓/御家人/守护/地头/京都朝廷/庄园；后世/儒学/水户立场；年代/细节有争议。；成书/年代待考；W11 书目补全' },
       { label: 'Jeffrey P. Mass, The Origins of the Kamakura Bakufu (1997)/Jeffrey P. Mass & William B. Hauser (eds.), The Bakufu in Japanese History (1985)/Thomas Keirstead, The Geography of Power in Medieval Japan (1993)', type: 'secondary', note: '幕府/御家人/守护/地头/庄园/名主/年贡/徭役/主从/京都朝廷；研究视角；评价争议。' },
       { label: 'Jeffrey P. Mass, Yoritomo and the Founding of the First Bakufu (1999)/Amino Yoshihiko/黑田俊雄/研究；William McCullough (trans.), The Tale of the Heike (1988)', type: 'secondary', note: '源赖朝/1185/坛之浦/守护/地头/庄园/名主/农民/下人/寺社/京都朝廷；研究/文学视角；评价争议。' },
     ],

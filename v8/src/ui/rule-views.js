@@ -271,7 +271,12 @@ export function renderW1Panel({ seat, session, ui, rerender }) {
     h('p', { class: 'fine' }, noteText),
     h('p', { class: 'fine' }, `“一拍”＝世界拍（按年代档拍长，B0 250 年至 B5 5 年；“本席落笔/结束本期”等玩法操作 W2+ 才接入）。当前：${formatYear(state.currentYear)}${s.enabled ? `；规则已启用 · ${s.version || ''}` : '；规则未启用（首次推进时启用）'}。`),
   );
-  if (terminal) advanceBox.append(h('p', { class: 'fine' }, 'state.status = terminal：已到终年，不再推进。'));
+  if (terminal) {
+    const ty = state.terminalYear ?? (state.world && state.world.terminalYear) ?? (state.time && state.time.terminalYear) ?? null;
+    const termExt = state.extension === '20c' || state.centuryExtension === true || ty === 2000;
+    advanceBox.append(h('p', { class: 'terminal-advance-fact', role: 'status', 'data-terminal-year': String(ty ?? ''), 'data-terminal-kind': termExt ? 'ext20' : 'main' },
+      `时间轴终点（${ty ?? '终年'}）· ${termExt ? (state.extension === '20c' ? '20 世纪扩展终年（EXT20）' : '扩展终年（EXT20）') : '主盘终年'}：state.status = terminal（${state.ended && state.ended.reason ? `ended.reason = ${state.ended.reason}` : 'terminal_year'}）；已到终年，不再推进——“推进一年 / 推进一拍”按钮禁用（不提供假推进；不造假 tickLog；不再写入 tick）。`));
+  }
   advanceBox.append(resultEl);
   paintResult();
   body.append(advanceBox);

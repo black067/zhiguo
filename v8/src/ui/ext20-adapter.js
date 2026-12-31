@@ -5,10 +5,10 @@
 
 import {
   EXT20_META, EXT20_ENTRY_PERIODS, EXT20_SEAT_IDS, EXT20_SEATS, EXT20_NODE_IDS,
-  EXT20_SEED_EXPECTED, EXT20_PLANNED, EXT20_PACK_FILES_PRESENT, EXT20_PACK_BUNDLES,
+  EXT20_SEED_EXPECTED, EXT20_PLANNED, EXT20_PACK_FILES_PRESENT, EXT20_PACK_BUNDLES, EXT20_SUCCESSOR_EDGES,
 } from './ext20-packs.generated.js';
 import { model } from './data-adapter.js';
-import { createGameSafe, serializeState } from './engine-adapter.js';
+import { createGameSafe, serializeState, engineApi } from './engine-adapter.js';
 import { setSession, persistSession, makeSeed, getChosenMode } from './session.js';
 import { formatYear } from './format.js';
 
@@ -31,7 +31,38 @@ export const ext20State = {
   entryPeriodsRaw: Array.isArray(EXT20_ENTRY_PERIODS) ? EXT20_ENTRY_PERIODS : [],
   seedExpected: Number.isFinite(Number(EXT20_SEED_EXPECTED)) ? Number(EXT20_SEED_EXPECTED) : 6,
   planned: Number.isFinite(Number(EXT20_PLANNED)) ? Number(EXT20_PLANNED) : 20,
+  successorEdges: Array.isArray(EXT20_SUCCESSOR_EDGES) ? EXT20_SUCCESSOR_EDGES.filter((e) => e && e.fromSeatId && e.toSeatId) : [],
 };
+
+/** W8：20c 继任/换席边（独立于 canonical 480 边；条件性史例，非唯一正史）。 */
+export function ext20SuccessorEdges() { return ext20State.successorEdges.slice(); }
+export function ext20SuccessorEdgeCount() { return ext20State.successorEdges.length; }
+
+let ext20Registered = null;
+/**
+ * W8：把构建内嵌的 20c 清单（20 席元数据 + 19 个 X 期 + 5 条 20c 继任边 + 终年 2000）注册给内核（registerExtension）。
+ * 浏览器单文件离线不需要动态 import manifest/loader：20c 继任候选（listSuccessorOptions）与 AI 世界（initializeWorld）都读这份注册。
+ * 只注册纯数据（无 loadContent 函数）；真实内容由调用方传 bundle。失败返回 {ok:false, reason}（不造假）。
+ */
+export function ensureExt20Registered() {
+  if (ext20Registered && ext20Registered.ok) return ext20Registered;
+  const api = engineApi();
+  if (!api || typeof api.registerExtension !== 'function') {
+    ext20Registered = { ok: false, reason: 'registerExtension_unavailable' };
+    return ext20Registered;
+  }
+  try {
+    const reg = api.registerExtension({
+      id: '20c', extension: '20c', seats: ext20State.seatsMeta, entryPeriods: ext20State.entryPeriodsRaw,
+      edges: ext20State.successorEdges, terminalYear: EXT20_END_YEAR,
+    });
+    ext20Registered = { ok: true, seats: reg && Array.isArray(reg.seats) ? reg.seats.length : 0, edges: reg && Array.isArray(reg.edges) ? reg.edges.length : 0, entryPeriods: reg && Array.isArray(reg.entryPeriods) ? reg.entryPeriods.length : 0 };
+  } catch (e) {
+    ext20Registered = { ok: false, reason: 'register_failed', message: String(e && e.message ? e.message : e) };
+  }
+  return ext20Registered;
+}
+export function ext20RegisteredInfo() { return ext20Registered ? { ...ext20Registered } : { ok: false, reason: 'not_registered_yet' }; }
 
 export function isExt20SeatId(id) {
   const k = String(id || '');
@@ -182,6 +213,7 @@ export function ext20StatusInfo() {
     seatIds: ext20State.seatIds.slice(),
     nodeIds: ext20State.nodeIds.slice(),
     files: ext20State.filesPresent.slice(),
+    edges: ext20State.successorEdges.length,
     meta: ext20State.meta,
   };
 }

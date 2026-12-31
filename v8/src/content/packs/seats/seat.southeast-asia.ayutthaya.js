@@ -1,4 +1,4 @@
-// W6 席位包（精简版：保留全部字段/对象/引用/规则与 events/nodes；描述性数组项按 2 项、长串按 20 汉字上限压缩。数值为估算/模拟，W6待核。）
+// W6 席位包（精简版：保留全部字段/对象/引用/规则与 events/nodes；描述性数组项按 2 项、长串按 20 汉字上限压缩。数值为估算/模拟，W9 校准口径。）
 const SEAT_PACK = {
   "seat": {
     "id": "seat.southeast-asia.ayutthaya",
@@ -534,7 +534,7 @@ const SEAT_PACK = {
           "requires": [
             "fact.ayutthaya.river_rice"
           ],
-          "note": "模拟：税/租/贡品约占稻谷产出一成五（估算；W6待核）；…"
+          "note": "模拟：税/租/贡品约占稻谷产出一成五（估算；W9 校准口径）；…"
         },
         "coexistence": "与寺院赐赠/供养、地方首领自治、港市贸易并行；…",
         "reversal_paths": [
@@ -1730,7 +1730,7 @@ const SEAT_PACK = {
               "register": "rice_dan",
               "op": "add",
               "value": 8000,
-              "unit": "担（稻谷，估算/模拟；W6待核）"
+              "unit": "担（稻谷，估算/模拟；W9 校准口径）"
             }
           ],
           "distortion": {
@@ -1910,7 +1910,7 @@ const SEAT_PACK = {
               "register": "rice_dan",
               "op": "add",
               "value": 5000,
-              "unit": "担（稻谷，估算/模拟；W6待核）"
+              "unit": "担（稻谷，估算/模拟；W9 校准口径）"
             }
           ],
           "distortion": {
@@ -1977,7 +1977,7 @@ const SEAT_PACK = {
               "register": "rice_dan",
               "op": "add",
               "value": 6000,
-              "unit": "担（稻谷，估算/模拟；W6待核）"
+              "unit": "担（稻谷，估算/模拟；W9 校准口径）"
             }
           ],
           "distortion": {
@@ -2164,15 +2164,15 @@ const SEAT_PACK = {
         "region": "OZ-05",
         "register": "rice_dan",
         "value": 200000,
-        "unit": "担（稻谷，估算/模拟；W6待核）",
+        "unit": "担（稻谷，估算/模拟；W9 校准口径）",
         "year": 1351,
-        "note": "1351 阿瑜陀耶/湄南河 下游 稻谷（担；估算/模拟；W6待核）；非 …"
+        "note": "1351 阿瑜陀耶/湄南河 下游 稻谷（担；估算/模拟；W9 校准口径）；非 …"
       },
       {
         "region": "OZ-05",
         "register": "trade_goods_units",
         "value": 12000,
-        "unit": "件（贸易品：香料/锡/苏木/陶瓷，估算/模拟；W6待核）",
+        "unit": "件（贸易品：香料/锡/苏木/陶瓷，估算/模拟；W9 校准口径）",
         "year": 1351,
         "note": "1351 阿瑜陀耶 港市 贸易品（香料/锡/苏木/陶瓷；件；估算/…"
       }
@@ -2184,7 +2184,7 @@ const SEAT_PACK = {
         "register": "rice_dan",
         "op": "add",
         "value": 6000,
-        "unit": "担（稻谷，估算/模拟；W6待核）",
+        "unit": "担（稻谷，估算/模拟；W9 校准口径）",
         "requires": [
           "fact.ayutthaya.river_rice"
         ],
@@ -2221,7 +2221,7 @@ const SEAT_PACK = {
                   "register": "trade_goods_units",
                   "op": "add",
                   "value": 300,
-                  "unit": "件（贸易品：香料/锡/苏木/陶瓷，估算/模拟；W6待核）"
+                  "unit": "件（贸易品：香料/锡/苏木/陶瓷，估算/模拟；W9 校准口径）"
                 }
               }
             ],

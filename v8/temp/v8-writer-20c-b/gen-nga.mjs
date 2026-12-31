@@ -1,0 +1,187 @@
+import { emit } from './emit.mjs';
+const DIR = 'src/content/extension/20c/seats/';
+const H = (orders, execs, bears, harms, concise, explicit, extra = {}) => ({ who_orders: orders, who_executes: execs, who_bears: bears, harms, texts: undefined, text_concise: concise, text_explicit: explicit, mechanism_effects: ['change_register', 'set_flag'], ...extra });
+const OIL = '万桶/日（石油产量，示意估算）';
+const COCOA = '万吨（可可/花生出口，示意估算）';
+const SCHOOL = '所（学校，示意估算）';
+const F = {
+  indep: 'fact.20c.nigeria1960.independence',
+  regions: 'fact.20c.nigeria1960.regions',
+  oil: 'fact.20c.nigeria1960.oil',
+  cocoa: 'fact.20c.nigeria1960.cocoa',
+  coup: 'fact.20c.nigeria1960.later.coup-1966',
+  biafra: 'fact.20c.nigeria1960.later.biafra-1967',
+  boom: 'fact.20c.nigeria1960.later.oil-boom-1970',
+};
+
+const ng = {
+  id: 'seat.20c.sub-saharan-africa.nigeria-1960', dossierId: 'dossier.20c.nigeria-1960', year: 1960, region: 'OZ-08',
+  short: '尼日利亚 1960—联邦/北区东区西区/酋长—政党/石油—外资—农民/市场妇女；真实阈值事件与联邦危机条件',
+  title: '尼日利亚 1960',
+  header: '// W8 20c 席：尼日利亚 1960（1960/X1960/OZ-08）—联邦—北区/东区/西区/酋长—政党/石油—外资/农民—市场妇女/军政。\n// 时点：1960 入局；1966 政变/1967—70 比夫拉为后续。真实节点 node.20c.oil-crisis-1973（year>=1973）；真实事件 event.20c.nigeria1960.oil-accord（thresholds：nigeria1960_oil≥60 持续 2 年）；真实 failureConditions：failure.20c.nigeria1960.federal-crisis（入口不触发）。\n',
+  forums: ['联邦政府/议会—拉各斯—巴勒瓦/阿齐克韦/NPC—独立/联邦/石油/发展', '北区/东区/西区—地区议会/酋长/埃米尔/地区政党—自治/代表/土地', '酋长/埃米尔/奥巴—间接统治—土地/税收/习惯法', '石油—外资/尼日尔三角洲/产地—分成/租让；市场妇女/小农—价格/贸易'],
+  vetoes: ['联邦政府/巴勒瓦：联邦/独立/石油/发展（条件性）', '地区政党/酋长：自治/代表/土地（条件性）', '外资/石油公司：租让/分成/利润（条件性）', '农民/市场妇女：价格/税收/贸易（条件性）', '军队/1966 政变（后续/条件性）'],
+  coalition: ['联邦政府—巴勒瓦/阿齐克韦/NPC—独立/联邦', '地区—北区/东区/西区/酋长/地区政党—自治/代表', '外资/石油公司—壳牌/BP/尼日尔三角洲/分成（条件性）', '农民/市场妇女/工人—小农/贸易/价格（条件性）'],
+  card: {
+    who: '1960 尼日利亚：联邦政府（巴勒瓦/阿齐克韦/NPC/联邦议会）—独立/联邦；北区/东区/西区—酋长/埃米尔/地区政党（NPC/NCNC/AG）—自治/代表；外资/石油公司—壳牌/BP/尼日尔三角洲/分成；农民/可可/花生/棕榈/市场妇女；军队。',
+    promise: '联邦政府以独立/联邦/发展/石油/教育回应统一与民生；地区与酋长以自治/代表/土地回应；外资以石油/分成/投资回应。',
+    waits: '农民/市场妇女（价格/税收/贸易）；地区/酋长（自治/代表/土地）；石油产地/尼日尔三角洲（分成/土地/污染）；军队（军费/职位/条件性）。',
+    debts: ['对北区/东区/西区：联邦财政/代表/自治', '对农民/市场妇女：价格/税收/营销局', '对石油产地/尼日尔三角洲：分成/土地/污染', '对酋长/地区政党：间接统治/自治/代表'],
+    blocks: ['1960.10.1 独立—联邦/地区/酋长/政党—议会/宪法', '石油—外资/尼日尔三角洲/分成/租让（条件性）', '可可/花生/棕榈—小农/营销局/市场妇女—价格/税收', '1966 政变/1967—70 比夫拉为后续，不写入 1960 已发生'],
+    under: ['独立/联邦—联邦政府/巴勒瓦/阿齐克韦/地区', '自治/代表—北区/东区/西区/酋长/埃米尔/地区政党', '石油/外资—壳牌/BP/尼日尔三角洲/分成', '小农/市场妇女—可可/花生/棕榈/价格/税收'],
+    paths: ['联邦/地区—独立/宪法/自治/代表；1963 共和国（后续）', '石油/外资—分成/租让/联邦财政；1973 石油危机（后续）', '1966 政变/1967—70 比夫拉为后续/条件性'],
+  },
+  horizon: '1960 起一至数年：独立/联邦/地区/酋长/政党—石油/外资/分成—可可/花生/行情—小农/市场妇女；1966 政变/1967—70 比夫拉/1973 石油危机为后续。',
+  visibility: 'Nigeria Independence Act 1960/宪法/议会记录/OPEC 1973 文件/报刊/回忆录与 Falola & Heaton、Osaghae、Sklar、Apter、Watts 等研究；农民/市场妇女/尼日尔三角洲社群多经他者/后世记录。',
+  composite: '主干（独立/联邦/地区/酋长/政党/石油/外资）据档案/文献/研究；农民/市场妇女/尼日尔三角洲社群的经验与比例多为复合/推断。',
+  sens: '高（军政/地区冲突/石油污染/不平等；暴力与冲突默认简略、可切具体，不设“无”）', violence: '简略（可切具体）',
+  sourcesNote: '来源真实 ≥5：一手（Nigeria Independence Act 1960、1960/1963 宪法、OPEC 1973 文件）＋二手（Falola & Heaton 2008、Osaghae 1998、Sklar 1963、Apter 2005、Watts 1983）；不编造 URL/页码。',
+  notes: 'W8 20c 席（1960/X1960/OZ-08）；入口可提模板：oil/cocoa/education；在行 clause 引用 federation-framework；真实节点 node.20c.oil-crisis-1973；真实事件 event.20c.nigeria1960.oil-accord（thresholds）；真实 failureConditions failure.20c.nigeria1960.federal-crisis。',
+  evidence: [
+    { id: 'ev.nigeria1960.seat.independence', statement: '1960.10.1 独立—联邦/北区/东区/西区/酋长/地区政党/宪法；联邦与地区、石油/外资、小农/市场妇女并写。', evidence_status: 'attested', source_refs: ['Nigeria Independence Act 1960', 'Falola & Heaton 2008'], date: '1960', place: '拉各斯' },
+    { id: 'ev.nigeria1960.seat.later', statement: '1966 政变/1967—70 比夫拉/1973 石油危机为后续，不写入 1960 已发生。', evidence_status: 'attested', source_refs: ['Osaghae 1998', 'Apter 2005'], date: '1966-1973', place: '尼日利亚' },
+  ],
+  disputes: [
+    { id: 'dispute.nigeria1960.federal', note: '联邦/地区/代表/自治：巴勒瓦/阿齐克韦/酋长/地区政党立场不同；条件性。' },
+    { id: 'dispute.nigeria1960.oil', note: '石油/外资/分成/尼日尔三角洲：收益/成本/土地/污染有争议；多视角。' },
+    { id: 'dispute.nigeria1960.ethnic', note: '“族群冲突本质化”不可取；联邦/地区/酋长/阶级/地域差异并写。' },
+  ],
+  compMark: { type: 'mixed', reason: '1960 独立/联邦/地区/酋长/政党/石油/外资据档案/文献/研究；农民/市场妇女/尼日尔三角洲社群经验多为复合/推断。', attested_part: '1960.10.1 独立；1960 宪法/联邦/地区；酋长/间接统治；石油/外资；可可/花生/棕榈出口；市场妇女贸易。', composite_part: '农民/市场妇女/尼日尔三角洲社群的日常、比例、心态多为后世研究重构；不冒充确证。' },
+  names: { endonym: '尼日利亚联邦（Federation of Nigeria）—1960', exonyms: ['Nigeria', '尼日利亚', 'Federation of Nigeria'], period: '1960—（本席入局 1960；1963 共和国/1966 政变/1967—70 比夫拉为后续）' },
+  prov: '据证：Nigeria Independence Act 1960、1960/1963 宪法、OPEC 1973 文件＋Falola & Heaton 2008、Osaghae 1998、Sklar 1963、Apter 2005、Watts 1983；复合：后世研究重构底层经验；比例待外部核验。',
+  diffs: ['地域：北区/东区/西区/中带/尼日尔三角洲/拉各斯差异大。', '身份：联邦/地区/酋长/埃米尔/政党/外资/小农/市场妇女/军队；差异与交叉并存。'],
+  conflicts: ['联邦 vs 地区/酋长/政党—自治/代表/财政；联邦制/条件性并写。', '外资/石油公司 vs 产地/联邦/社区—租让/分成/土地/污染；小农/市场妇女 vs 营销局/中间商—价格/税收。'],
+  links: ['联邦政府/议会/地区/酋长/政党；石油公司/OPEC/消费国/产油国；农民/市场妇女/工人；军队/工会。'],
+  succ: [{ from: '英属尼日利亚—1960 独立', to: 'seat.20c.sub-saharan-africa.nigeria-1960', type: '独立/联邦/地区/石油', year: 1960, note: '1960.10.1 独立/联邦/宪法/地区/酋长/石油。' }, { from: 'seat.20c.sub-saharan-africa.nigeria-1960', to: '1963 共和国/1966 政变/1967—70 比夫拉/1973 石油危机', type: '后续/条件性', year: 1963, note: '均为后续，不写入 1960 已发生。' }],
+  sources: [
+    { label: 'Nigeria Independence Act 1960; Constitution of the Federation of Nigeria 1960; Constitution of the Federal Republic of Nigeria 1963; OPEC 1973 communiqués and UN documents', short: 'Nigeria Independence Act 1960', type: 'primary', note: '独立/宪法/联邦/石油—一手文献；各方立场。' },
+    { label: 'Toyin Falola & Matthew M. Heaton, A History of Nigeria (Cambridge: Cambridge University Press, 2008)', short: 'Falola & Heaton 2008', type: 'secondary', note: '尼日利亚史/联邦/地区/石油；多视角。' },
+    { label: 'Eghosa E. Osaghae, Crippled Giant: Nigeria since Independence (Bloomington: Indiana University Press, 1998)', short: 'Osaghae 1998', type: 'secondary', note: '独立后政治/联邦/军政；条件性。' },
+    { label: 'Richard L. Sklar, Nigerian Political Parties (Princeton: Princeton University Press, 1963)', short: 'Sklar 1963', type: 'secondary', note: '政党/地区/精英/代表。' },
+    { label: 'Andrew Apter, The Pan-African Nation: Oil and the Spectacle of Culture in Nigeria (Chicago: University of Chicago Press, 2005); Michael Watts, Silent Violence (Berkeley: University of California Press, 1983)', short: 'Apter 2005', type: 'secondary', note: '石油/国家/小农/饥荒/不平等；多视角。' },
+  ],
+  dossierEvidence: [
+    { id: 'ev.nigeria1960.dossier.independence', statement: '1960.10.1 独立—联邦/地区/酋长/政党/宪法；石油/外资/小农/市场妇女并写。', evidence_status: 'attested', source_refs: ['Nigeria Independence Act 1960', 'Falola & Heaton 2008'], date: '1960', place: '拉各斯' },
+    { id: 'ev.nigeria1960.dossier.later', statement: '1966 政变/1967—70 比夫拉/1973 石油危机为后续，不写入 1960 已发生。', evidence_status: 'attested', source_refs: ['Osaghae 1998', 'Apter 2005'], date: '1966-1973', place: '尼日利亚' },
+  ],
+  dossierDisputes: [{ id: 'dispute.nigeria1960.dossier.federal', note: '联邦/地区/代表/自治：联邦/地区/酋长/政党立场不同。' }, { id: 'dispute.nigeria1960.dossier.oil', note: '石油/外资/分成/尼日尔三角洲：收益/成本/土地/污染争议。' }],
+  recordedBy: [{ who: '英国/联邦/地区/政党/石油公司/报刊', perspective: '官方/政党/公司视角；对农民/市场妇女/尼日尔三角洲社群记录有限。', note: '独立/联邦/石油/政党主干。' }, { who: '报刊/回忆录/口述/后世研究（Falola & Heaton、Osaghae、Sklar、Apter、Watts）', perspective: '多视角：联邦/地区/石油/小农/不平等。', note: '复合/推断与争议并列的依据。' }],
+  silences: [{ who: '农民/小农/市场妇女/尼日尔三角洲社群/少数群体/城市贫民', what: '可可/花生/棕榈价格/税收/市场/土地/污染/家庭', why: '官方/公司/报刊以“出口/税收/产量/发展”记录；自述少；多经后世研究重构。', evidence_status: 'inferred', recorded_by: ['联邦/地区/公司/报刊', '后世研究/口述'], perspective: '不写成“被动/统一/落后/族群本质”；有组织/抵抗/分化/能动性。' }],
+  silencesNote: '“沉默”是记录视角的结构性偏差；底层/少数群体经验标为复合/推断，不冒充确证。',
+  counterfactuals: ['若独立宪法/联邦/地区/石油分成/代表不同，尼日利亚路径不同；不写“联邦必然崩解/族群冲突必然”。', '若石油/可可行情/外资/政策不同，1966/1973 路径不同。'],
+  mustNot: ['不能把 1966 政变/1967—70 比夫拉/1973 石油危机写成 1960 已发生；它们是后续条件/模板/候选。', '不能把尼日利亚写成“族群冲突本质/北方=单一/东方=单一/酋长=单一/腐败本质”；多派别/阶级/地域/条件性。', '不能把农民/市场妇女写成“被动/落后/无能动性”；有组织/贸易/抵抗/分化。', '不能把石油/外资写成“单一恩赐/单一掠夺/单一诅咒”；联邦/公司/消费国/产地/民众并写。'],
+  keyDebates: ['独立/联邦/地区/代表：联邦制 vs 自治/财政/代表；条件性。', '石油/外资/分成/尼日尔三角洲：收益/成本/土地/污染；多视角。', '小农/市场妇女/营销局：价格/税收/贸易/性别分工。'],
+  sensNotes: ['军政/地区冲突/石油污染/不平等：细节简略可切具体，不设“无”；不奖惩苦难/不设总分/善良分/统一胜利/排名。', '1960 时点：不把 1966/1967—70/1973 节点倒投；多视角/争议并写；不写“族群冲突本质”。'],
+  avoid: ['1966 政变/1967—70 比夫拉/1973 石油危机 写成 1960 已发生', '族群冲突本质化/北方=单一/东方=单一/酋长=单一', '石油=单一恩赐/单一诅咒/外资=单一掠夺', '农民/市场妇女=被动/落后'],
+  dossierNotes: 'W8 20c 席（1960/X1960/OZ-08）；来源真实≥5（一手+二手）；1960 不写 1966/1967—70/1973 已发生；真实节点 node.20c.oil-crisis-1973（1973 触发）、真实事件 event.20c.nigeria1960.oil-accord（thresholds）、真实 failureConditions failure.20c.nigeria1960.federal-crisis（入口不触发）。',
+  conf: 'medium',
+  actors: [
+    { id: 'actor.20c.nigeria1960.federal', name: '联邦政府—巴勒瓦/阿齐克韦/NPC/联邦议会—独立/联邦/石油/发展', arch: 'ruling_coalition', identity: '1960 联邦政府—巴勒瓦/阿齐克韦/NPC—独立/联邦/石油/发展（条件性）', org: '联邦政府—议会—政党—部门', note: '独立/联邦/石油/发展；1963 共和国/1966 政变为后续。', posture: '联邦—独立/联邦/石油/发展；有派别/妥协/代价；非“单一/腐败本质”。', allies: ['actor.20c.nigeria1960.regions（条件性）', 'actor.20c.nigeria1960.oil-foreign（条件性）'], rivals: ['地区/政党（条件性）', '军队（1966 后续/条件性）'] },
+    { id: 'actor.20c.nigeria1960.regions', name: '北区/东区/西区—酋长/埃米尔/地区政党（NPC/NCNC/AG）—自治/代表', arch: 'ruling_coalition', identity: '1960 北区/东区/西区—酋长/埃米尔/地区政党—自治/代表/土地（条件性）', org: '地区政府—议会—政党—酋长', note: '自治/代表/土地；联邦制/条件性。', posture: '地区—自治/代表/土地；有派别/妥协/冲突；非“单一/铁板”。', allies: ['actor.20c.nigeria1960.chiefs', 'actor.20c.nigeria1960.federal（条件性）'], rivals: ['联邦政府（条件性）', '其他地区（条件性）'] },
+    { id: 'actor.20c.nigeria1960.chiefs', name: '酋长/埃米尔/奥巴—间接统治—土地/税收/习惯法', arch: 'intermediary_executor', identity: '1960 酋长/埃米尔/奥巴—间接统治/土地/税收/习惯法（条件性）', org: '酋长/埃米尔/奥巴—酋长辖区—间接统治', note: '土地/税收/习惯法/代表；有分化/条件性。', posture: '酋长/埃米尔—土地/税收/代表；有分化/抵抗/合作；非“单一/落后”。', allies: ['actor.20c.nigeria1960.regions'], rivals: ['联邦/地区（条件性）', '农民/青年/市场妇女（条件性）'] },
+    { id: 'actor.20c.nigeria1960.farmers-women', name: '农民/可可/花生/棕榈/市场妇女—小农/营销局/价格', arch: 'producer', identity: '1960 农民/小农/市场妇女—可可/花生/棕榈/价格/税收/贸易（条件性）', org: '小农/村社/市场妇女—农村/市场', note: '价格/税收/营销局/贸易；有组织/抵抗/分化/能动性。', posture: '农民/市场妇女—价格/税收/贸易/抵抗；有分化/能动性；非“被动/落后”。', allies: ['actor.20c.nigeria1960.regions（条件性）'], rivals: ['营销局/中间商/外资（条件性）', '酋长/税收（条件性）'] },
+    { id: 'actor.20c.nigeria1960.oil-foreign', name: '壳牌/BP/外资/石油—尼日尔三角洲/产地/分成', arch: 'producer', identity: '1960 壳牌/BP/外资/石油—尼日尔三角洲/产地/租让/分成（条件性）', org: '壳牌/BP/外资公司—油田—尼日尔三角洲', note: '租让/分成/利润/产地/污染；1973 石油危机为后续。', posture: '外资/石油公司—租让/分成/利润；有谈判/竞争/条件性；非“单一掠夺/单一恩赐”。', allies: ['actor.20c.nigeria1960.federal（条件性）', 'actor.20c.nigeria1960.oil-foreign（消费国，条件性）'], rivals: ['产地/社群/环境（条件性）', '产油国/OPEC（1973 后续/条件性）'] },
+    { id: 'actor.20c.nigeria1960.military', name: '军队/军官/1966 政变（后续）—联邦/地区/石油', arch: 'ruling_coalition', identity: '1960 军队/军官—联邦/地区/石油/军费（1966 政变后续）', org: '军队—军官团—联邦/地区', note: '军费/职位/联邦/地区；1966 政变为后续。', posture: '军队—联邦/地区/条件性；非“单一/必然政变”。', allies: ['联邦/地区（条件性）'], rivals: ['政党/腐败/地区（条件性）', '政变/军政（后续/条件性）'] },
+    { id: 'actor.20c.nigeria1960.global', name: '1973 阿拉伯产油国/OPEC/跨国公司/消费国/石油工人/第三世界', arch: 'idea_knowledge_actor', identity: '1973 阿拉伯产油国/OPEC/跨国公司/消费国/石油工人/第三世界（1973 后续）', org: '产油国/OPEC/跨国公司/消费国/国际组织', note: '1973 阿以战争/禁运/油价/滞胀/第三世界债务；各方差异/条件性。', posture: '产油国/消费国/公司—提价/禁运/调整/节能；有分歧/条件性；非“阿拉伯=单一/OPEC=阴谋”。', allies: ['产油国/OPEC（条件性）', '第三世界/债务国（条件性）'], rivals: ['消费国/公司（条件性）', '贫困/债务/环境（条件性）'] },
+  ],
+  relations: [
+    { id: 'relation.20c.nigeria1960.oil', sector: '联邦/地区/外资石油公司—租让/税收/分成—尼日尔三角洲/产地', type: '联邦/外资~产地（石油/分成/条件性）', status: '石油/外资/分成（1960）；1973 石油危机为后续', basis: 'Falola & Heaton 2008；Apter 2005', reversals: ['石油/分成/联邦财政（条件性）', '租让/外资/公司—调整（条件性）', '产地/社区/环境—抵抗/条件性'], changes: ['1960 石油/外资/分成/尼日尔三角洲；1973 石油危机/国有化/禁运（后续）。'], sources: ['Falola & Heaton 2008', 'Apter 2005'], fields: { possession_control: '石油/土地—联邦/公司/产地控制/条件性。', labor_coercion_consent: '石油工人/农民/社群—劳动/协商/抵抗（条件性）。', surplus_extraction: '租让/税收/分成—提取/再分配（条件性）。', exchange_credit_redistribution: '石油收入/联邦财政/分成—条件性。', membership_exit: '产地/社群/联邦成员—条件性。', legitimation_opposition: '联邦/公司/产地—正当性/反对（条件性）。' } },
+    { id: 'relation.20c.nigeria1960.cocoa', sector: '小农/市场妇女—营销局/中间商/酋长—可可/花生/棕榈—价格/税收/贸易', type: '小农/市场妇女~营销局/中间商（价格/税收/条件性）', status: '小农/营销局/市场妇女（1960）；1973 后（后续）', basis: 'Watts 1983；Falola & Heaton 2008', reversals: ['营销局/价格/税收（条件性）', '小农/市场妇女—抗议/调整（条件性）', '石油/出口/行情—变化（条件性）'], changes: ['1960 可可/花生/棕榈/营销局/市场妇女/价格；石油出口/1973（后续）。'], sources: ['Watts 1983', 'Falola & Heaton 2008'], fields: { possession_control: '土地/作物—小农/村社/酋长/条件性。', labor_coercion_consent: '小农/妇女/儿童—劳动/贸易/条件性。', surplus_extraction: '营销局/税收/价格差—提取/条件性。', exchange_credit_redistribution: '市场/信贷/中间商—条件性。', membership_exit: '村社/市场/性别身份—条件性。', legitimation_opposition: '酋长/营销局/小农—正当性/抵抗（条件性）。' } },
+  ],
+  institutions: [
+    { id: 'institution.20c.nigeria1960.federation', type: '联邦—地区—酋长/间接统治—营销局/石油/税收/议会', carrier: '联邦/地区/酋长/埃米尔/政党/营销局—尼日利亚', rules: ['联邦—北区/东区/西区—酋长/埃米尔/间接统治/营销局/石油/税收/议会；农民/市场妇女/尼日尔三角洲社群（条件性）；非“单一/已完成”。', '1960 宪法/独立/联邦制/代表；石油/外资/分成（条件性）；1963 共和国/1966 政变/1967—70 比夫拉为后续。'], resources: ['联邦/地区/酋长/政党/营销局/石油公司', '小农/市场妇女/工人/石油工人'], venues: ['venue.20c.nigeria1960.lagos', 'venue.20c.nigeria1960.regions'], cond: [F.indep, F.regions], ev: '1960 联邦—地区—酋长/间接统治—营销局/石油/税收/议会；非“单一/已完成”。', notes: '非“单一/已完成”；有派别/代价/争议。' },
+  ],
+  venues: [
+    { id: 'venue.20c.nigeria1960.lagos', name: '拉各斯—联邦议会/政府/巴勒瓦/阿齐克韦/政党—独立/联邦/石油（1960）', who: ['联邦政府/议会/政党/巴勒瓦/阿齐克韦（条件性）', '地区/酋长/工会/妇女/报刊/石油公司（条件性）'], proc: ['独立/宪法/联邦制/议会/发展计划（条件性）', '石油/税收/分成/外资谈判（条件性）'], veto: ['联邦/巴勒瓦（条件性）', '地区/酋长/政党（条件性）', '外资/石油公司（条件性）'], scope: '拉各斯—联邦/议会/独立/石油；1960', records: 'Nigeria Independence Act 1960/议会记录/报刊/研究', leakage: '农民/市场妇女/尼日尔三角洲社群多无直接记录；经后世研究重构', notes: '非“单一/腐败本质/已完成”。', ev: '1960 拉各斯—联邦/议会/独立/宪法/石油/政党；多行动者。' },
+    { id: 'venue.20c.nigeria1960.regions', name: '北区/东区/西区—地区议会/酋长/埃米尔/地区政党—自治/代表/土地（1960）', who: ['地区政府/酋长/埃米尔/地区政党（条件性）', '农民/市场妇女/青年/工会/少数群体（条件性）'], proc: ['地区议会/自治/代表/土地/税收（条件性）', '联邦—地区谈判/宪法/财政（条件性）'], veto: ['酋长/埃米尔/地区政党（条件性）', '联邦/巴勒瓦/条件性', '农民/市场妇女/条件性'], scope: '北区/东区/西区—地区/酋长/自治/代表；1960', records: '地区议会/政党/酋长/报刊/研究', leakage: '农民/市场妇女/少数群体多无直接记录；经后世研究重构', notes: '非“单一/族群本质/已完成”；多派别/地域/争议并写。', ev: '1960 北区/东区/西区—地区议会/酋长/埃米尔/地区政党—自治/代表/土地；多行动者。' },
+  ],
+  traditions: [
+    { id: 'tradition.20c.nigeria1960.selfrule', local: '自治—独立—联邦—泛尼日利亚政治传统（1940s—1960）', category: 'philosophy', start: 1945, period: '1940s—1960（自治/独立/联邦；本席入局 1960）', concepts: ['term.modern.nationalism', 'term.early.minben', '自治/独立/联邦/代表'], carriers: ['联邦/地区/政党/工会/学生/报刊/妇女（条件性）'], state: '1940s—1960 自治/独立/联邦/代表；1963 共和国/1966 政变/1967—70（后续）；非“单一/必然”。', currents: ['current.20c.nigeria1960.independence'], sources: ['Falola & Heaton 2008', 'Sklar 1963'], symbols: ['独立/联邦/自治/代表/宪法'], misread: ['单一民族/联邦必然崩解/西方恩赐读法'], reinterp: ['后世/研究重释自治/独立/联邦/代表（条件性）。'] },
+    { id: 'tradition.20c.nigeria1960.community', local: '村社—酋长/埃米尔—土地/习惯法/亲属—社群传统（1900s—1960）', category: 'custom', start: 1900, period: '1900s—1960（酋长/埃米尔/土地/习惯法/亲属；本席入局 1960）', concepts: ['term.early.reciprocity', 'term.early.customary-law', '酋长/土地/习惯法/亲属'], carriers: ['酋长/埃米尔/奥巴/村社/农民/市场妇女/青年（条件性）'], state: '1900s—1960 酋长/埃米尔/土地/习惯法/亲属；间接统治/联邦/石油（条件性）；非“单一/落后/部落本质”。', currents: ['current.20c.nigeria1960.cocoa'], sources: ['Watts 1983', 'Falola & Heaton 2008'], symbols: ['土地/酋长/习惯法/亲属/市场'], misread: ['部落本质/单一落后/被动读法'], reinterp: ['后世/研究重释村社/酋长/土地/习惯法（条件性）。'] },
+  ],
+  currents: [
+    { id: 'current.20c.nigeria1960.independence', local: '独立—联邦—主权—国家建设（1960）', gloss: '1960 联邦/巴勒瓦/阿齐克韦/NPC/地区/酋长—独立/联邦/宪法/发展；1963 共和国/1966 政变为后续。', cond: [F.indep, F.regions], society: '1960 尼日利亚—联邦/地区/酋长/政党/农民/市场妇女/工人', carriers: ['actor.20c.nigeria1960.federal', 'actor.20c.nigeria1960.regions', 'actor.20c.nigeria1960.chiefs'], tradition: ['tradition.20c.nigeria1960.selfrule'], conceptors: ['term.modern.nationalism', 'term.early.minben'], slogans: ['独立/联邦/主权/国家建设'], actions: ['独立/联邦/宪法/发展（条件性）'], allies: ['actor.20c.nigeria1960.regions（条件性）', 'actor.20c.nigeria1960.chiefs（条件性）'], opponents: ['军队（1966 后续/条件性）', '地区/政党（条件性）'], state: '在行/有组织（1960 独立/联邦/宪法）；1963/1966 为后续。', sources: 'Falola & Heaton 2008；Sklar 1963', eraNote: '独立/联邦：1960 入场即具。' },
+    { id: 'current.20c.nigeria1960.oil-economy', local: '石油—联邦财政—外资—尼日尔三角洲（1960）', gloss: '1960 壳牌/BP/外资/石油—尼日尔三角洲/分成/租让/联邦财政；1973 石油危机/油价为后续。', cond: [F.oil], society: '1960 尼日利亚—联邦/外资/石油公司/尼日尔三角洲/产地/工人', carriers: ['actor.20c.nigeria1960.federal', 'actor.20c.nigeria1960.oil-foreign'], tradition: ['tradition.20c.nigeria1960.selfrule'], conceptors: ['term.early.reciprocity', 'term.modern.nationalism'], slogans: ['石油/分成/联邦财政/外资'], actions: ['石油/分成/租让/联邦财政（条件性）'], allies: ['actor.20c.nigeria1960.federal（条件性）', 'actor.20c.nigeria1960.oil-foreign（条件性）'], opponents: ['产地/社群/环境（条件性）', '产油国/OPEC（1973 后续/条件性）'], state: '在行/有组织（1960 石油/外资/分成）；1973 石油危机/油价为后续。', sources: 'Apter 2005；Osaghae 1998', eraNote: '石油/外资：1960 入场即具。' },
+    { id: 'current.20c.nigeria1960.cocoa', local: '可可/花生/棕榈—小农—营销局—市场妇女（1960）', gloss: '1960 小农/市场妇女/可可/花生/棕榈—营销局/价格/税收/贸易；石油出口为后续。', cond: [F.cocoa], society: '1960 尼日利亚—小农/村社/市场妇女/营销局/中间商/酋长', carriers: ['actor.20c.nigeria1960.farmers-women', 'actor.20c.nigeria1960.chiefs'], tradition: ['tradition.20c.nigeria1960.community'], conceptors: ['term.early.reciprocity', 'term.early.customary-law'], slogans: ['可可/花生/棕榈/价格/市场'], actions: ['小农/市场妇女/营销局/贸易（条件性）'], allies: ['actor.20c.nigeria1960.farmers-women（条件性）'], opponents: ['营销局/中间商/外资（条件性）', '税收/价格/酋长（条件性）'], state: '在行/有组织（1960 小农/市场妇女/营销局）；1973 后为后续。', sources: 'Watts 1983；Falola & Heaton 2008', eraNote: '小农/市场妇女：1960 入场即具。' },
+  ],
+  programs: [
+    { id: 'program.20c.nigeria1960.federal', emic: '联邦政府—独立—联邦—发展（1960）', gloss: '1960 联邦/巴勒瓦/阿齐克韦/NPC/议会—独立/联邦/石油/发展；1963/1966 为后续。', currents: ['current.20c.nigeria1960.independence', 'current.20c.nigeria1960.oil-economy'], tradition: ['tradition.20c.nigeria1960.selfrule'], conceptors: ['term.modern.nationalism', 'term.early.minben'], diagnosis: '1960 联邦/巴勒瓦/阿齐克韦—独立/联邦/石油/发展；地区/酋长/政党/外资/农民/市场妇女；多派别/代价/争议。', supporters: ['actor.20c.nigeria1960.federal', 'actor.20c.nigeria1960.regions（条件性）'], bearers: ['actor.20c.nigeria1960.federal', '农民/市场妇女（条件性）'], opponents: ['地区/政党（条件性）', '军队（1966 后续/条件性）'], cond: [F.indep], P: ['policy.20c.nigeria1960.oil', 'policy.20c.nigeria1960.education'], notes: '非“单一/必然成功”；多派别/代价/争议并写。' },
+    { id: 'program.20c.nigeria1960.regional', emic: '地区—酋长—政党—自治/代表（1960）', gloss: '1960 北区/东区/西区—酋长/埃米尔/地区政党（NPC/NCNC/AG）—自治/代表/土地；联邦制/条件性。', currents: ['current.20c.nigeria1960.independence', 'current.20c.nigeria1960.cocoa'], tradition: ['tradition.20c.nigeria1960.community'], conceptors: ['term.early.customary-law', 'term.modern.nationalism'], diagnosis: '1960 地区/酋长/埃米尔/政党—自治/代表/土地/税收；联邦/农民/市场妇女；多派别/地域/条件性。', supporters: ['actor.20c.nigeria1960.regions', 'actor.20c.nigeria1960.chiefs'], bearers: ['actor.20c.nigeria1960.regions', '酋长/地区/农民（条件性）'], opponents: ['联邦政府（条件性）', '其他地区（条件性）'], cond: [F.regions], P: ['policy.20c.nigeria1960.cocoa'], notes: '非“单一/族群本质”；多派别/地域/条件性并写。' },
+    { id: 'program.20c.nigeria1960.oil', emic: '石油/外资—联邦财政—产地—分成（1960）', gloss: '1960 壳牌/BP/外资/石油—尼日尔三角洲/产地/分成/联邦财政；1973 石油危机/油价为后续。', currents: ['current.20c.nigeria1960.oil-economy'], tradition: ['tradition.20c.nigeria1960.selfrule'], conceptors: ['term.early.reciprocity', 'term.modern.nationalism'], diagnosis: '1960 石油/外资/联邦财政/尼日尔三角洲/产地—分成/租让/污染；国家/公司/产地/消费国；多视角/条件性。', supporters: ['actor.20c.nigeria1960.federal', 'actor.20c.nigeria1960.oil-foreign'], bearers: ['actor.20c.nigeria1960.oil-foreign', '尼日尔三角洲社群/石油工人/农民（条件性）'], opponents: ['产地/社群/环境（条件性）', '产油国/OPEC（1973 后续/条件性）'], cond: [F.oil], P: ['policy.20c.nigeria1960.oil'], notes: '非“单一恩赐/单一诅咒/单一掠夺”；多视角/条件性并写。' },
+  ],
+  goal: {
+    id: 'goal.20c.nigeria1960.independence',
+    statement: '1960 年：以联邦/地区/酋长/政党—独立/联邦/自治/代表回应统一与自治；以石油/外资/分成/营销局/小农/市场妇女回应收益与民生；多派别/地域/跨社群/代价/争议并写；不写“族群冲突本质/联邦必然崩解/石油单一恩赐或诅咒”。',
+    programs: ['program.20c.nigeria1960.federal', 'program.20c.nigeria1960.regional', 'program.20c.nigeria1960.oil'],
+    currents: ['current.20c.nigeria1960.independence', 'current.20c.nigeria1960.oil-economy', 'current.20c.nigeria1960.cocoa'],
+    tradition: ['tradition.20c.nigeria1960.selfrule', 'tradition.20c.nigeria1960.community'],
+    supporters: ['actor.20c.nigeria1960.federal', 'actor.20c.nigeria1960.regions', 'actor.20c.nigeria1960.chiefs（条件性）', 'actor.20c.nigeria1960.farmers-women（条件性）'],
+    payers: ['农民/小农/市场妇女/工人/尼日尔三角洲社群/城市贫民'], opponents: ['军队（1966 后续/条件性）', '地区/政党（条件性）', '外资/营销局（条件性）'],
+    promise: '以独立/联邦/自治/代表/石油分成/价格/教育回应各方诉求；不保证“联邦必然成功/石油必然繁荣/族群和解必然”。',
+    criteria: [{ criterion: '独立/联邦/地区/酋长/石油/营销局/教育是否推进', test: [F.indep, F.regions, F.oil, F.cocoa] }, { criterion: '1966 政变/1967—70 比夫拉/1973 石油危机（后续；不得作 1960 已发生）', test: [F.coup, F.biafra, F.boom] }],
+    horizon: '1960—（独立/联邦/地区/酋长/政党/石油/外资/营销局/小农）；1966 政变/1967—70 比夫拉/1973 石油危机为后续', tensions: ['联邦 vs 地区/酋长/政党—自治/代表/财政；联邦制/条件性并写', '外资/石油公司 vs 产地/联邦/社区—租让/分成/土地/污染', '小农/市场妇女 vs 营销局/中间商/酋长—价格/税收/贸易', '军队/1966 政变（后续）vs 政党/联邦/地区—军政/条件性'],
+    reinterpret: ['“独立/联邦/地区/酋长/政党”可被联邦/地区/酋长/农民/市场妇女/后世研究重释（独立/自治/代表/族群）；反对“族群冲突本质化/单一”。', '“石油/外资/分成/营销局/小农”可被重释（恩赐/诅咒/掠夺/分成）；反对“单一石油恩赐/单一诅咒”。'],
+    ev: '1960 独立/联邦/地区/酋长/政党/石油/外资/小农/市场妇女；1963/1966/1967—70/1973 为后续；Nigeria Independence Act 1960；Falola & Heaton 2008；Osaghae 1998；Sklar 1963；Apter 2005；Watts 1983。', notes: '入口目标：独立/联邦/自治/代表/石油分成/民生；后续（1963/1966/1973）为条件；不写“族群冲突本质”；多行动者/代价/争议并写。',
+  },
+  templates: [
+    { id: 'policy.20c.nigeria1960.federation-framework', domain: 'membership', name: '联邦—地区/酋长/营销局框架（1960 在行）', executors: ['actor.20c.nigeria1960.federal'], forum: ['venue.20c.nigeria1960.lagos'], clauses: ['1960 联邦/地区/酋长/营销局/石油框架在行：巴勒瓦/阿齐克韦/地区政党/酋长；联邦制/代表/税收/分成；非“单一/已完成”。', '承担者：农民/小农/市场妇女/尼日尔三角洲社群—价格/税收/分成/土地（条件性）；联邦/地区/酋长/外资—收益/秩序（条件性）；评价争议。'], conditions: [F.indep, F.regions], years: [1960, 1966], flows: [{ register: 'nigeria1960_oil', value: 0, unit: OIL }], ifno: '不维持联邦/地区/酋长/营销局框架：自治/代表/财政/石油分成争议延续；不写“必然崩解/必然成功”。', rev: '中等：联邦/地区/酋长/营销局/分成可调整；联邦制/地域/石油部分不可逆；1963/1966/1973（后续）重定。', variants: ['1960 联邦/地区/酋长框架（入口）'], cross: [{ context: '1960 联邦/地区/酋长/营销局/石油—巴勒瓦/阿齐克韦/地区', outcome: '独立/联邦/代表/税收/分成（条件性）；农民/市场妇女/尼日尔三角洲社群承担/参与；评价争议。', outcome_class: 'A（条件具备）', sources: ['Nigeria Independence Act 1960', 'Falola & Heaton 2008'] }], sources: ['Nigeria Independence Act 1960', 'Falola & Heaton 2008'], notes: '在行 clause 引用本框架模板；本模板不在入口 eligible；入口模板另有 oil/cocoa/education。' },
+    { id: 'policy.20c.nigeria1960.oil', domain: 'trade', name: '石油—联邦财政/分成/产地（1960 方向）', executors: ['actor.20c.nigeria1960.federal', 'actor.20c.nigeria1960.oil-foreign'], forum: ['venue.20c.nigeria1960.lagos'], vetoes: ['外资/石油公司（条件性）', '产地/社群（条件性）'], clauses: ['以石油/外资/分成/租让/联邦财政/产地—联邦/壳牌/BP/尼日尔三角洲（条件性）；1973 石油危机/油价（后续）；非“单一恩赐/单一诅咒”。', '承担者：产地/社群/石油工人/农民—土地/污染/分成/代价（条件性）；联邦/外资—收益/条件性；评价争议。'], conditions: [F.oil], years: [1960, 1966], flows: [{ register: 'nigeria1960_oil', value: 15, unit: OIL }], ifno: '不推进石油/分成/联邦财政：石油收益/外资/产地分成延宕；联邦财政依赖可可/花生；不写“必然成功/必然失败”。', rev: '中等：石油/分成/租让/联邦财政可调整；产地/环境/联邦制部分不可逆；1973/国有化（后续）影响。', variants: ['1960 石油/分成方向（入口）'], cross: [{ context: '1960 石油/外资/分成—联邦/壳牌/BP/尼日尔三角洲', outcome: '石油/分成/联邦财政/产地（条件性）；产地/社群/工人承担/参与；联邦/外资获益/争议。', outcome_class: 'A（条件具备）', sources: ['Apter 2005', 'Falola & Heaton 2008'] }], sources: ['Apter 2005', 'Falola & Heaton 2008', 'Osaghae 1998'], notes: '入口可提模板。' },
+    { id: 'policy.20c.nigeria1960.cocoa', domain: 'land', name: '农业—可可/花生/营销局/小农（1960 方向）', executors: ['actor.20c.nigeria1960.federal', 'actor.20c.nigeria1960.farmers-women'], forum: ['venue.20c.nigeria1960.regions'], vetoes: ['中间商/酋长（条件性）', '营销局/条件性'], clauses: ['以农业/可可/花生/棕榈/营销局/价格/小农/市场妇女—联邦/地区/小农（条件性）；非“单一恩赐/被动”。', '承担者：小农/市场妇女/农民—价格/税收/劳动/负担（条件性）；营销局/中间商/酋长—收益/条件性；评价争议。'], conditions: [F.cocoa], years: [1960, 1966], flows: [{ register: 'nigeria1960_cocoa', value: 10, unit: COCOA }], ifno: '不推进农业/营销局/小农：价格/税收/营销局矛盾/小农负担延续；不写“必然成功/必然失败”。', rev: '中等：价格/税收/营销局/信贷可调整；土地/村社/性别分工部分不可逆；1973（后续）影响。', variants: ['1960 农业/营销局/小农（入口）'], cross: [{ context: '1960 农业/营销局/小农/市场妇女—联邦/地区/酋长', outcome: '可可/花生/营销局/价格/贸易（条件性）；小农/市场妇女承担/参与；评价争议。', outcome_class: 'A（条件具备）', sources: ['Watts 1983', 'Falola & Heaton 2008'] }], sources: ['Watts 1983', 'Falola & Heaton 2008'], notes: '入口可提模板。' },
+    { id: 'policy.20c.nigeria1960.education', domain: 'education', name: '教育—联邦/地区/学校/识字（1960 方向）', executors: ['actor.20c.nigeria1960.federal', 'actor.20c.nigeria1960.regions'], forum: ['venue.20c.nigeria1960.lagos'], vetoes: ['地区/宗教/条件性', '财政/条件性'], clauses: ['以教育/学校/识字/联邦—地区—联邦/地区/教师/学生（条件性）；非“已完成/单一”。', '承担者：农民/市场妇女/儿童/少数群体—学费/劳动/机会（条件性）；联邦/地区/教师—资源/条件性；评价争议。'], conditions: [F.indep, F.regions], years: [1960, 1968], flows: [{ register: 'nigeria1960_schools', value: 8, unit: SCHOOL }], ifno: '不推进教育/学校/识字：地区/城乡/性别差距延续；不写“必然成功/必然失败”。', rev: '中等：学校/课程/教师/经费可调整；地区/城乡/性别部分不可逆；1966/1973（后续）影响。', variants: ['1960 教育/学校方向（入口）'], cross: [{ context: '1960 教育/学校—联邦/地区/教师/学生', outcome: '学校/识字/联邦—地区（条件性）；儿童/妇女/少数群体机会/代价；评价争议。', outcome_class: 'A（条件具备）', sources: ['Falola & Heaton 2008', 'Osaghae 1998'] }], sources: ['Falola & Heaton 2008', 'Osaghae 1998'], notes: '入口可提模板。' },
+  ],
+  clauses: [{ id: 'clause.20c.nigeria1960.federation-framework', policyRef: 'policy.20c.nigeria1960.federation-framework', executors: ['actor.20c.nigeria1960.federal'], program: ['program.20c.nigeria1960.federal'], executor: 'actor.20c.nigeria1960.federal', requires: [F.indep, F.regions], flows: [{ register: 'nigeria1960_oil', value: 0, unit: OIL }], text: '1960 联邦/地区/酋长/营销局/石油框架在行：联邦/巴勒瓦/阿齐克韦/地区政党/酋长；联邦制/代表/税收/分成；承担者：农民/小农/市场妇女/尼日尔三角洲社群—价格/税收/分成/土地；非“单一/已完成”。' }],
+  obligations: [{ id: 'obligation.20c.nigeria1960.cocoa', instance: 'relation.20c.nigeria1960.cocoa', type: '可可/花生/营销局/税收/价格—小农/市场妇女—联邦/地区/中间商', terms: '小农/市场妇女—可可/花生/棕榈/劳动/价格/税收（条件性）；营销局/中间商/酋长/联邦—税收/收益（条件性）；非“已完成/单一”。', executor: 'actor.20c.nigeria1960.farmers-women', requires: [F.cocoa], flows: [{ register: 'nigeria1960_cocoa', value: 8, unit: COCOA }], consequence: '拖欠/逃避→价格/税收/营销局/小农负担问题延续；条件性；无固定数值。', notes: '义务：小农/市场妇女/营销局；非“已完成/单一”；1960 内即具。' }],
+  outcomes: [{ id: 'outcome.20c.nigeria1960.independence', textConcise: '1960 独立/联邦/地区/酋长/政党/石油/外资—小农/市场妇女/尼日尔三角洲社群承担；联邦/石油/不平等并写；非“族群冲突本质/单一恩赐或诅咒”。', textExplicit: '1960.10.1 独立；联邦/地区/酋长/政党/宪法；石油/外资/壳牌/BP/尼日尔三角洲/分成；可可/花生/棕榈/营销局/小农/市场妇女；联邦/巴勒瓦/阿齐克韦/地区政党/酋长；农民/小农/市场妇女/尼日尔三角洲社群/城市贫民承担/参与；1963 共和国/1966 政变/1967—70 比夫拉/1973 石油危机为后续；不是“族群冲突本质/联邦必然崩解/石油单一恩赐或诅咒/单一罪责”。', orders: ['联邦/地区/酋长/外资/石油公司—独立/联邦/分成'], executes: ['联邦/地区/酋长/政党/外资/小农/市场妇女（条件性）'], bears: ['农民/小农/市场妇女/石油工人/尼日尔三角洲社群/城市贫民/少数群体'], harms: ['联邦/地区/酋长/税收—负担/代表不足/不平等（条件性）', '石油/外资/租让/污染—尼日尔三角洲社群/农民/工人代价（条件性；简略可切具体）', '营销局/价格/税收/中间商—小农/市场妇女负担（条件性）', '评价争议；不写“单一/无冲突/血腥奇观”'], basis: '1960 独立/联邦/石油/出口/税收等无单一确数；参与/收入/分布统计有争议；本席不写精确数字；以示意/估算标注。', sources: ['Nigeria Independence Act 1960', 'Falola & Heaton 2008', 'Osaghae 1998', 'Sklar 1963', 'Apter 2005'], counted: ['联邦/地区/酋长/政党/外资—独立/联邦/分成/代表（条件性）', '石油/营销局/学校—制度（条件性）'], uncounted: ['农民/小农/市场妇女/石油工人/尼日尔三角洲社群/城市贫民/少数群体—代价/负担', '被排除者/不平等'], contest: '1960 独立/联邦/地区/酋长/石油/外资/营销局有争议；不同史料立场不同；本席不写单一结论/精确数字。', memory: 'Nigeria Independence Act 1960/议会记录/报刊/回忆录/后世研究（Falola & Heaton、Osaghae、Sklar、Apter、Watts）记 1960 独立/联邦/石油/小农；农民/市场妇女/尼日尔三角洲社群多经他者记录。' }],
+  facts: [
+    { id: F.indep, domain: '独立—联邦（1960.10.1）', aspect: '合', statement: '1960.10.1 独立—联邦/地区/酋长/政党/宪法/议会；联邦/巴勒瓦/阿齐克韦；1963 共和国/1966 政变为后续；非“单一/已完成”。', evidence: 'Nigeria Independence Act 1960；Falola & Heaton 2008。', carrier: ['actor.20c.nigeria1960.federal', 'actor.20c.nigeria1960.regions'], constraint: '1960 即具；1963/1966/1967—70（后续）；条件性/争议。', trend: 'improving', sources: ['Nigeria Independence Act 1960', 'Falola & Heaton 2008'] },
+    { id: F.regions, domain: '北区/东区/西区—酋长/政党/自治/代表（1960）', aspect: '合', statement: '1960 北区/东区/西区—酋长/埃米尔/地区政党（NPC/NCNC/AG）—自治/代表/土地/税收；联邦政府；多派别/地域/条件性；非“单一/族群本质”。', evidence: 'Sklar 1963；Falola & Heaton 2008。', carrier: ['actor.20c.nigeria1960.regions', 'actor.20c.nigeria1960.chiefs'], constraint: '1960 即具；1963/1966 为后续；条件性/争议。', trend: 'stable', sources: ['Sklar 1963', 'Falola & Heaton 2008'] },
+    { id: F.oil, domain: '石油—外资—尼日尔三角洲—分成（1960）', aspect: '安', statement: '1960 石油/外资/壳牌/BP/尼日尔三角洲/产地/租让/分成/联邦财政/污染；1973 石油危机/油价为后续；非“单一恩赐/单一诅咒”。', evidence: 'Apter 2005；Falola & Heaton 2008。', carrier: ['actor.20c.nigeria1960.federal', 'actor.20c.nigeria1960.oil-foreign'], constraint: '1960 即具；1973/石油危危机（后续）；条件性/争议。', trend: 'improving', sources: ['Apter 2005', 'Falola & Heaton 2008'] },
+    { id: F.cocoa, domain: '可可/花生/棕榈—小农—营销局—市场妇女（1960）', aspect: '安', statement: '1960 可可/花生/棕榈—小农/市场妇女/营销局/中间商/酋长—价格/税收/贸易；联邦/地区/不平等；条件性/争议。', evidence: 'Watts 1983；Falola & Heaton 2008。', carrier: ['actor.20c.nigeria1960.farmers-women', 'actor.20c.nigeria1960.chiefs'], constraint: '1960 即具；1973/石油出口（后续）；条件性/争议。', trend: 'stable', sources: ['Watts 1983', 'Falola & Heaton 2008'] },
+  ],
+  conditions: { [F.indep]: true, [F.regions]: true, [F.oil]: true, [F.cocoa]: true, [F.coup]: false, [F.biafra]: false, [F.boom]: false },
+  registers: [
+    { register: 'nigeria1960_oil', value: 20, unit: OIL, basis: '1960 石油产量示意；入口 20；估算口径' },
+    { register: 'nigeria1960_cocoa', value: 300, unit: COCOA, basis: '1960 可可/花生出口示意；入口 300；估算口径' },
+    { register: 'nigeria1960_schools', value: 100, unit: SCHOOL, basis: '1960 学校示意；入口 100；估算口径' },
+  ],
+  flows: [{ register: 'nigeria1960_oil', value: 5, unit: OIL, requires: [F.oil], startYear: 1961, endYear: 1976, note: '1961—75 石油产量年度流量；条件性；试点估算，待校准。' }],
+  events: [{
+    id: 'event.20c.nigeria1960.oil-accord', name: '石油收入与联邦分成—结构性阈值（1960s—70s 条件）', summary: '石油产量/收入达阈值（nigeria1960_oil≥60 持续 2 年）后：石油收入/联邦分成/产地/外资争议—联邦分成还是公司/产地安排？；承担者：产地/尼日尔三角洲社群/石油工人/农民/消费者；不写“石油单一恩赐/单一诅咒”；各地差异并写。',
+    appears: [{ kind: 'year', op: 'gte', value: 1962 }],
+    thresholds: [{ register: 'nigeria1960_oil', region: 'OZ-08', op: 'gte', value: 60, years: 2 }],
+    options: [
+      { id: 'federal-share', label: '联邦主导—石油收入/分成/联邦财政/产地补偿（条件性）', executor: 'actor.20c.nigeria1960.federal', conditions: [], effects: [{ hook: 'change_register', params: { region: 'OZ-08', register: 'nigeria1960_oil', op: 'add', value: 5, unit: OIL } }, { hook: 'set_flag', params: { key: 'nga.event.oil-accord.federal', value: true } }], H: H('联邦/地区/石油公司—石油收入/分成/联邦财政（条件性）', '联邦/地区/石油公司/部门（条件性）', ['尼日尔三角洲社群/石油工人/农民/市场妇女/城市贫民'], ['石油/分成/租让—产地/社群土地/污染/不平等（条件性；简略可切具体）', '联邦/地区/分配争议（条件性）', '条件性；评价争议'], '石油收入达阈值—联邦分成/产地补偿；尼日尔三角洲社群/石油工人/农民承担/参与；条件性；评价争议。', '石油产量/收入达阈值（nigeria1960_oil≥60 持续 2 年）后：联邦主导—石油收入/分成/联邦财政/产地补偿（条件性）；尼日尔三角洲社群/石油工人/农民/市场妇女承受土地/污染/不平等/分配争议（条件性；简略可切具体）；非“石油单一恩赐/单一诅咒/联邦必然成功”；评价争议。') },
+      { id: 'company-regions', label: '公司/产地安排—外资/地区/分成谈判（条件性）', executor: 'actor.20c.nigeria1960.oil-foreign', conditions: [], effects: [{ hook: 'set_flag', params: { key: 'nga.event.oil-accord.company', value: true } }, { hook: 'change_register', params: { region: 'OZ-08', register: 'nigeria1960_cocoa', op: 'add', value: 10, unit: COCOA } }], H: H('外资/石油公司/地区—租让/分成/谈判（条件性）', '壳牌/BP/外资/地区（条件性）', ['尼日尔三角洲社群/石油工人/农民/消费者'], ['租让/分成/利润—产地/环境/社群代价（条件性；简略可切具体）', '外资/地区/联邦—对立/条件性', '条件性；评价争议'], '石油收入达阈值—公司/产地安排；尼日尔三角洲社群/石油工人/农民承担/参与；条件性；评价争议。', '石油产量/收入达阈值后：公司/产地安排—外资/地区/分成谈判（条件性）；壳牌/BP/外资/地区；尼日尔三角洲社群/石油工人/农民/消费者承受环境/土地/分配/价格代价（条件性；简略可切具体）；非“石油单一恩赐/外资单一掠夺/OPEC 阴谋”；评价争议。') },
+    ],
+    defaultH: H('联邦/公司/地区—石油收入/分成（条件性）', '联邦/地区/石油公司（条件性）', ['尼日尔三角洲社群/石油工人/农民/市场妇女/城市贫民'], ['石油/分成/租让—产地/社群/环境/不平等问题延续（条件性；简略）', '分配/联邦—地区争议（条件性）', '条件性；评价争议'], '石油收入阈值达—分成/产地问题未决或走样；尼日尔三角洲社群/石油工人/农民承担；条件性；评价争议。', '石油收入达阈值后分成/产地问题未决或走样：联邦/地区/公司/外资（条件性）；尼日尔三角洲社群/石油工人/农民/市场妇女/城市贫民承受土地/污染/不平等/分配争议（条件性；简略可切具体）；非“石油单一恩赐/单一诅咒/已完成/必然”；评价争议。'),
+    evidence_refs: ['Nigeria Independence Act 1960', 'Falola & Heaton 2008', 'Apter 2005'],
+  }],
+  nodes: [{
+    id: 'node.20c.oil-crisis-1973', name: '1973 石油危机（阿以战争—石油禁运—油价—滞胀—第三世界债务）', appears: [{ kind: 'year', op: 'gte', value: 1973 }],
+    summary: '1973 阿以战争/石油禁运/油价/滞胀/第三世界债务—产油国/OPEC/公司/消费国/工人/穷人/环境；选择：产油国主权/提价/禁运/国有化，或谈判/公司调整/节能；承担者：消费者/石油工人/发展中国家穷人/环境；不写“阿拉伯=单一/OPEC=阴谋”；地缘—公司—消费国—产油国民众并写。',
+    precursor: ['1967 阿以战争/1970s 石油需求/美元/ OPEC—1973 禁运/油价/滞胀'],
+    steps: [
+      { id: 'step-oil-1973', prompt: '1973 年：阿以战争/石油禁运/油价/滞胀—产油国主权/提价/禁运，还是谈判/公司调整/节能？', options: [
+        { id: 'producer-sovereignty', label: '产油国主权—提价/禁运/国有化/分成（产油国/OPEC；条件性）', executor: 'actor.20c.nigeria1960.global', conditions: [], effects: [{ hook: 'change_register', params: { region: 'OZ-08', register: 'nigeria1960_oil', op: 'add', value: 20, unit: OIL } }, { hook: 'set_flag', params: { key: 'nga.node.oil-1973.producer', value: true } }], H: H('产油国/OPEC/阿以战争/禁运—提价/国有化/分成（条件性）', '产油国/OPEC/国有公司（条件性）', ['消费者/石油工人/发展中国家穷人/环境/产油国民众'], ['禁运/提价/滞胀—消费者/穷人负担/失业/通胀（条件性；简略可切具体）', '石油工人/产油国民众—分配/劳动/污染/环境代价（条件性；简略）', '第三世界债务/地缘/条件性；评价争议'], '1973 产油国主权/提价/禁运；消费者/石油工人/发展中国家穷人承担/参与；条件性；评价争议。', '1973 石油危机—产油国主权/提价/禁运/国有化/分成（条件性）：产油国/OPEC/阿以战争（条件性）；消费者/石油工人/发展中国家穷人/环境/产油国民众承受禁运/提价/滞胀/失业/通胀/债务/污染（条件性；简略可切具体）；第三世界债务/地缘；非“阿拉伯=单一/OPEC=阴谋/自由市场必然”；评价争议。') },
+        { id: 'negotiate-adjust', label: '谈判/逐步提价—消费国/公司调整/节能（条件性）', executor: 'actor.20c.nigeria1960.oil-foreign', conditions: [], effects: [{ hook: 'set_flag', params: { key: 'nga.node.oil-1973.negotiate', value: true } }, { hook: 'change_register', params: { region: 'OZ-08', register: 'nigeria1960_oil', op: 'add', value: 8, unit: OIL } }], H: H('消费国/公司/产油国—谈判/调整/节能（条件性）', '跨国石油公司/消费国/产油国（条件性）', ['消费者/石油工人/发展中国家穷人/环境/产油国民众'], ['谈判/调整—油价/利润/分配/消费者负担（条件性）', '石油工人/产油国民众/环境—代价/条件性', '第三世界债务/地缘/条件性；评价争议'], '1973 谈判/公司调整/节能；消费者/石油工人/发展中国家穷人承担/参与；条件性；评价争议。', '1973 石油危机—谈判/逐步提价/消费国/公司调整/节能（条件性）：跨国石油公司/消费国/产油国（条件性）；消费者/石油工人/发展中国家穷人/环境/产油国民众承受油价/利润/分配/债务/污染（条件性；简略可切具体）；第三世界债务/地缘；非“阿拉伯=单一/OPEC=阴谋/自由市场必然”；评价争议。') },
+      ] },
+      { id: 'step-oil-income', prompt: '1973 后：石油收入/第三世界债务/滞胀—联邦/产油国如何使用收入，或消费国/公司节能调整？', options: [
+        { id: 'public-investment', label: '联邦/产油国—石油收入用于公共投资/分成/债务（条件性）', executor: 'actor.20c.nigeria1960.federal', conditions: [], effects: [{ hook: 'set_flag', params: { key: 'nga.node.oil-1973.invest', value: true } }, { hook: 'change_register', params: { region: 'OZ-08', register: 'nigeria1960_schools', op: 'add', value: 6, unit: SCHOOL } }], H: H('联邦/产油国—石油收入/公共投资/分成/债务（条件性）', '联邦/产油国/部门（条件性）', ['产油国民众/农民/石油工人/发展中国家穷人/环境'], ['石油收入/分配—不平等/地区/债务/环境（条件性；简略）', '石油工人/产油国民众/农民—劳动/土地/污染/代价（条件性）', '条件性；评价争议'], '1973 后—联邦/产油国石油收入/公共投资/分成/债务；产油国民众/农民/石油工人承担/参与；条件性；评价争议。', '1973 后石油收入使用：联邦/产油国—石油收入用于公共投资/分成/债务（条件性）；产油国民众/农民/石油工人/发展中国家穷人承受不平等/地区/债务/污染/劳动代价（条件性；简略可切具体）；非“石油单一恩赐/必然发展/必然成功”；评价争议。') },
+        { id: 'consumer-adjust', label: '消费国/公司/节能—市场调整/替代/债务（条件性）', executor: 'actor.20c.nigeria1960.global', conditions: [], effects: [{ hook: 'set_flag', params: { key: 'nga.node.oil-1973.consumer', value: true } }, { hook: 'change_register', params: { region: 'OZ-08', register: 'nigeria1960_oil', op: 'sub', value: 5, unit: OIL } }], H: H('消费国/公司/节能—市场调整/替代/债务（条件性）', '消费国/公司/国际组织（条件性）', ['消费者/石油工人/发展中国家穷人/环境/产油国民众'], ['节能/调整/债务—消费者/穷人/产油国负担（条件性；简略）', '石油工人/环境—代价/条件性', '第三世界债务/地缘/条件性；评价争议'], '1973 后—消费国/公司/节能/替代/债务；消费者/石油工人/发展中国家穷人承担；条件性；评价争议。', '1973 后消费国/公司/节能—市场调整/替代/债务（条件性）：消费国/公司/国际组织（条件性）；消费者/石油工人/发展中国家穷人/环境/产油国民众承受节能/调整/债务/失业/通胀/污染（条件性；简略可切具体）；第三世界债务/地缘；非“阴谋/自由市场必然/单一恩赐”；评价争议。') },
+      ] },
+    ],
+    defaultH: H('产油国/OPEC/公司/消费国—1973 石油危机（条件性）', '产油国/公司/消费国/国际组织（条件性）', ['消费者/石油工人/发展中国家穷人/环境/产油国民众'], ['禁运/提价/滞胀—消费者/穷人/失业/通胀/债务（条件性；简略）', '石油工人/环境/产油国民众—劳动/污染/分配（条件性；简略）', '地缘/条件性；评价争议'], '1973 石油危机未定或走样—消费者/石油工人/发展中国家穷人/环境承担；条件性；评价争议。', '1973 石油危机—产油国/OPEC/公司/消费国/阿以战争（条件性）；消费者/石油工人/发展中国家穷人/环境/产油国民众承受禁运/提价/滞胀/失业/通胀/债务/污染（条件性；简略可切具体）；第三世界债务/地缘；非“阿拉伯=单一/OPEC=阴谋/自由市场必然/已完成”；评价争议。'),
+    aftermathH: H('1973 后—产油国/公司/消费国/第三世界/工人（条件性）', '产油国/公司/消费国/国际组织/工人（条件性）', ['消费者/石油工人/发展中国家穷人/环境/产油国民众'], ['1973 后—油价/债务/滞胀/分配/环境余波；消费者/穷人/工人/产油国民众代价/分化（条件性；简略）', '第三世界债务/地缘/条件性；评价争议'], '1973 后—产油国/公司/消费国/第三世界/工人余波；消费者/穷人/工人/产油国民众承担/分化；条件性；评价争议。', '1973 后余波：产油国/OPEC/公司/消费国/第三世界/工人（条件性）；消费者/石油工人/发展中国家穷人/环境/产油国民众的代价/分化/债务（条件性；简略可切具体）；第三世界债务/地缘/条件性；非“阿拉伯=单一/OPEC=阴谋/自由市场必然/必然”。'),
+    evidence_refs: ['OPEC 1973 documents', 'Apter 2005', 'Falola & Heaton 2008'],
+  }],
+  failureConditions: [{
+    id: 'failure.20c.nigeria1960.federal-crisis', name: '尼日利亚联邦危机—军政/地区分裂（1966 后续条件）', kind: 'fragmentation',
+    description: '1966 军政/地区/石油/联邦财政危机—条件性；入口不满足（fact 为 false、石油未达 120）；非“族群冲突本质/必然”。',
+    appears_if: [F.coup], thresholds: [{ register: 'nigeria1960_oil', region: 'OZ-08', op: 'gte', value: 120, years: 2 }], yearsToTrigger: 2,
+    evidence_refs: ['Falola & Heaton 2008', 'Osaghae 1998'], whoBears: ['农民/小农/市场妇女/尼日尔三角洲社群/少数群体/平民'],
+    effects: [{ hook: 'set_flag', params: { key: 'nigeria.failure.federal-crisis', value: true } }],
+    H: { who_bears: ['农民/小农/市场妇女/尼日尔三角洲社群/少数群体/平民'], harms: ['军政/地区分裂/石油/联邦财政危机的代价—农民/市场妇女/尼日尔三角洲/少数群体/平民', '冲突/流离/贫困（条件性；简略可切具体）'], text_concise: '尼日利亚联邦危机—军政/地区分裂（1966 后续条件）：农民/市场妇女/尼日尔三角洲/少数群体/平民承担；条件性；评价争议。', text_explicit: '尼日利亚联邦危机—1966 军政/地区分裂/石油/联邦财政危机（后续条件；入口不满足）：农民/小农/市场妇女/尼日尔三角洲社群/少数群体/平民承受冲突/流离/贫困/石油污染/分配代价（条件性；简略可切具体）；非“族群冲突本质/必然崩解/单一罪责”；评价争议。' },
+  }],
+};
+emit(DIR + ng.id + '.js', ng);
+console.log('emitted nigeria');

@@ -234,7 +234,7 @@ export const SEAT_PACK = {
       { label: 'Suraiya Faroqhi, The Ottoman Empire and the World Around It (London: I.B. Tauris, 2004); Karen Barkey, Empire of Difference: The Ottomans in Comparative Perspective (Cambridge: Cambridge University Press, 2008)', note: '多族群/多教派治理与边疆社会。' },
       { label: 'Benjamin Braude and Bernard Lewis (eds.), Christians and Jews in the Ottoman Empire: The Functioning of a Plural Society, Vol. 1 (New York: Holmes & Meier, 1982)', note: '米勒特制度的“神话”与多社群安排（Braude 的批评）。' },
       { label: 'Şevket Pamuk, A Monetary History of the Ottoman Empire (Cambridge: Cambridge University Press, 2000)', note: '货币（阿克切）与财政—经济长时段。' },
-      { label: 'Primary (retrospective): Aşıkpaşazade Tarihi (15th c.); Neşri, Cihannüma (15th–16th c.); Ottoman tahrir defters and kanunname (15th c.+); Byzantine/Genoese/Venetian notarial and diplomatic records.', note: '1299 无同时代奥斯曼档案；早期史事须以 15 世纪编年回溯与外部档案互证，注意其王朝/宗教正当化框架。' },
+      { label: 'Primary (retrospective): Aşıkpaşazade Tarihi (15th c.); Neşri, Cihannüma (15th–16th c.); Ottoman tahrir defters and kanunname (15th c.+); Byzantine/Genoese/Venetian notarial and diplomatic records.', note: '1299 无同时代奥斯曼档案；早期史事须以 15 世纪编年回溯与外部档案互证，注意其王朝/宗教正当化框架。；成书/年代待考；W11 书目补全' },
     ],
     evidence: [
       { id: 'ev.ottoman.dossier.frontier', statement: '13 世纪末安纳托利亚西北的边疆贝伊林立与奥斯曼家族的兴起；1299 作为“建国年”是 15 世纪编年回溯，年代与细节有争议。', evidence_status: 'debated', source_refs: ['Kafadar 1995', 'Lowry 2003', 'Lindner 1983'], date: '1299 前后', place: 'Söğüt—Domaniç—比提尼亚' },
@@ -1389,7 +1389,7 @@ export const SEAT_PACK = {
               text_explicit: '德夫希尔梅征募长期不落实或无法执行：苏丹常备军与宫廷精英青黄不接，只能更多依赖加齐/蒂玛尔骑兵与地方显贵；巴尔干村社与家庭则在长期征募、勒索与逃避中另寻出路。',
             },
           },
-          note: '未来义务（约 1362 后；1299 入局时未在行）：addedYear 1362，执行窗口约 1363—1373；flows 与 registers.devshirme_levy_boys 同名同单位（人）；requires 条件 1299 为 false；500 人/年为 W3 示意，非史实统计/W6 待核。',
+          note: '未来义务（约 1362 后；1299 入局时未在行）：addedYear 1362，执行窗口约 1363—1373；flows 与 registers.devshirme_levy_boys 同名同单位（人）；requires 条件 1299 为 false；500 人/年为 W3 示意，非史实统计/W9 校准口径。',
         },
         consequence_refs: ['outcome.ottoman.frontier_burden'],
         evidence_refs: ['İnalcık 1973', 'Imber 2002', 'Faroqhi 2004'],
@@ -1409,7 +1409,7 @@ export const SEAT_PACK = {
           '后来的德夫希尔梅征召/米勒特限制/包税加重（14—16 世纪后）',
         ],
         magnitude: {
-          basis: '劫掠/战利品/贡赋/俘虏/奴隶化见于 15 世纪编年、拜占庭/热那亚/威尼斯档案与后世研究；1299 时无可靠人口/伤亡/税负统计；比例/规模/后果为复合/估算，W6 待核。',
+          basis: '劫掠/战利品/贡赋/俘虏/奴隶化见于 15 世纪编年、拜占庭/热那亚/威尼斯档案与后世研究；1299 时无可靠人口/伤亡/税负统计；比例/规模/后果为复合/估算，W9 校准口径。',
           note: '不写固定伤亡/税率/人口数。',
         },
         distribution: '按贝伊家族/随从、加齐/部落显贵、阿希/城市商人、苏菲/扎维亚、乌里玛与拜占庭/希腊/亚美尼亚村社、农民/佃农/妇女/儿童/被俘者/奴隶不同：贝伊/加齐/部落显贵/阿希/苏菲/乌里玛多受益或转嫁；村社/农民/被俘者/女性/儿童/后来的巴尔干村社承担并抵抗/逃亡/改宗/谈判。',
@@ -1434,7 +1434,7 @@ export const SEAT_PACK = {
           '保护—纳贡的短期稳定代价：村社内部分化/债务/劳动力外流/女性负担',
         ],
         magnitude: {
-          basis: 'istimalet/保护—纳贡/重税/德夫希尔梅/米勒特限制/异端压制见于 15 世纪编年、后来的税册/法典、欧洲旅行者/领事记述与后世研究；1299 时无直接档案；规模/比例/后果为复合/估算，W6 待核。',
+          basis: 'istimalet/保护—纳贡/重税/德夫希尔梅/米勒特限制/异端压制见于 15 世纪编年、后来的税册/法典、欧洲旅行者/领事记述与后世研究；1299 时无直接档案；规模/比例/后果为复合/估算，W9 校准口径。',
           note: '不写固定税率/伤亡/人口数。',
         },
         distribution: '按贝伊/苏丹/宫廷、乌里玛/卡迪、阿希/行会上层、苏菲/扎维亚被保护者与归顺村社/修道院/被保护者/被征召男孩/女性/穷人/异端不同：前者获得税收/土地/瓦克夫/布施/正当性；后者承担贡赋/劳役/征募/限制/改宗/压制，并以逃/改宗/谈判/反抗/诉讼回应。',
@@ -1526,7 +1526,7 @@ export const SEAT_PACK = {
       },
     ],
     registers: [
-      { region: 'OZ-06', register: 'grain_surplus', value: 100, unit: '吨', year: 1299, basis: 'W3 模拟初始量（1299 安纳托利亚西北边疆区谷物余量示意；无可靠统计，非史实数字，W6 待核）', note: '仅作 settlement/flow 模拟的领域量；settlement（relation.ottoman.istimalet）以它为池；数值不代表真实产量/人口。' },
+      { region: 'OZ-06', register: 'grain_surplus', value: 100, unit: '吨', year: 1299, basis: 'W3 模拟初始量（1299 安纳托利亚西北边疆区谷物余量示意；无可靠统计，非史实数字，W9 校准口径）', note: '仅作 settlement/flow 模拟的领域量；settlement（relation.ottoman.istimalet）以它为池；数值不代表真实产量/人口。' },
       { region: 'OZ-06', register: 'khums_share', value: 0.2, unit: '份额', year: 1299, basis: '战利品/俘虏的五分之一惯例（伊斯兰教法；奥斯曼实践后与 pençik/德夫希尔梅相连）；1299 具体执行不详', note: 'clause.ottoman.frontier_land 的 flow set 0.2；不写固定加成。' },
       { region: 'OZ-06', register: 'timar_grants', value: 0, unit: '处', year: 1299, basis: '1299 尚未典制；蒂玛尔/封地约 14 世纪中期后逐步形成，初始 0=未启用', note: 'W3 仅占位（未来条件性）；不写入 1299 已行。' },
       { region: 'OZ-06', register: 'devshirme_levy_boys', value: 0, unit: '人', year: 1299, basis: '德夫希尔梅约 1360s 后出现；初始 0=未行', note: 'obligation.ottoman.devshirme-levy 的 flow 目标；500 人/年为 W3 示意，非史实统计。' },

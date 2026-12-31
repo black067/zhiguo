@@ -1110,7 +1110,7 @@ export const SEAT_PACK = {
           delayYears: 1,
           durationYears: 3,
           flows: [
-            { region: 'OZ-04', register: 'land_revenue_share', op: 'add', value: 0.02, unit: '收获份额（估；不同地区/作物差异，W6待核）' },
+            { region: 'OZ-04', register: 'land_revenue_share', op: 'add', value: 0.02, unit: '收获份额（估；不同地区/作物差异，W9 校准口径）' },
           ],
           distortion: {
             if: 'mughal_zamindar_resistance',
@@ -1148,7 +1148,7 @@ export const SEAT_PACK = {
           delayYears: 0,
           durationYears: 3,
           flows: [
-            { region: 'OZ-04', register: 'land_revenue_share', op: 'add', value: 0.03, unit: '收获份额（估；不同地区/作物差异，W6待核）' },
+            { region: 'OZ-04', register: 'land_revenue_share', op: 'add', value: 0.03, unit: '收获份额（估；不同地区/作物差异，W9 校准口径）' },
           ],
           distortion: {
             if: 'mughal_zamindar_resistance',
@@ -1181,7 +1181,7 @@ export const SEAT_PACK = {
         who_executes: ['税吏/ jagir 持有者/扎明达尔/村社头人'],
         who_bears: ['村社耕作者/佃农/无地者/工匠/牧人', '女性/儿童/奴隶/仆役/流动者', '被征服者/拉杰普特（1526—27）/非穆斯林（部分）'],
         harms: ['地税/租/收成份额/定额/加派/军需/劳役', '欠税拘押/耕畜/种子/土地被夺', '逃亡/弃耕/失地/贫困/饥荒（极端）', '战争/征服/掠夺/毁坏村社/庙宇/圣所/灌溉（部分）'],
-        magnitude: { basis: '地税/租/加派/欠税/逃亡见于税册/编年/法学/苏菲—巴克提诗歌/欧洲旅行者/研究；税率/税额/人口/产量/伤亡地区差异大，无精确统计，W6待核。' },
+        magnitude: { basis: '地税/租/加派/欠税/逃亡见于税册/编年/法学/苏菲—巴克提诗歌/欧洲旅行者/研究；税率/税额/人口/产量/伤亡地区差异大，无精确统计，W9 校准口径。' },
         distribution: '按地权/身份/扎明达尔/村社/ jagir/税收/性别/年龄/信仰/地区不均；宫廷/军伍/埃米尔/乌里玛—苏菲/扎明达尔/村社头人/商人多受益/转嫁；村社/耕作者/佃农/无地者/工匠/牧人/女性/儿童/奴隶/被征服者承担。',
         text_concise: '地税、加派与军需压在村社：交不出的人逃亡，土地转到包税人与显贵手里。',
         text_explicit: '迪万/ jagir 持有者按册征收地税，扎明达尔/村社头人再摊加派与军需。小农在收获前就得出卖/借粮；欠税者被拘押，耕畜、种子被牵走。撑不住的弃耕逃亡，土地渐归包税人、扎明达尔与 jagir 持有者；留下的人分摊更重。',
@@ -1206,7 +1206,7 @@ export const SEAT_PACK = {
         trend: { direction: 'stable', evidence: '1526—18世纪北印度农业/地税/扎明达尔/ jagir/村社仍是财政基础；战争/征服/苏尔复起/阿克巴 zabt/奥朗则布德干/18世纪分裂/欧洲公司/英属印度（后续）变化；不是“停滞/黄金时代”单一。' },
         valid_from: 1526,
         valid_to: 1750,
-        magnitude: { value: 0.33, unit: '收获份额（估；约 1/3—1/2 或更高；地区/作物差异，W6待核）', basis: 'Habib 等税册/编年估算；不可概括全帝国；仅作模拟/背景。' },
+        magnitude: { value: 0.33, unit: '收获份额（估；约 1/3—1/2 或更高；地区/作物差异，W9 校准口径）', basis: 'Habib 等税册/编年估算；不可概括全帝国；仅作模拟/背景。' },
         sources: ['Habib 1963/1999', 'Richards 1993', 'Asher & Talbot 2006'],
         notes: '不写“封建/亚细亚生产方式/种姓本质”；以地税—扎明达尔—村社—耕作者—工匠—牧人—奴隶/女性差异呈现。',
       },
@@ -1257,12 +1257,12 @@ export const SEAT_PACK = {
       },
     ],
     registers: [
-      { region: 'OZ-04', register: 'land_revenue_share', value: 0.30, unit: '收获份额（估；不同地区/作物差异，W6待核）', year: 1526, note: '北印度地税/收成份额的试点估算：约 1/3—1/2 或更高，地区/作物/年份不同；仅作模拟初始量，非史料确数，W6 核校。' },
-      { region: 'OZ-04', register: 'assigned_jagir_share', value: 0.20, unit: '岁入份额（模拟；W6待核）', year: 1526, note: '军事/税收让与（jagir/iqta）占岁入的模拟初始值；1526 尚未 mansabdari 全国化；仅作模拟，非史料确数。' },
+      { region: 'OZ-04', register: 'land_revenue_share', value: 0.30, unit: '收获份额（估；不同地区/作物差异，W9 校准口径）', year: 1526, note: '北印度地税/收成份额的试点估算：约 1/3—1/2 或更高，地区/作物/年份不同；仅作模拟初始量，非史料确数，W6 核校。' },
+      { region: 'OZ-04', register: 'assigned_jagir_share', value: 0.20, unit: '岁入份额（模拟；W9 校准口径）', year: 1526, note: '军事/税收让与（jagir/iqta）占岁入的模拟初始值；1526 尚未 mansabdari 全国化；仅作模拟，非史料确数。' },
       { region: 'OZ-04', register: 'armed_cavalry', value: 12000, unit: '骑/步军（约；巴布尔 1526 兵力估算，争议）', year: 1526, note: '巴布尔在帕尼帕特/北印的军力估算（现代研究常给约 1—2 万，含骑兵/步/炮）；争议，仅作模拟/背景。' },
     ],
     flows: [
-      { id: 'flow.mughal.revenue_growth', region: 'OZ-04', register: 'land_revenue_share', op: 'add', value: 0.005, unit: '收获份额（估；不同地区/作物差异，W6待核）', requires: ['fact.mughal.agrarian_revenue'], startYear: 1526, endYear: 1600, note: 'W3 年度领域量流量：地税/收成份额的模拟年增（非自然规律/非固定加成）；W6 校准。' },
+      { id: 'flow.mughal.revenue_growth', region: 'OZ-04', register: 'land_revenue_share', op: 'add', value: 0.005, unit: '收获份额（估；不同地区/作物差异，W9 校准口径）', requires: ['fact.mughal.agrarian_revenue'], startYear: 1526, endYear: 1600, note: 'W3 年度领域量流量：地税/收成份额的模拟年增（非自然规律/非固定加成）；W6 校准。' },
     ],
     conditions: {
       mughal_zamindar_resistance: false,

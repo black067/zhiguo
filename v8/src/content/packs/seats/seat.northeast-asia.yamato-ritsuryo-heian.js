@@ -138,8 +138,8 @@ export const SEAT_PACK = {
       { era: 'B3（11—12世纪）', candidate_ref: 'current.yamato.bushi', note: '庄园—院政—武士：候选；条件 fact.yamato.bushi=false（538入场不生成）；794平安京/庄园/摄关/院政/1185源平/1192镰仓。' },
     ],
     sources: [
-      { label: '《日本书纪》（舍人亲王等编，720）', type: 'primary', note: '538/552佛教公传/苏我/物部/大王/氏姓/国造/伴造/部民/屯仓/律令/645/701；后世编年/人物/神话色彩；需与考古/金石文互证。' },
-      { label: '《古事记》（太安万侣，712）；《上宫圣德法王帝说》/《元兴寺伽蓝缘起》；金石文/考古', type: 'primary', note: '大和/氏姓/王权/佛教公传/寺院/渡来人；传说/后世记载/考古。' },
+      { label: '《日本书纪》（舍人亲王等编，720）', type: 'primary', note: '538/552佛教公传/苏我/物部/大王/氏姓/国造/伴造/部民/屯仓/律令/645/701；后世编年/人物/神话色彩；需与考古/金石文互证。；成书/年代待考；W11 书目补全' },
+      { label: '《古事记》（太安万侣，712）；《上宫圣德法王帝说》/《元兴寺伽蓝缘起》；金石文/考古', type: 'primary', note: '大和/氏姓/王权/佛教公传/寺院/渡来人；传说/后世记载/考古。；成书/年代待考；W11 书目补全' },
       { label: 'Delmer M. Brown (ed.), The Cambridge History of Japan, Vol. 1: Ancient Japan (Cambridge University Press, 1993)', type: 'secondary', note: '大和/飞鸟/律令/佛教/氏姓/部民/渡来人；学界概括。' },
       { label: 'Joan R. Piggott, The Emergence of Japanese Kingship (Stanford University Press, 1997)', type: 'secondary', note: '大和/王权/氏姓/部民/国造/伴造/律令；批判“自古天皇/神国”。' },
       { label: 'Gina L. Barnes, State Formation in Japan: Emergence of a 4th-Century Ruling Elite (Routledge, 2007)', type: 'secondary', note: '大和/考古/国家形成/渡来人/朝鲜半岛；考古与文献互证。' },

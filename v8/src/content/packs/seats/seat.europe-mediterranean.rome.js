@@ -1143,7 +1143,7 @@ export const SEAT_PACK = {
           delayYears: 1,
           durationYears: 3,
           flows: [
-            { region: 'OZ-07', register: 'census_adsidui', op: 'add', value: 500, unit: '人（传统前508年 census；数字有争议，W6待核）' },
+            { region: 'OZ-07', register: 'census_adsidui', op: 'add', value: 500, unit: '人（传统前508年 census；数字有争议，W9 校准口径）' },
           ],
           distortion: {
             if: 'rome_plebeian_resistance',
@@ -1221,7 +1221,7 @@ export const SEAT_PACK = {
           delayYears: 1,
           durationYears: 3,
           flows: [
-            { region: 'OZ-07', register: 'census_adsidui', op: 'add', value: 1500, unit: '人（传统前508年 census；数字有争议，W6待核）' },
+            { region: 'OZ-07', register: 'census_adsidui', op: 'add', value: 1500, unit: '人（传统前508年 census；数字有争议，W9 校准口径）' },
           ],
           distortion: {
             if: 'rome_plebeian_resistance',
@@ -1259,7 +1259,7 @@ export const SEAT_PACK = {
           delayYears: 0,
           durationYears: 3,
           flows: [
-            { region: 'OZ-07', register: 'legionary_strength', op: 'add', value: 1, unit: '军团（传统早期共和；人数/口径待核）' },
+            { region: 'OZ-07', register: 'legionary_strength', op: 'add', value: 1, unit: '军团（传统早期共和；人数/口径校准口径）' },
           ],
           distortion: {
             if: 'rome_plebeian_resistance',
@@ -1282,7 +1282,7 @@ export const SEAT_PACK = {
             },
           },
         },
-        notes: 'W3 规则：公民兵役义务；legionary_strength 初始 2 军团（传统估算/待核）→+1/年（模拟，非精确/非固定加成）。',
+        notes: 'W3 规则：公民兵役义务；legionary_strength 初始 2 军团（传统估算/校准口径）→+1/年（模拟，非精确/非固定加成）。',
       },
     ],
     outcomes: [
@@ -1292,7 +1292,7 @@ export const SEAT_PACK = {
         who_executes: ['债主/贵族/门客/被保护民/执政官/百人队/祭司'],
         who_bears: ['平民/债务者/小农/无产者/士兵', '债务者家庭/女性/儿童/奴隶/债奴/门客/被保护民/外邦/拉丁/盟邦/被征服者'],
         harms: ['债务（nexum）/利息/拘押/人身抵押/卖为奴隶/债务劳役', '土地/房屋/农具/种子/耕畜被夺', '兵役/战利品/土地不公/拒绝兵役/逃离', '家庭分离/子女被卖/女性/儿童受害', '前494 撤离（后续）/反抗/骚乱/债务/土地/冲突'],
-        magnitude: { basis: '债务（nexum）/土地/兵役/拘押/卖为奴隶见于李维/狄奥尼修斯/西塞罗/十二铜表（后续）/铭文/考古/研究；前509 具体规模/人数/债务/土地/奴隶/债奴/伤亡无精确统计，W6待核。' },
+        magnitude: { basis: '债务（nexum）/土地/兵役/拘押/卖为奴隶见于李维/狄奥尼修斯/西塞罗/十二铜表（后续）/铭文/考古/研究；前509 具体规模/人数/债务/土地/奴隶/债奴/伤亡无精确统计，W9 校准口径。' },
         distribution: '按公民/有产者/百人队/贵族/债主/门客/被保护民/平民/小农/债务者/无产者/奴隶/债奴/女性/儿童/外邦/拉丁/盟邦/被征服者不均；元老院/执政官/贵族/债主/门客/被保护民/有产公民/祭司多受益/转嫁；平民/债务者/小农/无产者/士兵/女性/儿童/奴隶/债奴/外邦/拉丁/盟邦/被征服者承担。',
         text_concise: '债务与兵役/土地压力压在平民/小农/债务者身上：欠债者被债主拘押、卖为奴隶。',
         text_explicit: '共和初小农/平民因债务（nexum）、兵役与土地不足向贵族/门客/债主借粮借钱；还不上者被债主拘押、人身抵押、卖为奴隶，子女/妻子/家庭受累。元老院/执政官/百人队/祭司/门客/被保护民把持土地/战利品/法律/神祇解释；债务者/小农/无产者以拒绝兵役、抗议、前494 撤离（后续）回应。',
@@ -1332,7 +1332,7 @@ export const SEAT_PACK = {
         trend: { direction: 'stable', evidence: '前509—前2世纪 公民兵役/百人队/军团/财产等级/战利品/土地/殖民/公民权/拉丁/盟邦；前4—前3世纪 意大利同盟/布匿战争；前107 马略/职业军队/前27 元首制/帝国（后续）；不是“必然民主/帝国/军国主义”。' },
         valid_from: -509,
         valid_to: -27,
-        magnitude: { value: 130000, unit: '人（传统前508年 census；数字有争议，W6待核）', basis: '李维/狄奥尼修斯/现代研究；前508 census/公民/有产者/人口/百人队/军团数据有争议；仅作模拟/背景。' },
+        magnitude: { value: 130000, unit: '人（传统前508年 census；数字有争议，W9 校准口径）', basis: '李维/狄奥尼修斯/现代研究；前508 census/公民/有产者/人口/百人队/军团数据有争议；仅作模拟/背景。' },
         sources: ['Cornell 1995', 'Lintott 1999', 'Beard 2015'],
         notes: '不写“现代常备军/民族军队/财政—军事国家/民主”；以公民—有产者—百人队—军团—财产等级—兵役—战利品—土地—拉丁/盟邦呈现。',
       },
@@ -1368,11 +1368,11 @@ export const SEAT_PACK = {
       },
     ],
     registers: [
-      { region: 'OZ-07', register: 'census_adsidui', value: 130000, unit: '人（传统前508年 census；数字有争议，W6待核）', year: -509, note: '传统罗马王政末期/共和初 census 数（李维/狄奥尼修斯等：前508 约 130,000；前503/498 等不同）；古代数字争议/可能夸大；仅作模拟初始量。' },
-      { region: 'OZ-07', register: 'legionary_strength', value: 2, unit: '军团（传统早期共和；人数/口径待核）', year: -509, note: '传统早期共和军团数（约 2 个军团；每军团人数/骑兵/同盟/口径有争议）；仅作模拟/背景。' },
+      { region: 'OZ-07', register: 'census_adsidui', value: 130000, unit: '人（传统前508年 census；数字有争议，W9 校准口径）', year: -509, note: '传统罗马王政末期/共和初 census 数（李维/狄奥尼修斯等：前508 约 130,000；前503/498 等不同）；古代数字争议/可能夸大；仅作模拟初始量。' },
+      { region: 'OZ-07', register: 'legionary_strength', value: 2, unit: '军团（传统早期共和；人数/口径校准口径）', year: -509, note: '传统早期共和军团数（约 2 个军团；每军团人数/骑兵/同盟/口径有争议）；仅作模拟/背景。' },
     ],
     flows: [
-      { id: 'flow.rome.census_growth', region: 'OZ-07', register: 'census_adsidui', op: 'add', value: 500, unit: '人（传统前508年 census；数字有争议，W6待核）', requires: ['fact.rome.agrarian_plebs'], startYear: -509, endYear: -350, note: 'W3 年度领域量流量：census 有产公民/兵役人口的模拟年增（非史实精确/非自然规律）；W6 校准。' },
+      { id: 'flow.rome.census_growth', region: 'OZ-07', register: 'census_adsidui', op: 'add', value: 500, unit: '人（传统前508年 census；数字有争议，W9 校准口径）', requires: ['fact.rome.agrarian_plebs'], startYear: -509, endYear: -350, note: 'W3 年度领域量流量：census 有产公民/兵役人口的模拟年增（非史实精确/非自然规律）；W6 校准。' },
     ],
     conditions: {
       rome_res_publica_established: true,

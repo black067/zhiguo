@@ -561,6 +561,9 @@ export function getSummary(state) {
     periodYears: t.periodYears,
     generation: t.generation,
     terminalYear: state.world.terminalYear,
+    terminal: state.status === 'terminal',
+    variantYear: state.meta && state.meta.content && typeof state.meta.content.variantYear === 'number' ? state.meta.content.variantYear : null,
+    entryOptionYears: state.seat && Array.isArray(state.seat.entryOptionYears) ? state.seat.entryOptionYears : null,
     yearsSinceEntry: state.currentYear - state.entryYear,
     lodDetailed: state.lod.detailed.length,
   };

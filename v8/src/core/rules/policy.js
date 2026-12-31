@@ -183,6 +183,8 @@ export function evaluatePolicyFeasibility(state, template) {
 export function proposePolicy(state, params = {}) {
   ensureRules(state);
   if (state.ending && state.ending.declared === true) return { ok: false, status: 'not_available', reason: 'seat_ended' };
+  // W9：终年后玩家动作被拒（时间轴终点）
+  if (state.status === 'terminal') return { ok: false, status: 'not_available', reason: 'terminal_year', year: state.currentYear ?? null };
   const templateRef = typeof params.templateRef === 'string' ? params.templateRef : params.template && typeof params.template.id === 'string' ? params.template.id : null;
   const template = params.template && typeof params.template === 'object' ? params.template : templateRef && state.policyTemplates ? state.policyTemplates[templateRef] : null;
   if (!template || typeof template !== 'object') {
@@ -219,6 +221,8 @@ export function proposePolicy(state, params = {}) {
 export function adoptPolicy(state, params = {}) {
   ensureRules(state);
   if (state.ending && state.ending.declared === true) return { ok: false, status: 'not_available', reason: 'seat_ended' };
+  // W9：终年后玩家动作被拒（时间轴终点）
+  if (state.status === 'terminal') return { ok: false, status: 'not_available', reason: 'terminal_year', year: state.currentYear ?? null };
   state.policyProposals = state.policyProposals && typeof state.policyProposals === 'object' ? state.policyProposals : {};
   const proposal = typeof params.proposalId === 'string' ? state.policyProposals[params.proposalId] ?? null : null;
   if (typeof params.proposalId === 'string' && !proposal) {
@@ -320,6 +324,8 @@ export function adoptPolicy(state, params = {}) {
  */
 export function revokePolicy(state, params = /** @type {any} */ ({})) {
   if (state.ending && state.ending.declared === true) return { ok: false, status: 'not_available', reason: 'seat_ended', clauseId: params.clauseId };
+  // W9：终年后玩家动作被拒（时间轴终点）
+  if (state.status === 'terminal') return { ok: false, status: 'not_available', reason: 'terminal_year', year: state.currentYear ?? null, clauseId: params.clauseId };
   try {
     const res = applyEffectHook(state, { hook: 'revoke_policy_clause', params: { clauseId: params.clauseId, reason: params.reason ?? null } });
     return { ok: res.status === 'applied', status: res.status, clauseId: params.clauseId };

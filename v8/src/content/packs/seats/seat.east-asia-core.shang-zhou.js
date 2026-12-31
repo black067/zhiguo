@@ -111,8 +111,8 @@ export const SEAT_PACK = {
       { era: 'B2（-1046后）', candidate_ref: 'current.shangzhou.zhou-mandate', note: '周—礼乐/宗法/天命—德：候选；条件 fact.shangzhou.zhou-conquest=false（-1250入场不生成）；-1046后。' },
     ],
     sources: [
-      { label: '《甲骨文合集》（郭沫若主编；中华书局）', type: 'primary', note: '殷墟甲骨卜辞；占卜/祭祀/王事/年成/战争/方国；甲骨/贞人/商王视角。' },
-      { label: '《史记·殷本纪》《史记·周本纪》；《尚书》', type: 'primary', note: '商王世/商周关系/周革殷命；汉代史家/周人视角；非同时甲骨。' },
+      { label: '《甲骨文合集》（郭沫若主编；中华书局）', type: 'primary', note: '殷墟甲骨卜辞；占卜/祭祀/王事/年成/战争/方国；甲骨/贞人/商王视角。；成书/年代待考；W11 书目补全' },
+      { label: '《史记·殷本纪》《史记·周本纪》；《尚书》', type: 'primary', note: '商王世/商周关系/周革殷命；汉代史家/周人视角；非同时甲骨。；成书/年代待考；W11 书目补全' },
       { label: 'David N. Keightley, The Ancestral Landscape: Time, Space, and Community in Late Shang China (ca. 1200–1045 B.C.) (Institute of East Asian Studies, 2000)', type: 'secondary', note: '甲骨/占卜/祖先/商王/时空/宇宙观；甲骨学研究。' },
       { label: 'Li Feng, Early China: A Social and Cultural History (Cambridge University Press, 2013)', type: 'secondary', note: '商/周/青铜/考古/社会/商周变革。' },
       { label: 'Kwang-chih Chang, Shang Civilization (Yale University Press, 1980)', type: 'secondary', note: '商考古/王畿/青铜/祭祀/方国；考古学综合（部分观点有争议）。' },

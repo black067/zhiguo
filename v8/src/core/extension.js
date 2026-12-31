@@ -104,6 +104,66 @@ function adaptManifestLoader(mod) {
 }
 
 /**
+ * 归一化 20c 继任/换席边（独立于 canonical 480 边）：EXT20_SUCCESSOR_EDGES / successorEdges / edges。
+ * 边接受字段：{edgeId|id, from|fromSeatId, to|toSeatId|toId, year, kind|edgeKind, label, certainty, conditions,
+ *   evidenceStatus, evidence|evidence_refs, disputes, note, status}；from/to 用完整 seatId；toType 固定 seat。
+ */
+function normalizeExtensionEdges(raw) {
+  const rawEdges = first(raw, ['EXT20_SUCCESSOR_EDGES', 'successorEdges', 'successor_edges', 'EXT20_EDGES', 'edges']);
+  /** @type {any[]} */
+  const list = Array.isArray(rawEdges) ? rawEdges : rawEdges && typeof rawEdges === 'object' ? Object.values(rawEdges) : [];
+  const out = [];
+  const seen = new Set();
+  let anon = 0;
+  for (const e of list) {
+    if (!e || typeof e !== 'object' || Array.isArray(e)) continue;
+    const fromSeatId = first(e, ['fromSeatId', 'from_seat_id', 'from', 'fromSeat', 'from_seat']) ?? null;
+    const toRaw = first(e, ['toSeatId', 'to_seat_id', 'toSeat', 'to_seat', 'to', 'toId', 'to_id']) ?? null;
+    const toSeatId = typeof toRaw === 'string' ? toRaw : toRaw && typeof toRaw === 'object' ? first(toRaw, ['id', 'seatId', 'seat_id']) ?? null : null;
+    let id = first(e, ['edgeId', 'edge_id', 'id']) ?? `edge.20c.${anon++}`;
+    if (typeof id !== 'string' || !id) id = `edge.20c.${anon++}`;
+    if (seen.has(id)) id = `${id}.${anon++}`;
+    seen.add(id);
+    const yearRaw = first(e, ['year', 'year_of', 'edgeYear']);
+    const year = typeof yearRaw === 'number' && Number.isFinite(yearRaw) ? yearRaw : typeof yearRaw === 'string' && yearRaw.trim() !== '' && Number.isFinite(Number(yearRaw)) ? Number(yearRaw) : null;
+    const kindRaw = first(e, ['edgeKind', 'edge_kind', 'kind']) ?? 'succession';
+    const labelRaw = first(e, ['label', 'name', 'title']);
+    const certaintyRaw = first(e, ['certainty', 'confidence']);
+    const evidenceStatusRaw = first(e, ['evidenceStatus', 'evidence_status']);
+    const conditionsRaw = first(e, ['conditions', 'requires', 'appears_if']);
+    const evidenceRaw = first(e, ['evidence', 'evidence_refs', 'evidenceRefs', 'sources']);
+    const disputesRaw = first(e, ['disputes']);
+    const noteRaw = first(e, ['note', 'notes', 'summary']);
+    out.push({
+      id,
+      edgeId: id,
+      fromSeatId,
+      from: fromSeatId,
+      toSeatId,
+      to: toSeatId,
+      toId: toSeatId,
+      toType: 'seat',
+      year,
+      kind: typeof kindRaw === 'string' ? kindRaw : 'succession',
+      edgeKind: typeof kindRaw === 'string' ? kindRaw : 'succession',
+      label: typeof labelRaw === 'string' ? labelRaw : null,
+      toName: first(e, ['toName', 'toSeatName', 'to_name']),
+      yearLabel: first(e, ['yearLabel', 'year_label']),
+      certainty: typeof certaintyRaw === 'string' || typeof certaintyRaw === 'number' ? certaintyRaw : null,
+      conditions: conditionsRaw === undefined || conditionsRaw === null ? [] : Array.isArray(conditionsRaw) ? conditionsRaw : [conditionsRaw],
+      evidenceStatus: typeof evidenceStatusRaw === 'string' ? evidenceStatusRaw : null,
+      evidence: evidenceRaw === undefined || evidenceRaw === null ? [] : Array.isArray(evidenceRaw) ? evidenceRaw : [evidenceRaw],
+      disputes: disputesRaw === undefined || disputesRaw === null ? [] : Array.isArray(disputesRaw) ? disputesRaw : [disputesRaw],
+      note: typeof noteRaw === 'string' ? noteRaw : null,
+      status: typeof e.status === 'string' ? e.status : '20c_working',
+      weight: e.weight ?? null,
+      extension: '20c',
+    });
+  }
+  return out;
+}
+
+/**
  * 归一化一个扩展描述/模块命名空间为内部形状。
  * @param {any} raw @param {{id?:string}} [options]
  */
@@ -134,6 +194,7 @@ export function normalizeExtension(raw, options = {}) {
   let loadContent = null;
   if (typeof mod.loadContent === 'function') loadContent = async (info) => mod.loadContent(info);
   else loadContent = adaptManifestLoader(mod);
+  const edges = normalizeExtensionEdges(mod);
   return {
     id,
     extension: id,
@@ -143,6 +204,7 @@ export function normalizeExtension(raw, options = {}) {
     bands,
     terminalYear,
     loadContent,
+    edges,
     source: raw,
   };
 }
@@ -181,6 +243,7 @@ export function listExtensions() {
     entryPeriods: e.entryPeriods.map((p) => ({ ...p })),
     terminalYear: e.terminalYear,
     hasLoader: typeof e.loadContent === 'function',
+    edgeCount: Array.isArray(e.edges) ? e.edges.length : 0,
   }));
 }
 
@@ -213,6 +276,7 @@ export async function ensureExtension(id = '20c') {
   }
   const spec = '../content/extension/20c/manifest.js';
   const specLoader = '../content/extension/20c/loader.js';
+  const specEdges = '../content/extension/20c/edges.js';
   let mod;
   try {
     mod = await import(spec);
@@ -235,6 +299,12 @@ export async function ensureExtension(id = '20c') {
     merged = { ...merged, ...stripDefault(lm) };
   } catch {
     /* 只有 manifest 也可（无 loader 时 content:'auto' 会回退通用 contentLoader） */
+  }
+  try {
+    const em = await import(specEdges);
+    merged = { ...merged, ...stripDefault(em) };
+  } catch {
+    /* edges.js 尚未落盘：扩展描述仍可注册（edges 为空数组） */
   }
   try {
     return registerExtension(merged);
@@ -278,6 +348,40 @@ export async function loadExtensionContentForState(state) {
   const ext = registry.get('20c');
   if (ext && typeof ext.loadContent === 'function') {
     const res = await ext.loadContent(info);
+    if (res !== null && res !== undefined) return { bundle: res, source: 'extension_manifest' };
+  }
+  return null;
+}
+
+/**
+ * W8：为任意 20c 目标席加载内容（继任/换席 succeedToAsync 用）。
+ * loader 顺序：setExtensionContentLoader(fn) → 显式 extDesc/已注册扩展的 loadContent。
+ * @param {string} seatId @param {number} entryYear @param {any} [extArg] @returns {Promise<{bundle:any, source:string}|null>}
+ */
+export async function loadExtensionContentForSeat(seatId, entryYear, extArg = undefined) {
+  let ext = extArg ?? null;
+  if (ext && !(ext.seatById && ext.entryPeriods)) {
+    try {
+      ext = normalizeExtension(ext);
+    } catch {
+      ext = null;
+    }
+  }
+  if (!ext && registry.size === 0) {
+    try {
+      await ensureExtension('20c');
+    } catch {
+      /* ensure 失败不抛：留给调用方决定 target_content_required */
+    }
+  }
+  const e = ext ?? registry.get('20c') ?? null;
+  const info = { seatId, entryYear, seat: e && e.seatById ? e.seatById[seatId] ?? null : null, extension: '20c', centuryExtension: true };
+  if (typeof extLoader === 'function') {
+    const res = await extLoader(info);
+    if (res !== null && res !== undefined) return { bundle: res, source: 'extension_loader' };
+  }
+  if (e && typeof e.loadContent === 'function') {
+    const res = await e.loadContent(info);
     if (res !== null && res !== undefined) return { bundle: res, source: 'extension_manifest' };
   }
   return null;

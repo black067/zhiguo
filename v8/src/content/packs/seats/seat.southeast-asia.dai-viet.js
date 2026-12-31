@@ -1,4 +1,4 @@
-// W6 席位包（精简版：保留全部字段/对象/引用/规则与 events/nodes；描述性数组项按 2 项、长串按 20 汉字上限压缩。数值为估算/模拟，W6待核。）
+// W6 席位包（精简版：保留全部字段/对象/引用/规则与 events/nodes；描述性数组项按 2 项、长串按 20 汉字上限压缩。数值为估算/模拟，W9 校准口径。）
 const SEAT_PACK = {
   "seat": {
     "id": "seat.southeast-asia.dai-viet",
@@ -535,7 +535,7 @@ const SEAT_PACK = {
           "requires": [
             "fact.daiviet.red_river_rice"
           ],
-          "note": "模拟：税/租/布施约占稻谷产出一成五（估算；W6待核）；…"
+          "note": "模拟：税/租/布施约占稻谷产出一成五（估算；W9 校准口径）；…"
         },
         "coexistence": "与佛寺赐赠/供养、乡豪自治、朝贡/贸易并行；…",
         "reversal_paths": [
@@ -1803,7 +1803,7 @@ const SEAT_PACK = {
               "register": "rice_thach",
               "op": "add",
               "value": 9000,
-              "unit": "thạch（稻谷容量，估算/模拟；W6待核）"
+              "unit": "thạch（稻谷容量，估算/模拟；W9 校准口径）"
             }
           ],
           "distortion": {
@@ -1983,7 +1983,7 @@ const SEAT_PACK = {
               "register": "rice_thach",
               "op": "add",
               "value": 6000,
-              "unit": "thạch（稻谷容量，估算/模拟；W6待核）"
+              "unit": "thạch（稻谷容量，估算/模拟；W9 校准口径）"
             }
           ],
           "distortion": {
@@ -2050,7 +2050,7 @@ const SEAT_PACK = {
               "register": "rice_thach",
               "op": "add",
               "value": 7000,
-              "unit": "thạch（稻谷容量，估算/模拟；W6待核）"
+              "unit": "thạch（稻谷容量，估算/模拟；W9 校准口径）"
             }
           ],
           "distortion": {
@@ -2237,17 +2237,17 @@ const SEAT_PACK = {
         "region": "OZ-05",
         "register": "rice_thach",
         "value": 350000,
-        "unit": "thạch（稻谷容量，估算/模拟；W6待核）",
+        "unit": "thạch（稻谷容量，估算/模拟；W9 校准口径）",
         "year": 1010,
-        "note": "1010 红河三角洲/大越 稻谷（thạch；估算/模拟；W6待核）；非 统计。"
+        "note": "1010 红河三角洲/大越 稻谷（thạch；估算/模拟；W9 校准口径）；非 统计。"
       },
       {
         "region": "OZ-05",
         "register": "silk_pieces",
         "value": 20000,
-        "unit": "匹（绢/丝/贡品，估算/模拟；W6待核）",
+        "unit": "匹（绢/丝/贡品，估算/模拟；W9 校准口径）",
         "year": 1010,
-        "note": "1010 大越 绢/丝/贡品/贸易（匹；估算/模拟；W6待核）；朝贡/贸易 …"
+        "note": "1010 大越 绢/丝/贡品/贸易（匹；估算/模拟；W9 校准口径）；朝贡/贸易 …"
       }
     ],
     "flows": [
@@ -2257,13 +2257,13 @@ const SEAT_PACK = {
         "register": "rice_thach",
         "op": "add",
         "value": 7000,
-        "unit": "thạch（稻谷容量，估算/模拟；W6待核）",
+        "unit": "thạch（稻谷容量，估算/模拟；W9 校准口径）",
         "requires": [
           "fact.daiviet.red_river_rice"
         ],
         "startYear": 1010,
         "endYear": 1100,
-        "note": "1010—1100 红河三角洲 稻作/村社 产出（thạch；估算/模拟；W6待核）；与 registers …"
+        "note": "1010—1100 红河三角洲 稻作/村社 产出（thạch；估算/模拟；W9 校准口径）；与 registers …"
       }
     ],
     "nodes": [
@@ -2327,7 +2327,7 @@ const SEAT_PACK = {
                       "register": "rice_thach",
                       "op": "add",
                       "value": 2000,
-                      "unit": "thạch（稻谷容量，估算/模拟；W6待核）"
+                      "unit": "thạch（稻谷容量，估算/模拟；W9 校准口径）"
                     }
                   }
                 ],
@@ -2383,7 +2383,7 @@ const SEAT_PACK = {
                       "register": "rice_thach",
                       "op": "sub",
                       "value": 800,
-                      "unit": "thạch（稻谷容量，估算/模拟；W6待核）"
+                      "unit": "thạch（稻谷容量，估算/模拟；W9 校准口径）"
                     }
                   },
                   {
@@ -2439,7 +2439,7 @@ const SEAT_PACK = {
                 "register": "rice_thach",
                 "op": "sub",
                 "value": 500,
-                "unit": "thạch（稻谷容量，估算/模拟；W6待核）"
+                "unit": "thạch（稻谷容量，估算/模拟；W9 校准口径）"
               }
             },
             {

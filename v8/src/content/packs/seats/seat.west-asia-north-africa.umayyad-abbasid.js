@@ -1252,8 +1252,8 @@ export const SEAT_PACK = {
           delayYears: 1,
           durationYears: 3,
           flows: [
-            { region: 'OZ-06', register: 'kharaj_revenue_dinar', op: 'add', value: 120000, unit: 'dinar/年（现代估算口径；W6待核）' },
-            { region: 'OZ-06', register: 'grain_reserve_wasq', op: 'add', value: 60000, unit: 'wasq/年（模拟；W6待核）' },
+            { region: 'OZ-06', register: 'kharaj_revenue_dinar', op: 'add', value: 120000, unit: 'dinar/年（现代估算口径；W9 校准口径）' },
+            { region: 'OZ-06', register: 'grain_reserve_wasq', op: 'add', value: 60000, unit: 'wasq/年（模拟；W9 校准口径）' },
           ],
           distortion: {
             if: 'abbasid_local_underassessment',
@@ -1292,7 +1292,7 @@ export const SEAT_PACK = {
           delayYears: 0,
           durationYears: 4,
           flows: [
-            { region: 'OZ-06', register: 'jizya_revenue_dinar', op: 'add', value: 30000, unit: 'dinar/年（现代估算口径；W6待核）' },
+            { region: 'OZ-06', register: 'jizya_revenue_dinar', op: 'add', value: 30000, unit: 'dinar/年（现代估算口径；W9 校准口径）' },
           ],
           distortion: {
             if: 'abbasid_dhimmi_emigration',
@@ -1328,7 +1328,7 @@ export const SEAT_PACK = {
           delayYears: 0,
           durationYears: 3,
           flows: [
-            { region: 'OZ-06', register: 'kharaj_revenue_dinar', op: 'add', value: 250000, unit: 'dinar/年（现代估算口径；W6待核）' },
+            { region: 'OZ-06', register: 'kharaj_revenue_dinar', op: 'add', value: 250000, unit: 'dinar/年（现代估算口径；W9 校准口径）' },
           ],
           delinquency: {
             defaultAfterYears: 2,
@@ -1354,7 +1354,7 @@ export const SEAT_PACK = {
           delayYears: 0,
           durationYears: 4,
           flows: [
-            { region: 'OZ-06', register: 'jizya_revenue_dinar', op: 'add', value: 40000, unit: 'dinar/年（现代估算口径；W6待核）' },
+            { region: 'OZ-06', register: 'jizya_revenue_dinar', op: 'add', value: 40000, unit: 'dinar/年（现代估算口径；W9 校准口径）' },
           ],
           delinquency: {
             defaultAfterYears: 2,
@@ -1375,7 +1375,7 @@ export const SEAT_PACK = {
         who_executes: ['迪万税吏/村长/包税人'],
         who_bears: ['村社佃农/小农', '无地/流动者', '迪米农户（另计吉兹亚）', '女性/儿童（家庭内负担）'],
         harms: ['额外加派/重复征收', '收获前预征/借贷', '欠税拘押/耕畜/种子被扣押', '逃亡/弃耕/土地转给包税人/显贵'],
-        magnitude: { basis: '地税/加派/欠税/逃亡的记载见于法学/行政/编年；具体税率/税额/人口/伤亡无精确统计，W6待核。' },
+        magnitude: { basis: '地税/加派/欠税/逃亡的记载见于法学/行政/编年；具体税率/税额/人口/伤亡无精确统计，W9 校准口径。' },
         distribution: '按地权/身份/性别/年龄/保护关系不均；村社/佃农/无地者/迪米更重；城市/宫廷/军伍/显贵多受益或转嫁。',
         text_concise: '地税与加派压在村社：交不出的人逃亡，地转到包税人手里。',
         text_explicit: '迪万税吏按册征收地税，地方又加军需、驿传与“临时”加派。小农在收获前就得出卖/借粮；欠税者被拘押，耕畜、种子被牵走。撑不住的弃耕逃亡，地渐归包税人与显贵；留下的人分摊更重。',
@@ -1392,7 +1392,7 @@ export const SEAT_PACK = {
         who_executes: ['税吏/共同体领袖（主教/拉比/祭司/长老）'],
         who_bears: ['迪米（基督徒/犹太/琐罗亚斯德/萨比安等）', '迪米贫者/女性/儿童', '改宗/迁移者'],
         harms: ['吉兹亚/地税', '额外加派/羞辱性征收', '限制/歧视（证词/职位/住宅/仪式等，因时因地）', '改宗/迁移/社区衰败', '没收/暴力/毁坏圣所（部分时期/地方）'],
-        magnitude: { basis: '吉兹亚/地税/限制见于法学/行政/编年；税率/人口/改宗/迁移比例无精确数据，各地差异大，W6待核。' },
+        magnitude: { basis: '吉兹亚/地税/限制见于法学/行政/编年；税率/人口/改宗/迁移比例无精确数据，各地差异大，W9 校准口径。' },
         distribution: '按宗教/身份/性别/财产/年龄/职业不均；迪米贫者/女性/乡村更重；城市/宫廷/医生/会计/商人/共同体领袖有更多余地/受益。',
         text_concise: '吉兹亚与限制压在迪米：交得起的人留下，交不起的人改宗或迁走。',
         text_explicit: '迪米按身份缴纳吉兹亚与地税；税吏在法定额度外加派/羞辱性征收，社区领袖把负担摊给贫者。证词、职位、住宅、仪式受限制；交不起的人改宗或迁移，共同体更难维持学校、慈善与圣所。',
@@ -1482,9 +1482,9 @@ export const SEAT_PACK = {
       },
     ],
     registers: [
-      { region: 'OZ-06', register: 'kharaj_revenue_dinar', value: 4000000, unit: 'dinar/年（现代估算口径；W6待核）', year: 750, note: '地税岁入的试点估算/复合值：阿拔斯早期缺乏可靠总账；现代研究对8—9世纪岁入给出数百万至近千万第纳尔不等（口径/年代/地区不同）。本值只作模拟初始量，非史料确数，W6/W3 核校。' },
-      { region: 'OZ-06', register: 'jizya_revenue_dinar', value: 800000, unit: 'dinar/年（现代估算口径；W6待核）', year: 750, note: '吉兹亚/迪米税岁入的试点估算/复合值：人口/税率/地区差异大，无可靠总额；仅作模拟初始量，非史料确数。' },
-      { region: 'OZ-06', register: 'grain_reserve_wasq', value: 1200000, unit: 'wasq（容量单位；模拟库存，W6待核）', year: 750, note: '粮秣/仓储的试点估算（wasq 为容量单位，1 wasq 约 60 ṣāʿ 的早期口径；地区/时期不同）。仅作模拟初始量，非史料确数。' },
+      { region: 'OZ-06', register: 'kharaj_revenue_dinar', value: 4000000, unit: 'dinar/年（现代估算口径；W9 校准口径）', year: 750, note: '地税岁入的试点估算/复合值：阿拔斯早期缺乏可靠总账；现代研究对8—9世纪岁入给出数百万至近千万第纳尔不等（口径/年代/地区不同）。本值只作模拟初始量，非史料确数，W6/W3 核校。' },
+      { region: 'OZ-06', register: 'jizya_revenue_dinar', value: 800000, unit: 'dinar/年（现代估算口径；W9 校准口径）', year: 750, note: '吉兹亚/迪米税岁入的试点估算/复合值：人口/税率/地区差异大，无可靠总额；仅作模拟初始量，非史料确数。' },
+      { region: 'OZ-06', register: 'grain_reserve_wasq', value: 1200000, unit: 'wasq（容量单位；模拟库存，W9 校准口径）', year: 750, note: '粮秣/仓储的试点估算（wasq 为容量单位，1 wasq 约 60 ṣāʿ 的早期口径；地区/时期不同）。仅作模拟初始量，非史料确数。' },
     ],
     conditions: {
       abbasid_local_underassessment: false,

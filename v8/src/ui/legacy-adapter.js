@@ -5,6 +5,7 @@
 import { engineApi } from './engine-adapter.js';
 import { model } from './data-adapter.js';
 import { buildSeatContentBundle, getSeatPack, packEntryYears } from './seat-adapter.js';
+import { isExt20SeatId, getExt20Pack, ext20SeatMeta, ensureExt20Registered } from './ext20-adapter.js';
 
 export function legacyApiInfo() {
   const api = engineApi();
@@ -93,6 +94,9 @@ export function listSuccessorsSafe(state) {
   out.ended = !!(state.ending && state.ending.declared === true);
   const eng = engineApi();
   if (typeof eng.listSuccessorOptions !== 'function') { out.source = 'missing'; out.reason = 'succession_api_unavailable'; return out; }
+  // W8：20c 席的继任候选来自 20c 扩展清单（独立于 canonical 480 边）；浏览器单文件先注册内嵌清单（纯数据，不动态 import）。
+  const is20c = state.extension === '20c' || isExt20SeatId(state.seatId);
+  if (is20c) { const reg = ensureExt20Registered(); if (!reg.ok) { out.reason = 'extension_not_loaded'; out.source = 'error'; out.error = `${reg.reason}${reg.message ? `: ${reg.message}` : ''}`; return out; } }
   out.source = 'engine';
   try {
     const r = eng.listSuccessorOptions(state);
@@ -128,6 +132,20 @@ export function targetContentFor(toSeatId, option = null) {
   const out = { hasContent: false, entryYear: null, content: null, reason: null };
   if (!toSeatId) { out.reason = 'target_seat_not_in_canonical'; return out; }
   if (option && option.toType && option.toType !== 'seat') { out.reason = 'target_ai_entity_not_playable_w3'; return out; }
+  // W8：20c 扩展目标席（seat.20c.*）——目标内容 = 构建内嵌的 extension bundle；入局年 = 20c 清单（manifest）entryYear。
+  if (isExt20SeatId(toSeatId)) {
+    const pack = getExt20Pack(toSeatId);
+    if (!pack || !pack.bundle) { out.reason = 'target_content_missing'; return out; }
+    const meta = ext20SeatMeta(toSeatId) || {};
+    let entryYear = Number.isFinite(Number(option && option.year)) ? Number(option.year) : null;
+    if (entryYear === null && Number.isFinite(Number(option && option.entryYear))) entryYear = Number(option.entryYear);
+    if (entryYear === null && Number.isFinite(Number(meta.entryYear))) entryYear = Number(meta.entryYear);
+    try { out.content = JSON.parse(JSON.stringify(pack.bundle)); } catch { out.reason = 'target_content_missing'; return out; }
+    out.hasContent = true;
+    out.entryYear = entryYear;
+    out.extension = '20c';
+    return out;
+  }
   const canonYears = canonicalEntryYearsOf(toSeatId);
   const pack = getSeatPack(toSeatId);
   const packYears = pack ? packEntryYears(pack) : [];
@@ -250,12 +268,18 @@ const SUCC_REASONS = {
   no_state: '没有内核 state',
   succession_api_unavailable: '内核未导出 listSuccessorOptions / succeedTo',
   canonical_not_loaded: 'canonical 尚未加载（canonical_not_loaded）：无法读取继任图谱',
-  successor_edges_absent: 'canonical 未提供继任边数据（successor_edges_absent）',
+  successor_edges_absent: '未提供继任边数据（successor_edges_absent）',
+  extension_not_loaded: '20c 扩展清单未注册给内核（extension_not_loaded）：无法读取 20c 继任边',
+  target_seat_not_in_extension: '目标席位不在 20c 扩展清单中（target_seat_not_in_extension）',
+  E_CONTENT_INVALID: '目标 20c 席的 content 不是可用的 bundle 对象（E_CONTENT_INVALID）',
+  E_EXTENSION_SEAT_UNKNOWN: '目标 20c 席不在扩展元数据中（E_EXTENSION_SEAT_UNKNOWN）',
+  E_ENTRY_YEAR_MISMATCH: '入局年不在目标 20c 席允许的入局年集合（E_ENTRY_YEAR_MISMATCH）',
+  E_ENTRY_YEAR_INVALID: '入局年非法（E_ENTRY_YEAR_INVALID）',
   seat_not_ended: '本席尚未结束（seat_not_ended）：先退席/声明结局才可继任',
   target_ai_entity_not_playable_w3: '目标为 AI / 世界体系实体，本批不可入席（target_ai_entity_not_playable_w3）',
   target_seat_not_in_canonical: '目标席位不在 canonical 中（target_seat_not_in_canonical）',
   edge_year_in_future: '该继任边年代晚于当前年，尚未到达（edge_year_in_future）',
-  no_successor_edge: '目标不在本席的 canonical 继任边内（no_successor_edge）：不能自由跳席',
+  no_successor_edge: '目标不在本席的继任边内（no_successor_edge）：不能自由跳席',
   target_content_required: '目标席的内容包尚未纳入当前构建（target_content_required）：无内容不建席',
   target_content_missing: '目标席的内容包未纳入当前构建（requiresContent=true）',
   target_content_year_mismatch: '目标席的内容包入局年与可入局年不匹配（不建席）',
@@ -305,7 +329,10 @@ export function successionResultText(last) {
   const target = `${last.toName || last.toSeatId || '目标席'}${last.toName && last.toSeatId ? `（${last.toSeatId}）` : ''}`;
   if (last.ok) {
     const edge = last.edgeLabel ? ` · 继任边「${last.edgeLabel}」${last.edgeId ? `（${last.edgeId}）` : ''}` : (last.edgeId ? ` · 继任边 ${last.edgeId}` : '');
-    return `已继任：从「${last.fromName || last.fromSeatId || '上一席'}」换席到 ${target}${edge}；新席从入局年 ${last.entryYear ?? '?'} 开新局（世界参数 seed/worldMode 延续；不继承旧席资源、不读档回溯；世界级 AI / 他席 / 网络状态本批未迁移）。已写入新会话存档。`;
+    const extBits = last.extension === '20c'
+      ? `（20c 扩展席：EXT20 · 入局期 ${last.entryPeriod || 'X…'} · 终年 ${last.terminalYear ?? 2000}；真实内容${last.hasContent ? '已载入' : '未载入'}；规则${last.rulesEnabled ? '已启用' : '未启用'}）`
+      : '';
+    return `已继任：从「${last.fromName || last.fromSeatId || '上一席'}」换席到 ${target}${edge}；新席从入局年 ${last.entryYear ?? '?'} 开新局（世界参数 seed/worldMode 延续；不继承旧席资源、不读档回溯；世界级 AI / 他席 / 网络状态本批未迁移）。已写入新会话存档。${extBits}`;
   }
   const why = [last.reason ? successorReasonText(last.reason) : '', last.code ? successorReasonText(last.code) : '', last.message && !last.code ? String(last.message) : ''].filter(Boolean).join('；');
   return `继任未成功（status=${last.status || 'not_available'}）：${why || '引擎未接受'}。当前仍留在原席，state 未切换。`;

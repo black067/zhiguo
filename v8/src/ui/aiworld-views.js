@@ -11,7 +11,9 @@ import {
   initAiWorldSafe, runAiStepSafe, snapshotAiWorldSafe,
   readAiWorldSave, saveAiWorldLocal, clearAiWorldSaveLocal, loadAiWorldLocal, AI_WORLD_SAVE_KEY,
   passReasonText, aiDecisionLine, aiComponentsText, aiCountersText, aiRuleCountersText, polityTitle,
+  probeExt20AiSupport, ext20AiSeatCandidates,
 } from './aiworld-adapter.js';
+import { isExt20SeatId } from './ext20-adapter.js';
 
 function short(s, max = 220) {
   return clampText(String(s ?? '').replace(/\s+/g, ' ').trim(), max);
@@ -92,6 +94,9 @@ export function renderAiWorldPanel({ seat, session, ui, rerender }) {
   const candidates = aiSeatCandidates(seat.id);
   const autoPicked = autoPickAiSeats(seat.id, 3);
   const picked = normalizePickedAiSeats(seat.id, ui.aiPick);
+  const playerIs20c = !!(seat && (seat.isExt20 || isExt20SeatId(seat.id)));
+  const ext20Ai = probeExt20AiSupport();
+  const ext20CandCount = ext20AiSeatCandidates().filter((c) => String(c.seatId) !== String(seat.id)).length;
   const worldInfo = ui.aiWorld && ui.aiWorld.world ? ui.aiWorld : null;
   // alive：直接从当前玩家 state 初始化的世界，或 W6 从本机存档 loadWorld 读回的世界（loadedFromSave；world.player 为存档副本）。
   const alive = !!(worldInfo && worldInfo.seatId === seat.id && (worldInfo.world.player === state || worldInfo.loadedFromSave === true));
@@ -105,6 +110,9 @@ export function renderAiWorldPanel({ seat, session, ui, rerender }) {
   body.append(h('p', { class: 'aiworld-scope' }, `内核接口：initializeWorld ${api.initializeWorld ? '已导出' : '未导出'} · runAiWorldStep ${api.runAiWorldStep ? '已导出' : '未导出'} · snapshotWorld ${api.snapshotWorld ? '已导出' : '未导出'} · aiDecide ${api.aiDecide ? '已导出' : '未导出'} · serializeWorld/loadWorld ${api.serializeWorld && api.loadWorld ? '已导出（界面未接持久化）' : '未导出'} · 启发式 ${api.heuristic || '—'}。`));
   body.append(h('p', { class: 'aiworld-scope-note', role: 'note' }, `W5 AI 世界试运行：仅 ${activeCount} 个有内容 AI 政体，不是 120 席完整世界。`));
   body.append(h('p', { class: 'aiworld-player' }, `玩家席：${seat.name}（${seat.id}）· 玩家当前年 ${formatYear(state.currentYear)} · 玩家席不作 AI；AI 步只推进 AI 政体（引擎 playerTouched=false），不改玩家 state、不重写玩家存档。`));
+  body.append(h('p', { class: 'aiworld-ext20-scope' }, ext20Ai.ok
+    ? `20 世纪扩展 AI 席（W8）：内核支持 20c AI spec（initializeWorld 传 content bundle；EXT20 · 终年 2000）；当前可选 20c 有内容 AI 席 ${ext20CandCount} 席（仅已落盘且有真实内容 bundle 的 20c 席；未落盘/无内容不列；20c 席与主盘席可混编同一小世界${playerIs20c ? '，玩家为 20c 扩展席（同规则参与，玩家 state 不被 AI 步改动）' : ''}）。`
+    : `20 世纪扩展 AI 席（W8）：内核尚未就绪（${ext20Ai.reason}${ext20Ai.code ? ` · ${ext20Ai.code}` : ''}）→ 不列 20c AI 候选、不造假；只列主盘有内容 AI 席${playerIs20c ? '；玩家为 20c 扩展席时，AI 只列主盘有内容席（不把 20c 造假成 AI）' : ''}。`));
 
   if (!candidates.length) {
     body.append(h('p', { class: 'goal-empty goal-empty-fact' }, '除玩家席外，当前构建没有已纳入的席位包可作 AI 政体：不初始化假 AI、不造假世界。其余席位包由后续批次补齐。'));
@@ -125,10 +133,10 @@ export function renderAiWorldPanel({ seat, session, ui, rerender }) {
         countEl.textContent = `已勾选 ${next.length} 席（以勾选为准；空则回退自动 3 席）`;
       },
     });
-    return h('label', { class: 'ai-pick-item' }, cb, h('span', { 'data-ui-scan': 'skip' }, `${c.name} · ${c.seatId} · 入局年 ${c.entryYear !== null && c.entryYear !== undefined ? formatYear(c.entryYear) : '未写'}`));
+    return h('label', { class: 'ai-pick-item' }, cb, h('span', { 'data-ui-scan': 'skip' }, `${c.name} · ${c.seatId} · 入局年 ${c.entryYear !== null && c.entryYear !== undefined ? formatYear(c.entryYear) : '未写'}${c.extension === '20c' ? ' · 20c 扩展席（EXT20 · 终年 2000）' : ''}`));
   }));
   body.append(h('details', { class: 'aiworld-pick' },
-    h('summary', null, `选择 AI 政体（可作 AI 的已落盘有内容席位包 ${candidates.length} 席，不含玩家席；自动默认 ${autoPicked.length} 席）`),
+    h('summary', null, `选择 AI 政体（可作 AI 的已落盘有内容席位包 ${candidates.length} 席${ext20CandCount ? `，其中 20c 扩展 ${ext20CandCount} 席` : ''}，不含玩家席；自动默认 ${autoPicked.length} 席）`),
     h('p', { class: 'fine' }, '只列已纳入构建且有真实内容的席位包；无内容席位不在可选列（若引擎遇到无内容会标 no_content 并不运行、不造假）。AI 席只作为同规则政体被引擎推进，不继承玩家席的资源/政策/目标。'),
     pickList,
     countEl,
@@ -254,17 +262,23 @@ export function renderAiWorldPanel({ seat, session, ui, rerender }) {
       body.append(h('p', { class: 'goal-empty goal-empty-fact' }, `snapshotWorld 不可用：${snapRes.message || snapRes.reason || '未知原因'}。不显示替代的假摘要。`));
     } else {
       const snap = snapRes.snapshot;
-      body.append(h('p', { class: 'aiworld-world-facts' }, `试运行世界：${snap.worldId} · seed ${snap.seed} · worldMode ${snap.worldMode || '—'} · heuristic ${snap.heuristic || '—'} · ${aiCountersText(snap.counters) || '计数器未写'}。玩家席（${seat.name}）与 AI 政体各自独立时钟；AI 步只推进 AI。`));
+      const worldPolities = Array.isArray(world.polities) ? world.polities : [];
+      const extPolCount = worldPolities.filter((x) => x && (x.extension === '20c' || /^seat\.20c\./.test(String(x.seatId || '')))).length;
+      body.append(h('p', { class: 'aiworld-world-facts' }, `试运行世界：${snap.worldId} · seed ${snap.seed} · worldMode ${snap.worldMode || '—'} · heuristic ${snap.heuristic || '—'} · ${aiCountersText(snap.counters) || '计数器未写'}。玩家席（${seat.name}${playerIs20c ? ' · 20c 扩展席 EXT20' : ''}）与 AI 政体各自独立时钟；AI 步只推进 AI。${extPolCount ? `其中 20c 扩展 AI 政体 ${extPolCount} 个（EXT20 · 终年 2000）。` : ''}`));
       const list = h('div', { class: 'aiworld-polities' });
       body.append(list);
-      const worldPolities = Array.isArray(world.polities) ? world.polities : [];
       for (const p of snap.polities || []) {
         const raw = worldPolities.find((x) => x.seatId === p.seatId) || null;
+        const pExt = p.extension === '20c' || (p.summary && p.summary.extension === '20c') || /^seat\.20c\./.test(String(p.seatId || '')) || Boolean(raw && raw.extension === '20c');
+        const pExtPeriod = p.entryPeriod || (p.summary && p.summary.entryPeriod) || (raw && raw.entryPeriod) || null;
+        const pExtTerminal = p.terminalYear ?? (p.summary && p.summary.terminalYear) ?? (raw && raw.terminalYear) ?? null;
         const art = h('article', { class: 'aiworld-polity', 'data-seat': p.seatId || '', 'data-status': p.status || '' });
         art.append(h('div', { class: 'aiworld-polity-head' },
           h('h4', { class: 'aiworld-polity-name', 'data-ui-scan': 'skip' }, polityTitle(p)),
           p.status === 'active' ? badge('AI 运行中（有内容）', 'badge-evidence') : pendingTag(`no_content（${p.reason || '无内容'}）不运行`),
+          pExt ? badge('20c 扩展席（EXT20 · 终年 2000）', 'badge-plain') : null,
           h('span', { class: 'mono-id' }, `入局年 ${p.entryYear !== null && p.entryYear !== undefined ? formatYear(p.entryYear) : '未写'}`),
+          pExt ? h('span', { class: 'mono-id' }, `${pExtPeriod || 'X…'} · 终年 ${pExtTerminal ?? 2000}`) : null,
         ));
         if (p.status !== 'active' || !p.summary) {
           art.append(h('p', { class: 'goal-empty goal-empty-fact' }, `该 AI 政体无内容（status=${p.status || '?'}${p.reason ? ` · ${p.reason}` : ''}）：引擎不运行、不编造档案/数值（no_content）。`));
@@ -283,6 +297,7 @@ export function renderAiWorldPanel({ seat, session, ui, rerender }) {
         const endingText = endingInfo ? `自动判定（auto=${endingInfo.auto === true}）· kind=${endingInfo.kind || '?'}${endingInfo.failureKind ? ` · failureKind=${endingInfo.failureKind}` : ''}${endingInfo.failureConditionId ? ` · ${endingInfo.failureConditionId}` : ''}${endingInfo.title ? `「${endingInfo.title}」` : ''}${endingInfo.year !== undefined && endingInfo.year !== null ? ` · 年 ${endingInfo.year}` : ''}${endingInfo.triggeredYear !== undefined && endingInfo.triggeredYear !== null ? `（触发 ${endingInfo.triggeredYear}）` : ''}${Array.isArray(endingInfo.whoBears) && endingInfo.whoBears.length ? ` · 谁承受：${endingInfo.whoBears.join('、')}` : ''}${Array.isArray(endingInfo.outcomes) && endingInfo.outcomes.length ? ` · outcomes ${endingInfo.outcomes.join('、')}` : ''}${endingInfo.declaredBy ? ` · declaredBy=${endingInfo.declaredBy}` : ''}` : '';
         art.append(fields([
           ['当前年', s.currentYear !== null && s.currentYear !== undefined ? formatYear(s.currentYear) : ''],
+          ...(pExt ? [['扩展 / 入局期 / 终年', `20c 扩展席 · extension=${s.extension || '20c'} · centuryExtension=${s.centuryExtension === true} · 入局期 ${s.entryPeriod || pExtPeriod || 'X…'} · terminalYear ${s.terminalYear ?? pExtTerminal ?? 2000}`]] : []),
           ['最近推进到（lastStepYear）', p.lastStepYear !== null && p.lastStepYear !== undefined ? formatYear(p.lastStepYear) : '尚未推进'],
           ['在行条款（clausesInForce）', inForce.length ? inForce.join('、') : '无'],
           ['已采纳提案（adoptedProposals）', adopted.length ? adopted.map((a) => `${a.templateRef || '?'}${a.clauseId ? ` → ${a.clauseId}` : ''}（${a.adoptedYear !== null && a.adoptedYear !== undefined ? a.adoptedYear : '?'}）`).join('；') : '无'],
@@ -358,7 +373,7 @@ export function renderAiWorldPanel({ seat, session, ui, rerender }) {
   }
 
   body.append(fine('AI 决策来自内核显式启发式（aiDecide：对“当前可行政策”按可审计权重打分，取最高分且不低于 minScore 时 takePolicyProposal，否则 pass 并写原因）；界面只展示引擎返回的决策/分数组成/候选评分/原因与状态，不替 AI 选、不造世界。AI 间外交/战争/网络传播/他席迁移未做。'));
-  body.append(fine('试运行世界默认保存在本页面内存（ui.aiWorld）；刷新后不保留、需重新初始化。W6 增“保存试运行到本机 / 读取本机存档”：用 serializeWorld/loadWorld 写/读 localStorage（键 zhiguo.v8.w6.aiworld.v1），仅本机存档、不是完整世界持久化/云存档；读档世界的 world.player 为存档时的玩家副本（本局玩家 state 不被改写，但此后玩家推进不会自动同步进读档世界）。W5 AI 世界试运行：仅若干有内容 AI 政体（已纳入的 seat pack），不是 120 席完整世界，也不是完整玩法/校准结果。'));
+  body.append(fine('试运行世界默认保存在本页面内存（ui.aiWorld）；刷新后不保留、需重新初始化。W6 增“保存试运行到本机 / 读取本机存档”：用 serializeWorld/loadWorld 写/读 localStorage（键 zhiguo.v8.w6.aiworld.v1），仅本机存档、不是完整世界持久化/云存档；读档世界的 world.player 为存档时的玩家副本（本局玩家 state 不被改写，但此后玩家推进不会自动同步进读档世界）。W8 增 20c 扩展 AI 席（仅已落盘且有真实内容 bundle 的 20c 席；EXT20 · 终年 2000；内核未就绪时不列、不造假；与主盘有内容 AI 席可混编）。W5 AI 世界试运行：仅若干有内容 AI 政体（已纳入的 seat pack），不是 120 席完整世界，也不是完整玩法/校准结果。'));
   return panel;
 }
 

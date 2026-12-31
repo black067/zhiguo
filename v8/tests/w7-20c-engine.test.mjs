@@ -641,6 +641,11 @@ test('W7 真实 20c data：ensureExtension(\'20c\') 从 manifest/loader 注册�
       assert.ok(res.ok === true || res.status === 'not_available');
       assert.deepEqual(res.errors || [], []);
     }
+    // 入口推进第 2 年：真实 failureConditions（若有）也不得 auto ending（W8 口径：入口 1–2 年不误触发）
+    core.advanceYear(s);
+    assert.equal(s.currentYear, year + 2);
+    assert.equal(s.ending?.auto === true, false, `真实 20c 席 ${sid} 入口推进 2 年不得自动 ending`);
+    assert.equal(s.tickLog.some((x) => x.kind === 'ending'), false, `真实 20c 席 ${sid} 入口 2 年不应出现 ending tickLog`);
     // content:'auto' 与 bundle 结果一致（对象定义数）
     const sAuto = await core.createGameAsync({ seatId: sid, entryYear: year, centuryExtension: true, seed: 1, content: 'auto' });
     assert.equal(sAuto.extension, '20c');

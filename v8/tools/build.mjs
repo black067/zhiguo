@@ -25,6 +25,8 @@ const packsSeatsDir = path.join(v8Dir, 'src/content/packs/seats');
 const manifestFile = path.join(v8Dir, 'src/content/packs/manifest.js');
 const generatedPacksFile = path.join(uiDir, 'area-packs.generated.js');
 const generatedSeatPacksFile = path.join(uiDir, 'seat-packs.generated.js');
+const packsVariantsDir = path.join(v8Dir, 'src/content/packs/variants');
+const generatedVariantsFile = path.join(uiDir, 'variants.generated.js');
 const ext20Root = path.join(v8Dir, 'src/content/extension/20c');
 const generatedExt20File = path.join(uiDir, 'ext20-packs.generated.js');
 const exists = (p) => fsSync.existsSync(p);
@@ -125,7 +127,9 @@ async function generateSeatPacksModule() {
       let json;
       try { json = JSON.stringify(bundle); } catch (err) { skipped.push({ file, seatId, reason: `bundle 不可 JSON 序列化：${String(err && err.message ? err.message : err).slice(0, 100)}` }); continue; }
       if (json === undefined || json.length < 10) { skipped.push({ file, seatId, reason: 'bundle 为空' }); continue; }
-      present.push({ file, seatId, bundleJson: json });
+      const _seat = bundle && bundle.seat ? bundle.seat : {};
+      const _ey = Number(_seat.entry_year ?? _seat.entryYear);
+      present.push({ file, seatId, bundleJson: json, entryYear: Number.isFinite(_ey) ? _ey : null, seatName: _seat.name ?? null, entryPeriod: _seat.entry_period ?? _seat.entryPeriod ?? null });
     } catch (err) {
       skipped.push({ file, reason: String(err && err.message ? err.message : err).split('\n')[0].slice(0, 150) });
     }
@@ -142,7 +146,176 @@ async function generateSeatPacksModule() {
   lines.push('};');
   lines.push('');
   await fs.writeFile(generatedSeatPacksFile, lines.join('\n'), 'utf8');
-  return { present: present.map((p) => ({ file: p.file, seatId: p.seatId })), skipped };
+  return { present: present.map((p) => ({ file: p.file, seatId: p.seatId, entryYear: p.entryYear, seatName: p.seatName, entryPeriod: p.entryPeriod })), skipped };
+}
+
+/**
+ * W10：多年入口变体（独立清单，不混入 canonical 120 base 席位包 / 20c 20 席计数）。
+ * 来源：src/content/packs/variants/seat.<canonical-slug>@<entryYear>.js（SEAT_VARIANT = { seat, dossier, objects }）。
+ * 变体：seat.id = canonical 席 id；seat.entry_year = 变体年（∈ canonical entryYears，≠ base 包 entry_year）；seat.entry_period = 该年 canonical 入局期。
+ * 校验/构包：优先 data 的 validateSeatPack/buildSeatBundle（W10 起支持变体）；不通过/未落盘记 skipped（界面不列该年按钮、只给事实句，不造假）。
+ * 生成 src/ui/variants.generated.js：VARIANT_EXPECTED / VARIANT_PRESENT_COUNT / VARIANT_SKIPPED / VARIANT_YEARS（30 席 × canonical 入局年，逐年 playable/kind/base/variant）/ VARIANT_BY_KEY / VARIANT_BUNDLES。
+ */
+async function generateVariantsModule(basePresent = []) {
+  const baseYearBySeat = {};
+  for (const p of basePresent || []) {
+    if (p && p.seatId && p.entryYear !== null && p.entryYear !== undefined && Number.isFinite(Number(p.entryYear))) baseYearBySeat[String(p.seatId)] = Number(p.entryYear);
+  }
+  let canonSeats = [];
+  try {
+    const c = await import(`${pathToFileURL(path.join(v8Dir, 'src/content/canonical/index.js')).href}?build=${Date.now()}`);
+    canonSeats = Array.isArray(c.SEATS) ? c.SEATS : (c.default && Array.isArray(c.default.SEATS) ? c.default.SEATS : []);
+  } catch { canonSeats = []; }
+  const optLabel = (s, y) => {
+    const o = (Array.isArray(s.entryOptions) ? s.entryOptions : []).find((x) => x && Number(x.year) === Number(y));
+    return (o && (o.label || o.displayLabel || o.yearLabel)) || `${y}`;
+  };
+  const yearsOfSeat = (s) => {
+    const raw = Array.isArray(s.entryOptions) && s.entryOptions.length ? s.entryOptions.map((o) => Number(o && o.year)) : (Array.isArray(s.entryYears) ? s.entryYears.map(Number) : []);
+    return [...new Set(raw.filter((n) => Number.isFinite(n)))];
+  };
+  const multiSeats = [];
+  for (const s of canonSeats) {
+    const ys = yearsOfSeat(s);
+    if (ys.length <= 1) continue;
+    const base = baseYearBySeat[String(s.id)];
+    multiSeats.push({ seat: s, years: ys, baseYear: base !== undefined ? base : (Number.isFinite(Number(s.entryYear)) ? Number(s.entryYear) : null) });
+  }
+  // 校验/构包函数（与 base 席位包同一口径）
+  let validateFn = null; let buildFn = null;
+  for (const cand of [path.join(v8Dir, 'src/content/packs/index.js'), path.join(v8Dir, 'src/content/packs/seat-pack.js')]) {
+    if (!exists(cand)) continue;
+    try {
+      const m = await import(`${pathToFileURL(cand).href}?build=${Date.now()}`);
+      if (typeof m.validateSeatPack === 'function' && !validateFn) validateFn = m.validateSeatPack;
+      if (typeof m.buildSeatBundle === 'function' && !buildFn) buildFn = m.buildSeatBundle;
+      if (validateFn && buildFn) break;
+    } catch { /* try next */ }
+  }
+  let libTraditions = {}; let libFormation = {};
+  try {
+    const reg = await import(`${pathToFileURL(path.join(v8Dir, 'src/content/lib/registry.js')).href}?build=${Date.now()}`);
+    let traditions = []; let formation = [];
+    try { const t = await import(`${pathToFileURL(path.join(v8Dir, 'src/content/lib/traditions/index.js')).href}?build=${Date.now()}`); traditions = Array.isArray(t.TRADITIONS) ? t.TRADITIONS : (Array.isArray(t.default) ? t.default : []); } catch { /* 空 */ }
+    try { const f = await import(`${pathToFileURL(path.join(v8Dir, 'src/content/lib/formation/index.js')).href}?build=${Date.now()}`); formation = Array.isArray(f.FORMATION_SCHEMAS) ? f.FORMATION_SCHEMAS : (Array.isArray(f.default) ? f.default : []); } catch { /* 空 */ }
+    if (typeof reg.createLibRegistry === 'function') { const lr = reg.createLibRegistry({ traditions, formation }); libTraditions = lr && lr.traditionsById ? lr.traditionsById : {}; libFormation = lr && lr.formationById ? lr.formationById : {}; }
+  } catch { /* 无共享库 */ }
+  // W10：优先用 data 的变体清单（variants/manifest.js: VARIANT_SPECS 36）与 runtime（loadSeatContent(seatId, entryYear) 路由 base/变体）；
+  // data 接口不可用时回退旧的文件扫描 + validateSeatPack/buildSeatBundle（口径仍以 data 为准）。
+  let dataSpecs = []; let rtObj = null;
+  try { const vm = await import(`${pathToFileURL(path.join(packsVariantsDir, 'manifest.js')).href}?build=${Date.now()}`); dataSpecs = Array.isArray(vm.VARIANT_SPECS) ? vm.VARIANT_SPECS : []; } catch { dataSpecs = []; }
+  try { const rt = await import(`${pathToFileURL(path.join(v8Dir, 'src/content/packs/runtime.js')).href}?build=${Date.now()}`); rtObj = rt.defaultContentRuntime || null; } catch { rtObj = null; }
+  const bySeat = {}; const skipped = [];
+  let usedRuntime = false;
+  if (rtObj && typeof rtObj.loadSeatContent === 'function' && dataSpecs.length > 0) {
+    usedRuntime = true;
+    for (const spec of dataSpecs) {
+      const seatId = String(spec.seatId || ''); const ey = Number(spec.entryYear ?? spec.year); const file = String(spec.file || `${seatId}@${ey}.js`);
+      if (!seatId || !Number.isFinite(ey)) continue;
+      if (!exists(path.join(packsVariantsDir, file))) continue; // 未落盘：pending（不记 skipped；界面按事实句处理）
+      try {
+        const r = await rtObj.loadSeatContent(seatId, ey);
+        if (!r || r.ok !== true || !r.bundle || typeof r.bundle !== 'object' || !r.bundle.seat) {
+          const errs = r && Array.isArray(r.errors) ? r.errors : []; const first = errs[0] || null;
+          skipped.push({ file, seatId, reason: `变体校验/加载未通过（${r && r.status ? r.status : 'unknown'}${first ? `；${first.rule_id || first.rule || 'E-VARIANT'}: ${String(first.message || '').replace(/\s+/g, ' ').slice(0, 130)}` : ''}）` });
+          continue;
+        }
+        const bundle = r.bundle; const sb = bundle.seat || {};
+        const bY = Number(sb.entry_year ?? sb.entryYear);
+        if (Number.isFinite(bY) && bY !== ey) { skipped.push({ file, seatId, reason: `bundle.seat.entry_year=${bY} ≠ 变体年 ${ey}` }); continue; }
+        if (bundle.variantYear === undefined) bundle.variantYear = ey;
+        let json; try { json = JSON.stringify(bundle); } catch { skipped.push({ file, seatId, reason: '变体 bundle 不可 JSON 序列化' }); continue; }
+        if (!json || json.length < 10) { skipped.push({ file, seatId, reason: '变体 bundle 为空' }); continue; }
+        const canonS = canonSeats.find((s) => String(s.id) === seatId);
+        bySeat[seatId] = bySeat[seatId] || {};
+        bySeat[seatId][ey] = { key: `${seatId}@${ey}`, seatId, entryYear: ey, label: canonS ? optLabel(canonS, ey) : String(spec.label || ey), seatName: String(sb.name || (canonS && canonS.name) || seatId), entryPeriod: sb.entry_period ?? sb.entryPeriod ?? spec.entryPeriod ?? null, file, bundleJson: json, bundle };
+      } catch (e) {
+        skipped.push({ file, seatId, reason: `变体加载异常：${String(e && e.message ? e.message : e).split('\n')[0].slice(0, 130)}` });
+      }
+    }
+  }
+  let files = [];
+  try { files = (await fs.readdir(packsVariantsDir)).filter((f) => f.endsWith('.js') && f !== 'index.js' && f !== 'manifest.js').sort(); } catch { files = []; }
+  for (const file of (usedRuntime ? [] : files.filter((f) => /^seat\..+@-?\d+\.js$/.test(f)))) {
+    try {
+      const mod = await import(`${pathToFileURL(path.join(packsVariantsDir, file)).href}?build=${Date.now()}`);
+      const pick = typeof mod.pickSeatPackageFromModule === 'function' ? mod.pickSeatPackageFromModule(mod) : null;
+      const pkg = mod.SEAT_VARIANT || mod.SEAT_VARIANT_PACK || pick || mod.SEAT_PACK || (mod.default && mod.default.seat ? mod.default : null);
+      if (!pkg || typeof pkg !== 'object' || !pkg.seat || typeof pkg.seat !== 'object') { skipped.push({ file, reason: '未导出可识别的变体包（SEAT_VARIANT: {seat, dossier, objects}）' }); continue; }
+      const seatId = String(pkg.seat.id ?? '');
+      const entryYear = Number(pkg.seat.entry_year ?? pkg.seat.entryYear);
+      if (!seatId) { skipped.push({ file, reason: 'seat.id 缺失' }); continue; }
+      const seat = canonSeats.find((s) => String(s.id) === seatId);
+      if (!seat) { skipped.push({ file, seatId, reason: `seat.id 不是 canonical 席位（变体须挂 canonical 席；收到 ${seatId}）` }); continue; }
+      const allowed = yearsOfSeat(seat);
+      if (!Number.isFinite(entryYear)) { skipped.push({ file, seatId, reason: 'seat.entry_year 缺失/非数字' }); continue; }
+      if (!allowed.includes(entryYear)) { skipped.push({ file, seatId, reason: `entry_year=${entryYear} 不在 canonical entryYears（${allowed.join(' / ')}）` }); continue; }
+      const baseY = baseYearBySeat[seatId];
+      if (baseY !== undefined && entryYear === baseY) { skipped.push({ file, seatId, reason: `entry_year=${entryYear} 与 base 席位包同年（变体须 ≠ base 年）` }); continue; }
+      if (typeof validateFn === 'function') {
+        let rep;
+        try { rep = validateFn(pkg, { seatId, entryYear, variant: true, libTraditions, libFormation }); } catch (e) { rep = { ok: false, errors: [{ rule_id: 'E-VARIANT-VALIDATE', message: String(e && e.message ? e.message : e) }] }; }
+        if (!rep || rep.ok !== true) {
+          const errs = rep && Array.isArray(rep.errors) ? rep.errors : [];
+          const first = errs[0] || null;
+          skipped.push({ file, seatId, reason: `validateSeatPack(变体) 未通过（${first ? `${first.rule_id || first.rule || 'E-PACK'}: ${String(first.message || '').replace(/\s+/g, ' ').slice(0, 130)}` : 'unknown'}；共 ${errs.length} 条）` });
+          continue;
+        }
+      }
+      let bundle = null;
+      if (typeof buildFn === 'function') {
+        let built;
+        try { built = buildFn(pkg, { libTraditions, libFormation, variant: true, entryYear }); } catch (e) { skipped.push({ file, seatId, reason: `buildSeatBundle(变体) 异常：${String(e && e.message ? e.message : e).split('\n')[0].slice(0, 120)}` }); continue; }
+        if (!built || built.ok !== true || !built.bundle) { skipped.push({ file, seatId, reason: 'buildSeatBundle(变体) 失败' }); continue; }
+        bundle = built.bundle;
+      } else {
+        const objects = pkg.objects && typeof pkg.objects === 'object' && !Array.isArray(pkg.objects) ? pkg.objects : {};
+        bundle = { seat: pkg.seat, dossier: pkg.dossier ?? null, ...objects };
+      }
+      if (!bundle || typeof bundle !== 'object' || !bundle.seat) { skipped.push({ file, seatId, reason: '变体 bundle 缺 seat' }); continue; }
+      const seatInBundle = bundle.seat;
+      const bundleYear = Number(seatInBundle.entry_year ?? seatInBundle.entryYear);
+      if (Number.isFinite(bundleYear) && bundleYear !== entryYear) { skipped.push({ file, seatId, reason: `bundle.seat.entry_year=${bundleYear} ≠ 变体年 ${entryYear}` }); continue; }
+      // 变体标识（不破坏已有字段；供界面/引擎识别多年入口变体）
+      if (bundle.variantYear === undefined) bundle.variantYear = entryYear;
+      if (bundle.variant === undefined) bundle.variant = String(entryYear);
+      let json;
+      try { json = JSON.stringify(bundle); } catch { skipped.push({ file, seatId, reason: '变体 bundle 不可 JSON 序列化' }); continue; }
+      if (!json || json.length < 10) { skipped.push({ file, seatId, reason: '变体 bundle 为空' }); continue; }
+      bySeat[seatId] = bySeat[seatId] || {};
+      bySeat[seatId][entryYear] = { key: `${seatId}@${entryYear}`, seatId, entryYear, label: optLabel(seat, entryYear), seatName: String(seatInBundle.name || seat.name || seatId), entryPeriod: seatInBundle.entry_period ?? seatInBundle.entryPeriod ?? null, file, bundleJson: json, bundle };
+    } catch (err) {
+      skipped.push({ file, reason: String(err && err.message ? err.message : err).split('\n')[0].slice(0, 150) });
+    }
+  }
+  const yearsBySeat = {}; const byKey = {}; const bundles = {}; let expected = 0; let presentCount = 0;
+  for (const m of multiSeats) {
+    const seat = m.seat; const base = m.baseYear; const list = [];
+    for (const y of m.years) {
+      const isBase = base !== null && y === base && baseYearBySeat[String(seat.id)] !== undefined;
+      const v = bySeat[String(seat.id)] && bySeat[String(seat.id)][y] ? bySeat[String(seat.id)][y] : null;
+      if (!isBase) { expected += 1; if (v) presentCount += 1; }
+      list.push({ year: y, label: optLabel(seat, y), kind: isBase ? 'base' : 'variant', playable: isBase || Boolean(v), pending: !isBase && !v, file: v ? v.file : null });
+      if (v) { byKey[v.key] = { seatId: v.seatId, entryYear: v.entryYear, label: v.label, seatName: v.seatName, entryPeriod: v.entryPeriod, file: v.file }; bundles[v.key] = v.bundleJson; }
+    }
+    yearsBySeat[String(seat.id)] = list;
+  }
+  for (const u of skipped) console.log(`[v8:build] 注意：多年入口变体 ${u.file} 未纳入（界面对该年不列按钮、只给“尚未落盘/未通过校验”事实句；待修复后重新构建）：${u.reason}`);
+  const lines = [];
+  lines.push('// AUTO-GENERATED by v8/tools/build.mjs — 不要手改（W10 多年入口变体：独立清单，不混入 canonical 120 base / 20c 20 席计数）。');
+  lines.push('// 来源：src/content/packs/variants/seat.<canonical-slug>@<entryYear>.js（SEAT_VARIANT）；校验/构包同 data validateSeatPack/buildSeatBundle。');
+  lines.push('// 未落盘/未通过校验的变体年不列按钮、只给事实句（不造假内容）；VARIANT_YEARS 列 30 个多入口席的 canonical 全部入局年（base=playable / variant=playable|pending）。');
+  lines.push(`export const VARIANT_EXPECTED = ${JSON.stringify(expected)};`);
+  lines.push(`export const VARIANT_PRESENT_COUNT = ${JSON.stringify(presentCount)};`);
+  lines.push(`export const VARIANT_SKIPPED = ${JSON.stringify(skipped.map((s) => ({ file: s.file, seatId: s.seatId ?? null, reason: String(s.reason || '').slice(0, 220) })))};`);
+  lines.push(`export const VARIANT_YEARS = ${JSON.stringify(yearsBySeat)};`);
+  lines.push(`export const VARIANT_BY_KEY = ${JSON.stringify(byKey)};`);
+  lines.push('export const VARIANT_BUNDLES = {');
+  for (const k of Object.keys(bundles)) lines.push(`  ${JSON.stringify(k)}: ${bundles[k]},`);
+  lines.push('};');
+  lines.push('');
+  await fs.writeFile(generatedVariantsFile, lines.join('\n'), 'utf8');
+  return { expected, present: presentCount, presentKeys: Object.keys(byKey), yearsBySeat, skipped, seats: multiSeats.length, specs: Object.values(byKey) };
 }
 
 /**
@@ -153,7 +326,7 @@ async function generateSeatPacksModule() {
  * 生成 src/ui/ext20-packs.generated.js；未落盘/未通过者跳过并记录（入口只显示事实句、不列假卡）。
  */
 async function generateExt20Module() {
-  const out = { meta: null, entryPeriods: [], seatIds: [], nodeIds: [], nodeSpecs: [], eventIds: [], seatsMeta: [], present: [], skipped: [], seedExpected: 6, planned: 20 };
+  const out = { meta: null, entryPeriods: [], seatIds: [], nodeIds: [], nodeSpecs: [], eventIds: [], successorEdges: [], seatsMeta: [], present: [], skipped: [], seedExpected: 6, planned: 20 };
   // 1) manifest（尚未落盘时 file=[] → 空清单，入口显示缺口事实句）
   let manifestMod = null;
   for (const cand of [path.join(ext20Root, 'manifest.js'), path.join(ext20Root, 'index.js'), path.join(v8Dir, 'src/content/extension/manifest.js')]) {
@@ -177,6 +350,15 @@ async function generateExt20Module() {
     }).filter(Boolean) : [];
     const eventIdsRaw = manifestMod.EXT20_EVENT_IDS || [];
     out.eventIds = Array.isArray(eventIdsRaw) ? eventIdsRaw.map(String) : [];
+    // W8：20c 继任/换席边（独立于 canonical 480 边；manifest 或 edges.js re-export；只作数据内嵌，UI 用 registerExtension 注册给内核）
+    const edgesRaw = manifestMod.EXT20_SUCCESSOR_EDGES || [];
+    out.successorEdges = Array.isArray(edgesRaw) ? edgesRaw.map((e) => {
+      if (!e || typeof e !== 'object') return null;
+      const from = String(e.fromSeatId ?? e.from ?? '');
+      const to = String(e.toSeatId ?? e.to ?? e.toId ?? '');
+      if (!from || !to) return null;
+      return { edgeId: String(e.edgeId ?? e.id ?? ''), id: String(e.id ?? e.edgeId ?? ''), fromSeatId: from, toSeatId: to, year: e.year ?? null, entryYear: e.entryYear ?? null, certainty: e.certainty ?? null, evidenceStatus: e.evidenceStatus ?? null, conditions: Array.isArray(e.conditions) ? e.conditions.map(String) : [], note: e.note ?? null };
+    }).filter(Boolean) : [];
     const se = manifestMod.EXT20_SEED_EXPECTED ?? manifestMod.EXT20_SEED_COUNT ?? (meta && (meta.seedExpected ?? meta.seedCount));
     const pl = manifestMod.EXT20_PLANNED ?? manifestMod.EXT20_PLANNED_COUNT ?? (meta && (meta.planned ?? meta.plannedCount));
     if (Number.isFinite(Number(se))) out.seedExpected = Number(se);
@@ -301,6 +483,7 @@ async function generateExt20Module() {
   lines.push(`export const EXT20_NODE_IDS = ${JSON.stringify(out.nodeIds)};`);
   lines.push(`export const EXT20_NODE_SPECS = ${JSON.stringify(out.nodeSpecs || [])};`);
   lines.push(`export const EXT20_EVENT_IDS = ${JSON.stringify(out.eventIds || [])};`);
+  lines.push(`export const EXT20_SUCCESSOR_EDGES = ${JSON.stringify(out.successorEdges || [])};`);
   lines.push(`export const EXT20_SEED_EXPECTED = ${JSON.stringify(out.seedExpected)};`);
   lines.push(`export const EXT20_PLANNED = ${JSON.stringify(out.planned)};`);
   lines.push(`export const EXT20_PACK_FILES_PRESENT = ${JSON.stringify(present.map((p) => p.seatId))};`);
@@ -488,6 +671,8 @@ async function main() {
   const packsInfo = await generateAreaPacksModule();
   // 0b) 主盘席位包静态导入表（W2–W7）：按当前已落盘的 packs/seats/*.js 生成（校验不通过/不可读的跳过）
   const seatPacksInfo = await generateSeatPacksModule();
+  // 0b2) W10 多年入口变体（独立清单，不混入 canonical 120 base / 20c 20 席计数）：packs/variants/*.js → variants.generated.js
+  const variantsInfo = await generateVariantsModule(seatPacksInfo.present);
   // 0c) W7 20 世纪扩展（独立清单，不混入主盘 canonical 100/120 计数）：extension/20c/manifest.js + extension/20c/seats/*.js
   const ext20Info = await generateExt20Module();
 
@@ -524,19 +709,20 @@ async function main() {
       generatedModule: 'src/ui/area-packs.generated.js',
     },
     seatPacks: {
-      batches: 'W2 试点 + W3 批次 + W4 批次 + W5 批次 + W6 批次 + W7 批次（主盘 canonical 100/120 口径；不含 20c 扩展）',
-      w2: 'pilot + W3 + W4 + W5 + W6 + W7 seat packs present in this build (main canonical 100/120; 20c extension counted separately in ext20)',
-      w4: 'seat packs present in this build (W2 pilot + W3–W6 batches + W7 batch; writers land packs asynchronously → always check present/skipped)',
+      batches: 'W2 试点 + W3 批次 + W4 批次 + W5 批次 + W6 批次 + W7 批次 + W8 批次（主盘 canonical 120/120 口径；不含 20c 扩展）',
+      w2: 'pilot + W3 + W4 + W5 + W6 + W7 + W8 seat packs present in this build (main canonical 120/120; 20c extension counted separately in ext20)',
+      w4: 'seat packs present in this build (W2 pilot + W3–W7 batches + W8 batch; writers land packs asynchronously → always check present/skipped)',
       w5: 'W5: W5_REQUIRED 55 + optional asante = 56 seat packs expected at batch close; check present/skipped/len',
       w6: 'W6: W6_REQUIRED 79 + optional asante = 80 seat packs expected at batch close; check present/skipped/len',
       w7: 'W7: W7_REQUIRED 99 + optional asante = 100 main seat packs expected at batch close; 20c extension is NOT counted here (see ext20)',
+      w8: 'W8: W8_REQUIRED 119 + optional asante = 120 main seat packs expected at batch close; 20c extension (20/20 seed) counted separately in ext20',
       present: seatPacksInfo.present,
       skipped: seatPacksInfo.skipped,
       generatedModule: 'src/ui/seat-packs.generated.js',
     },
     ext20: {
       independent: true,
-      note: '20 世纪扩展（EXT20 · 1914–2000）独立清单：不混入主盘 canonical 100/120 计数；W7 种子席 / 规划 20 席；未落盘/未通过者不列假卡',
+      note: '20 世纪扩展（EXT20 · 1914–2000）独立清单：不混入主盘 canonical 120 计数；W8 种子 20/20（规划 20 席、0 预留）、10 节点、5 条 20c 继任边；未落盘/未通过者不列假卡',
       seedExpected: ext20Info.seedExpected,
       planned: ext20Info.planned,
       present: ext20Info.present,
@@ -546,7 +732,20 @@ async function main() {
       nodeIds: ext20Info.nodeIds,
       nodeSpecs: ext20Info.nodeSpecs,
       eventIds: ext20Info.eventIds,
+      successorEdges: ext20Info.successorEdges,
+      successorEdgeCount: ext20Info.successorEdges.length,
       generatedModule: 'src/ui/ext20-packs.generated.js',
+    },
+    variants: {
+      independent: true,
+      note: 'W10 多年入口变体（独立清单，不混入 canonical 120 base 席位包 / 20c 20 席计数）：30 个多入口席的 canonical 入局年（base 年 + 变体年）；未落盘/未通过校验的变体年不列按钮、只给事实句',
+      seats: variantsInfo.seats,
+      expected: variantsInfo.expected,
+      present: variantsInfo.present,
+      presentKeys: variantsInfo.presentKeys,
+      skipped: variantsInfo.skipped,
+      yearsBySeat: variantsInfo.yearsBySeat,
+      generatedModule: 'src/ui/variants.generated.js',
     },
     canonicalCounts: counts,
     w0: '界面壳（入口/索引/沿大区/局面/资料/回应/六环全谱/看世界/执政盟约）；六环内容与规则、安排单、回应、世界志待 W1+。',
@@ -560,8 +759,9 @@ async function main() {
     if (counts.seats !== 120) console.log(`[v8:build] 注意：SEATS=${counts.seats}（W0 口径应为 120）`);
   }
   console.log(`[v8:build] 区域包（W1）：已落盘 ${packsInfo.present.length}/${packsInfo.expected.length} 区${packsInfo.present.length ? `（${packsInfo.present.join('、')}）` : ''}；缺失：${packsInfo.missing.length ? packsInfo.missing.join('、') : '无'}（界面缺失处显示 W1 缺口占位）`);
-  console.log(`[v8:build] 席位包（W2–W7 主盘，canonical 100 口径 / SEATS 120）：已纳入 ${seatPacksInfo.present.length} 席（含已落盘 W7 批次）${seatPacksInfo.present.length ? `：${seatPacksInfo.present.map((p) => p.seatId).join('、')}` : ''}；未纳入 ${seatPacksInfo.skipped.length} 个文件（界面未纳入处显示 W2–W7 缺口；不含 20c 扩展）`);
-  console.log(`[v8:build] 20c 扩展（独立清单，不混入主盘 100/120）：种子席 ${ext20Info.present.length}/${ext20Info.seedExpected} 已纳入（规划 ${ext20Info.planned} 席）；entry periods：${ext20Info.entryPeriods.length ? ext20Info.entryPeriods.map((p) => (p && (p.id || p.periodId || p.entryPeriod)) || '?').join('、') : '（无 manifest / 未落盘）'}；未纳入 ${ext20Info.skipped.length} 个文件（入口显示“未落盘/未通过”事实句，不列假卡）`);
+  console.log(`[v8:build] 席位包（W2–W8 主盘，canonical 120/120 口径 / SEATS 120）：已纳入 ${seatPacksInfo.present.length} 席${seatPacksInfo.present.length ? `：${seatPacksInfo.present.map((p) => p.seatId).join('、')}` : ''}；未纳入 ${seatPacksInfo.skipped.length} 个文件（界面未纳入处显示 W2–W8 缺口；不含 20c 扩展）`);
+  console.log(`[v8:build] 20c 扩展（独立清单，不混入主盘 120）：种子席 ${ext20Info.present.length}/${ext20Info.seedExpected} 已纳入（规划 ${ext20Info.planned} 席；节点 ${ext20Info.nodeIds.length}；继任边 ${ext20Info.successorEdges.length}）；entry periods：${ext20Info.entryPeriods.length ? ext20Info.entryPeriods.map((p) => (p && (p.id || p.periodId || p.entryPeriod)) || '?').join('、') : '（无 manifest / 未落盘）'}；未纳入 ${ext20Info.skipped.length} 个文件（入口显示“未落盘/未通过”事实句，不列假卡）`);
+  console.log(`[v8:build] 多年入口变体（独立清单，不混入 canonical 120 base / 20c 20 席）：variants ${variantsInfo.present}/${variantsInfo.expected} 已纳入（${variantsInfo.seats} 个多入口 canonical 席 × canonical 入局年；base 年由 base 席位包提供；未落盘/未通过校验 ${variantsInfo.skipped.length} 个文件）；variants 计数独立，canonical 120 + 20c 20 不变`);
   console.log(`[v8:build] 内核：${coreReady ? '已落盘，已接入 bundle（createGame/createGameAsync）' : '未落盘（已注入未就绪桩；W0 行为）'}`);
   console.log(`[v8:build] 写出 dist/index.html  ${kb(Buffer.byteLength(inlineHtml, 'utf8'))}（单文件离线）`);
   console.log(`[v8:build] 写出 dist/dev.js      ${kb((await fs.stat(path.join(distDir, 'dev.js'))).size)} + dist/styles.css  ${kb(Buffer.byteLength(css, 'utf8'))}`);

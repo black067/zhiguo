@@ -1,4 +1,4 @@
-// W7 席位包（精简版：保留全部字段/对象/引用/规则与 events/nodes；描述性数组项按 2 项、长串按 20 汉字上限压缩。数值为估算/模拟，W7待核；描述性长串按  汉字上限压缩）
+// W7 席位包（精简版：保留全部字段/对象/引用/规则与 events/nodes；描述性数组项按 2 项、长串按 20 汉字上限压缩。数值为估算/模拟，W9 校准口径；描述性长串按  汉字上限压缩）
 const SEAT_PACK = {
   "seat": {
     "id": "seat.southeast-asia.spanish-philippines",
@@ -508,7 +508,7 @@ const SEAT_PACK = {
           "requires": [
             "fact.spainph.spainph_1565"
           ],
-          "note": "模拟：租税/劳役 约占 产出 一成五（估算；W7待核）；非 统计。"
+          "note": "模拟：租税/劳役 约占 产出 一成五（估算；W9 校准口径）；非 统计。"
         },
         "coexistence": "与 既有 惯例/宗教/村社 自治/贸易 并行",
         "reversal_paths": [
@@ -553,7 +553,7 @@ const SEAT_PACK = {
           "requires": [
             "fact.spainph.spainph_1565"
           ],
-          "note": "模拟：租税/劳役 约占 产出 一成五（估算；W7待核）；非 统计。"
+          "note": "模拟：租税/劳役 约占 产出 一成五（估算；W9 校准口径）；非 统计。"
         },
         "coexistence": "与 既有 惯例/宗教/村社 自治/贸易 并行",
         "reversal_paths": [
@@ -598,7 +598,7 @@ const SEAT_PACK = {
           "requires": [
             "fact.spainph.spainph_1565"
           ],
-          "note": "模拟：租税/劳役 约占 产出 一成五（估算；W7待核）；非 统计。"
+          "note": "模拟：租税/劳役 约占 产出 一成五（估算；W9 校准口径）；非 统计。"
         },
         "coexistence": "与 既有 惯例/宗教/村社 自治/贸易 并行",
         "reversal_paths": [
@@ -1904,7 +1904,7 @@ const SEAT_PACK = {
               "register": "galleon_goods",
               "op": "add",
               "value": 3000,
-              "unit": "件（大帆船货值/件，估算/模拟；W7待核）"
+              "unit": "件（大帆船货值/件，估算/模拟；W9 校准口径）"
             }
           ],
           "distortion": {
@@ -2041,7 +2041,7 @@ const SEAT_PACK = {
               "register": "tribute_pesos",
               "op": "add",
               "value": 9000,
-              "unit": "peso（贡赋/税，估算/模拟；W7待核）"
+              "unit": "peso（贡赋/税，估算/模拟；W9 校准口径）"
             }
           ],
           "distortion": {
@@ -2140,7 +2140,7 @@ const SEAT_PACK = {
               "register": "tribute_pesos",
               "op": "add",
               "value": 6000,
-              "unit": "peso（贡赋/税，估算/模拟；W7待核）"
+              "unit": "peso（贡赋/税，估算/模拟；W9 校准口径）"
             }
           ],
           "distortion": {
@@ -2207,7 +2207,7 @@ const SEAT_PACK = {
               "register": "tribute_pesos",
               "op": "add",
               "value": 4000,
-              "unit": "peso（贡赋/税，估算/模拟；W7待核）"
+              "unit": "peso（贡赋/税，估算/模拟；W9 校准口径）"
             }
           ],
           "distortion": {
@@ -2416,17 +2416,17 @@ const SEAT_PACK = {
         "region": "OZ-05",
         "register": "tribute_pesos",
         "value": 180000,
-        "unit": "peso（贡赋/税，估算/模拟；W7待核）",
+        "unit": "peso（贡赋/税，估算/模拟；W9 校准口径）",
         "year": 1565,
-        "note": "1565 西 属 菲 律 宾 贡 赋/税 peso 流 动（估 算；W7待核）。"
+        "note": "1565 西 属 菲 律 宾 贡 赋/税 peso 流 动（估 算；W9 校准口径）。"
       },
       {
         "region": "OZ-05",
         "register": "galleon_goods",
         "value": 42000,
-        "unit": "件（大帆船货值/件，估算/模拟；W7待核）",
+        "unit": "件（大帆船货值/件，估算/模拟；W9 校准口径）",
         "year": 1565,
-        "note": "1565 马 尼 拉 大 帆 船 贸 易 品/货 值 流 动（估 算；W7待核）。"
+        "note": "1565 马 尼 拉 大 帆 船 贸 易 品/货 值 流 动（估 算；W9 校准口径）。"
       }
     ],
     "flows": [
@@ -2436,13 +2436,13 @@ const SEAT_PACK = {
         "register": "tribute_pesos",
         "op": "add",
         "value": 12000,
-        "unit": "peso（贡赋/税，估算/模拟；W7待核）",
+        "unit": "peso（贡赋/税，估算/模拟；W9 校准口径）",
         "requires": [
           "fact.spainph.encomienda_tribute"
         ],
         "startYear": 1565,
         "endYear": 1665,
-        "note": "1565—1665 巴 朗 盖/恩 科 米 恩 达 贡 赋 流 动（估 算；W7待核）；与 registers 同 名 …"
+        "note": "1565—1665 巴 朗 盖/恩 科 米 恩 达 贡 赋 流 动（估 算；W9 校准口径）；与 registers 同 名 …"
       }
     ],
     "conditions": {
@@ -2485,7 +2485,7 @@ const SEAT_PACK = {
                   "register": "galleon_goods",
                   "op": "add",
                   "value": 400,
-                  "unit": "件（大帆船货值/件，估算/模拟；W7待核）"
+                  "unit": "件（大帆船货值/件，估算/模拟；W9 校准口径）"
                 }
               }
             ],

@@ -203,13 +203,16 @@ export function renderSeatPackCard(seat, entryYear) {
   );
   body.append(objDetails);
 
-  return section('W2 席位包（试点 · 真实内容）', {
-    level: 3, className: 'seat-pack-panel',
-    aside: h('div', { class: 'badge-line seat-pack-badges' },
-      badge('W2 席位包已载入', 'badge-evidence'),
-      badge(`入局年 ${formatYear(packEntryYearOf(pack), { approx: true })}`, 'badge-plain'),
-    ),
-  }, body);
+const _isVarPack = pack.isVariant === true;
+const _varY = _isVarPack ? Number(pack.variantYear ?? pack.entryYear) : null;
+const _varLabel = _varY === null || !Number.isFinite(_varY) ? '' : (_varY < 0 ? `前${-_varY}` : String(_varY));
+return section(_isVarPack ? `多年入口变体席位包（真实内容 · 入局年 ${_varLabel}）` : 'W2 席位包（试点 · 真实内容）', {
+level: 3, className: 'seat-pack-panel',
+aside: h('div', { class: 'badge-line seat-pack-badges' },
+badge(_isVarPack ? `多年入口变体 · 入局年 ${_varLabel}` : 'W2 席位包已载入', 'badge-evidence'),
+badge(`入局年 ${formatYear(packEntryYearOf(pack), { approx: true })}`, 'badge-plain'),
+),
+}, body);
 }
 
 // ---------------------------------------------------------------------------

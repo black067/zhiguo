@@ -21,6 +21,10 @@ import { historySnapshot, listSuccessorsSafe, legacyApiInfo } from '../legacy-ad
 import { renderAiWorldPanel, renderAiWorldView } from '../aiworld-views.js';
 import { aiWorldApiInfo, aiSeatCandidates, autoPickAiSeats } from '../aiworld-adapter.js';
 import { ext20State, ext20SeatMeta, isExt20Session, ext20PresentCount, getExt20Pack, ext20StatusInfo, EXT20_SHORT, EXT20_BAND_LABEL } from '../ext20-adapter.js';
+import { renderHowtoNotice, renderHowtoPanel } from '../howto.js';
+import { renderTerminalPanel, renderTerminalLabel } from '../terminal-views.js';
+import { entryYearsInfo } from '../entry-years.js';
+import { isVariantYear, yearShortLabel } from '../variant-store.js';
 
 const ARCHIVE_VOLS = [
   ['condition', '生产条件'],
@@ -72,6 +76,10 @@ export function renderShell({ seatId, view, sub, session, ui, rerender }) {
   const st = describeState(session?.state);
   const year = st?.year ?? session?.entryYear ?? seat.entryYear ?? null;
   const ext20Mode = isExt20Session(session, seat);
+  // W10：多年入口变体（入局年为已落盘的 canonical 非 base 年；tang 618 / rome -27 等）——壳/局面/顶栏显示入局年与变体标识
+  const entryYearVal = session?.entryYear ?? session?.state?.entryYear ?? seat.entryYear ?? null;
+  const entryShort = entryYearVal !== null && entryYearVal !== undefined && Number.isFinite(Number(entryYearVal)) ? yearShortLabel(entryYearVal) : null;
+  const isVariantNow = !ext20Mode && entryShort !== null && isVariantYear(seat.id, entryYearVal);
   const band = ext20Mode ? null : ((st?.bandId ? model.bands.find((b) => b.id === st.bandId) : null) || bandForYear(year) || seat.band || null);
   const mode = st?.worldMode ?? session?.worldMode ?? model.defaultWorldMode ?? null;
   const generation = st?.generation ?? null;
@@ -82,12 +90,13 @@ export function renderShell({ seatId, view, sub, session, ui, rerender }) {
   // ---- 壳头 ----
   const head = h('header', { class: 'shell-head' },
     h('div', { class: 'shell-id' },
-      h('p', { class: 'eyebrow' }, `执政席 · ${regionOf(seat)}${seat.zoneName && seat.zoneName !== regionOf(seat) ? ` · ${seat.zoneName}` : ''}${seat.subregionName ? ` · ${seat.subregionName}` : ''}${ext20Mode ? ' · 20 世纪扩展（EXT20 · 1914–2000）' : ''}`),
+      h('p', { class: 'eyebrow' }, `执政席 · ${regionOf(seat)}${seat.zoneName && seat.zoneName !== regionOf(seat) ? ` · ${seat.zoneName}` : ''}${seat.subregionName ? ` · ${seat.subregionName}` : ''}${ext20Mode ? ' · 20 世纪扩展（EXT20 · 1914–2000）' : ''}${!ext20Mode && entryShort ? ` · 入局年 ${entryShort}${isVariantNow ? '（多年入口变体）' : ''}` : ''}`),
       h('h1', { class: 'shell-title' }, seat.name),
       h('div', { class: 'badge-line' },
         evidenceBadge(seat),
         seat.typeText ? badge(seat.typeText, 'badge-plain') : null,
         ext20Mode ? badge(EXT20_SHORT, 'badge-evidence ext20-badge') : (session?.state?.meta?.content ? badge('W2 席位包已载入', 'badge-evidence') : null),
+        isVariantNow ? badge(`多年入口变体 · 入局年 ${entryShort}`, 'badge-evidence variant-badge') : null,
         seat.summary ? h('span', { class: 'shell-summary' }, clampText(seat.summary, 90)) : null,
       ),
     ),
@@ -107,6 +116,11 @@ export function renderShell({ seatId, view, sub, session, ui, rerender }) {
       h('span', null, ' · 20 世纪扩展独立清单（不计入主盘席位包与 canonical 100/120 计数）；同一壳、同一规则、同一批真实 API；终年 2000。主盘 1900 终年不动；1914/1945 为包内节点；EXT20 是扩展年代档，不是 B6，也不是等级或刻度。'),
     ));
   }
+  // W9：首访提示（localStorage 记已读；可关闭/再次打开；不阻断）与「怎么玩（执国）」面板（ui.howtoOpen 时显示）
+  const howtoNoticeShell = renderHowtoNotice({ ui, rerender });
+  if (howtoNoticeShell) wrap.append(howtoNoticeShell);
+  const howtoPanelShell = renderHowtoPanel({ ui, rerender });
+  if (howtoPanelShell) wrap.append(howtoPanelShell);
 
   if (!engineReady) {
     const err = session?.engineError;
@@ -158,9 +172,7 @@ export function renderShell({ seatId, view, sub, session, ui, rerender }) {
   else if (view === 'response') content = renderResponse();
   else if (view === 'rings') content = renderRings();
   else if (view === 'world') content = renderWorld(seat, session, ui || {}, rerender || (() => {}));
-  else if (view === 'aiworld') content = ext20Mode
-    ? notice('20c 的 AI 世界待 W8+', 'W7 只接 20c 种子席的同壳玩法（政策/目标/史评/事件节点/退席/继任候选面板）；20c 不进 AI 世界试运行（引擎不保证，W8+）。主盘席的 AI 世界试运行仍可用。', h('p', null, linkBtn('回局面', seatHref('overview'), { variant: 'btn-ghost' })))
-    : renderAiWorldView({ seat, session, ui: ui || {}, rerender: rerender || (() => {}) });
+  else if (view === 'aiworld') content = renderAiWorldView({ seat, session, ui: ui || {}, rerender: rerender || (() => {}) });
   else if (view === 'goals') content = renderGoals(seat, session, ui || {}, rerender || (() => {}));
   else if (view === 'legacy') content = renderW4LegacyView({ seat, session, ui: ui || {}, rerender: rerender || (() => {}) });
   else content = notice('没有这个页面', '可回到「局面 / 资料 / 回应」。', h('p', null, linkBtn('回局面', seatHref('overview'), { variant: 'btn-ghost' })));
@@ -175,6 +187,15 @@ export function renderShell({ seatId, view, sub, session, ui, rerender }) {
 function renderOverview(seat, session, st, ui, rerender) {
   const card = seat.card || {};
   const root = h('div', { class: 'shell-view overview' });
+  // W9：终局流程——到终年（主盘 1900 / 20c·EXT20 2000）时显示「时间轴终点」事实 + evaluateHistory 六维史评（只读；无总分/无排座次/无假按钮）；
+  // 未到终年时显示“终年标签”事实行（主盘 1900 与扩展 2000 区分）；20c 非终年 2000 与主盘 1900 明确不同。
+  const termPanel = renderTerminalPanel({ seat, state: session?.state || null, ui });
+  if (termPanel) root.append(termPanel);
+  const termLabel = renderTerminalLabel({ seat, state: session?.state || null });
+  if (termLabel) root.append(termLabel);
+  // W9：canonical 多年入口事实句（当前可玩入口年 = 席位主入口；其余 canonical 变体 W10 待做；不造假）
+  const entryInfoOv = entryYearsInfo(seat);
+  if (entryInfoOv.multi) root.append(h('p', { class: 'entry-years-fact entry-years-fact-overview', 'data-seat': seat.id, 'data-primary-year': String(entryInfoOv.primary) }, entryInfoOv.text));
 
   // W2：若真实席位包已初始化（state.meta.content），用 pack.seat.entry_card 展示“你的执政席”真实字段；
   // 否则退回 W0/W1 的 canonical 字段或诚实占位。
@@ -345,10 +366,10 @@ function renderOverview(seat, session, st, ui, rerender) {
         h('div', { class: 'kv-row' }, h('dt', null, 'W6 事件/节点 · 失败条件 · AI 存档'), h('dd', null, w6Api
           ? `事件/节点真实交互：resolveEventWindow ${w6Api.resolve ? '已导出（处置/忽略→默认演化）' : '未导出'} · advanceNodeStep ${w6Api.node ? '已导出（节点逐步推进）' : '未导出'} · 失败/崩解条件只读 listFailureConditions ${w6Api.fail ? '已导出（无定义 status=none，不造假）' : '未导出'} · AI 世界本机存档 serializeWorld/loadWorld ${w6Api.save ? '已导出（localStorage 仅本机，非完整世界持久化）' : '未导出'}`
           : '内核接口不可用（无 state/未就绪）')),
-        h('div', { class: 'kv-row' }, h('dt', null, 'W7 20 世纪扩展（EXT20 · 1914–2000 · 独立清单）'), h('dd', null, w7Ext
-          ? `20c 种子席 ${w7Ext.present}/${w7Ext.seedExpected} 已落盘（规划 ${w7Ext.planned} 席；W8 续写其余 14 席）；入口节点 ${w7Ext.periods} 个${w7Ext.periods ? `（${w7Ext.periodIds.join('、')}）` : ''}；清单来源：${w7Ext.hasManifest ? 'extension/20c manifest（构建内嵌）' : 'manifest 未落盘（仅已落盘 20c 包按 entry_year 归组；未落盘不列假卡）'}；本席：${isExt20Now ? `20c 局（extension=${w7State?.extension || session?.extension || '20c'} · centuryExtension=${w7State?.centuryExtension === true} · entryPeriod=${w7State?.entryPeriod || '?'} · 终年 ${w7State?.terminalYear ?? w7State?.world?.terminalYear ?? 2000}；主盘 1900 终年不动）` : '主盘席（非 20c 局；主盘终年 1900）'}；20c 不进 AI 世界/继任边（W8+）`
+        h('div', { class: 'kv-row' }, h('dt', null, 'W7–W8 20 世纪扩展（EXT20 · 1914–2000 · 独立清单）'), h('dd', null, w7Ext
+          ? `20c 种子席 ${w7Ext.present}/${w7Ext.seedExpected} 已落盘（规划 ${w7Ext.planned} 席；${w7Ext.present >= w7Ext.seedExpected ? '全部落盘' : `其余 ${Math.max(0, w7Ext.planned - w7Ext.present)} 席待续写`}）；入口节点 ${w7Ext.periods} 个${w7Ext.periods ? `（${w7Ext.periodIds.join('、')}）` : ''}；20c 继任/换席边 ${w7Ext.edges ?? 0} 条（独立于 canonical 480 边）；清单来源：${w7Ext.hasManifest ? 'extension/20c manifest（构建内嵌）' : 'manifest 未落盘（仅已落盘 20c 包按 entry_year 归组；未落盘不列假卡）'}；本席：${isExt20Now ? `20c 局（extension=${w7State?.extension || session?.extension || '20c'} · centuryExtension=${w7State?.centuryExtension === true} · entryPeriod=${w7State?.entryPeriod || '?'} · 终年 ${w7State?.terminalYear ?? w7State?.world?.terminalYear ?? 2000}；主盘 1900 终年不动）` : '主盘席（非 20c 局；主盘终年 1900）'}；W8：20c 可作 AI 席（有内容 bundle；EXT20 · 终年 2000）与 20c 继任边（引擎支持时）`
           : '20c 扩展清单不可用')),
-        h('div', { class: 'kv-row' }, h('dt', null, '六环完整内容 / 变化句 / 安排单 / 回应'), h('dd', null, '仍为占位（W0 壳）；W2–W7 接主盘席位包、真实 state 账目/规则 tick、政策采纳与撤销、目标解释/偏离/改派、史评/退席/继任、事件/节点真实处置与推进、AI 世界试运行/本机存档、失败条件只读与 20c 独立入口（EXT20 · 1914–2000；6/20 种子）；完整玩法/20c 其余 14 席待 W8+')),
+        h('div', { class: 'kv-row' }, h('dt', null, '六环完整内容 / 变化句 / 安排单 / 回应'), h('dd', null, '仍为占位（W0 壳）；W2–W8 接主盘席位包、真实 state 账目/规则 tick、政策采纳与撤销、目标解释/偏离/改派、史评/退席/继任、事件/节点真实处置与推进、AI 世界试运行/本机存档、失败条件只读与 20c 独立入口（EXT20 · 1914–2000；20 席种子、10 节点、20c AI 席与继任边）；完整玩法/来源外部核验/多年入口变体待 W9+')),
         h('div', { class: 'kv-row' }, h('dt', null, 'W0 已实现'), h('dd', null, '真实入口（年段→年代画卷→处境卡→选席）、索引、沿大区、壳（局面/资料/回应/六环全谱/看世界/执政盟约）、内核创局与存读档接入（若内核就绪）')),
         model.issues.length ? h('div', { class: 'kv-row' }, h('dt', null, '适配提示'), h('dd', null, model.issues.join('；'))) : null,
       ),

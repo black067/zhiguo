@@ -104,8 +104,8 @@ export const SEAT_PACK = {
       { era: 'B2（668后/条件性）', candidate_ref: 'current.silla.unification', note: '唐/统一668/统一新罗/9c后三国/918高丽（后）；fact.silla.unification=false at -57。' },
     ],
     sources: [
-      { label: '《三国史记》（金富轼，1145）/《三国遗事》（一然，1280s）/《汉书·地理志》/《后汉书·东夷传》/《日本书纪》', type: 'primary', note: '新罗/斯卢/徐罗伐/金城/朴赫居世/辰韩/三韩/六部/汉乐浪/高句丽/百济/骨品/花郎/佛教/统一；后世/高丽/王氏/佛教/汉文立场；早期纪年有争议。' },
-      { label: '金石文/《好太王碑》（后）/考古/金铜器/古坟/庆州遗址/《三国遗事》/研究', type: 'primary', note: '新罗/高句丽/百济/三韩/汉乐浪/铁器/贸易/古坟/金石；考古/后世；年代/解读有争议。' },
+      { label: '《三国史记》（金富轼，1145）/《三国遗事》（一然，1280s）/《汉书·地理志》/《后汉书·东夷传》/《日本书纪》', type: 'primary', note: '新罗/斯卢/徐罗伐/金城/朴赫居世/辰韩/三韩/六部/汉乐浪/高句丽/百济/骨品/花郎/佛教/统一；后世/高丽/王氏/佛教/汉文立场；早期纪年有争议。；成书/年代待考；W11 书目补全' },
+      { label: '金石文/《好太王碑》（后）/考古/金铜器/古坟/庆州遗址/《三国遗事》/研究', type: 'primary', note: '新罗/高句丽/百济/三韩/汉乐浪/铁器/贸易/古坟/金石；考古/后世；年代/解读有争议。；成书/年代待考；W11 书目补全' },
       { label: '李丙焘《韩国古代史》（1976）/Lee Ki-baik, A New History of Korea (1984)/Gina L. Barnes, State Formation in Korea (2001)/Hyung Il Pai, Constructing "Korean" Origins (2000)', type: 'secondary', note: '三韩/辰韩/新罗/高句丽/百济/汉乐浪/骨品/花郎/官制/佛教/统一/918高丽；研究视角；评价争议。' },
       { label: 'Richard D. McBride II, Domesticating the Dharma (2008)/Jonathan W. Best, A History of the Early Korean Kingdom of Paekche (2006)/Mark E. Byington (ed.), Early Korea (2009—)/Kim Busik/研究', type: 'secondary', note: '新罗/三国/汉乐浪/佛教/文化/三韩/辰韩；研究视角；评价争议。' },
     ],

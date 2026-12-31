@@ -78,6 +78,8 @@ export function interpretGoalAction(state, params = {}) {
   ensureRules(state);
   const goalId = typeof params.goalId === 'string' ? params.goalId : null;
   if (ended(state)) return { ok: false, status: 'not_available', reason: 'seat_ended', goalId, reasons: ['seat_ended'] };
+  // W9：终年后玩家动作被拒（时间轴终点）
+  if (state.status === 'terminal') return { ok: false, status: 'not_available', reason: 'terminal_year', goalId, reasons: ['terminal_year'] };
   if (!goalId) return { ok: false, status: 'invalid', code: 'E_GOAL_ID', message: 'goalId 必填', reasons: ['goalId_required'] };
   const found = findGoalClaim(state, goalId);
   if (!found) return { ok: false, status: 'not_available', reason: 'goal_not_found', goalId, reasons: ['goal_not_found'] };
@@ -109,6 +111,8 @@ export function deviateGoalAction(state, params = {}) {
   ensureRules(state);
   const goalId = typeof params.goalId === 'string' ? params.goalId : null;
   if (ended(state)) return { ok: false, status: 'not_available', reason: 'seat_ended', goalId, reasons: ['seat_ended'] };
+  // W9：终年后玩家动作被拒（时间轴终点）
+  if (state.status === 'terminal') return { ok: false, status: 'not_available', reason: 'terminal_year', goalId, reasons: ['terminal_year'] };
   if (!goalId) return { ok: false, status: 'invalid', code: 'E_GOAL_ID', message: 'goalId 必填', reasons: ['goalId_required'] };
   const found = findGoalClaim(state, goalId);
   if (!found) return { ok: false, status: 'not_available', reason: 'goal_not_found', goalId, reasons: ['goal_not_found'] };

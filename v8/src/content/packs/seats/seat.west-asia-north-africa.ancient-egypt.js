@@ -1,7 +1,7 @@
 // W4 席位包：seat.west-asia-north-africa.ancient-egypt（早王朝/统一与孟菲斯建都 -3000，B1）
 // 契约：v8/docs/W2-CONTENT.md、v8/docs/W4.md §1；schema：v8/src/content/schema/objects.js；canonical entryYears [-3000]。
 // 时点：早王朝（传统约前3000/第一王朝）；古王国/吉萨金字塔/中王国/新王国/阿肯那顿/拉美西斯/波斯/托勒密/罗马 为条件性后续。真实为主＋复合标注。
-const GRAIN = 'heqat（谷物，估算/模拟；W6待核）';
+const GRAIN = 'heqat（谷物，估算/模拟；W9 校准口径）';
 export const SEAT_PACK = {
   seat: {
     id: 'seat.west-asia-north-africa.ancient-egypt',
@@ -153,7 +153,7 @@ export const SEAT_PACK = {
       { label: 'Ian Shaw (ed.), The Oxford History of Ancient Egypt (Oxford University Press, 2000)', note: '早王朝—古王国—中王国—新王国—希腊化—罗马；年代/王朝/考古/社会；约前3000 背景。' },
       { label: 'John Baines, “Origins of Egyptian Kingship,” in Ancient Egyptian Kingship (Brill, 1995)', note: '早王朝王权/荷鲁斯/塞特/两女士/王名/铭文/祭仪；王权受神祇/玛阿特/传统约束。' },
       { label: 'Juan Carlos Moreno García (ed.), Ancient Egyptian Administration (Brill, 2013)', note: '古埃及行政/书吏/诺姆/税/徭役/土地/劳动力；反单一“官僚专制”。' },
-      { label: 'Herodotus, Histories (Loeb Classical Library); 早王朝/第一王朝遗址、纳尔迈调色板、王名/铭文、纸草（后世）与考古报告', note: '后世古典作家/一手铭文/考古；希罗多德为后世纪录/有误导；需考古/铭文/批判。' },
+      { label: 'Herodotus, Histories (Loeb Classical Library); 早王朝/第一王朝遗址、纳尔迈调色板、王名/铭文、纸草（后世）与考古报告', note: '后世古典作家/一手铭文/考古；希罗多德为后世纪录/有误导；需考古/铭文/批判。；成书/年代待考；W11 书目补全' },
     ],
     evidence: [
       { id: 'ev.egypt.dossier.3000', statement: '约前3000 早王朝/第一王朝/纳尔迈—美尼斯/孟菲斯建都/上下埃及统一；王名/调色板/铭文/遗址/考古；年代/人物/过程 有争议。', evidence_status: 'debated', source_refs: ['Shaw 2000', 'Trigger et al. 1983', 'Kemp 2006'], date: '约前3000', place: '埃及/孟菲斯/阿比多斯' },
@@ -216,7 +216,7 @@ export const SEAT_PACK = {
       '尼罗河/灌溉/洪水/谷仓/徭役：不浪漫化“尼罗河恩赐/永恒丰收”；写泛滥异常/旱涝/蝗虫/劳动力/管理/压迫/冲突；反水利决定论。',
       '女性/婚姻/生育/继承/祭仪/女工/女奴/女祭司：避免“自由/被压抑/神性/淫乱”单一；阶层/王室—平民/时代/地区/信仰/奴隶差异。',
       '外族（努比亚/西奈/黎凡特/利比亚/红海）/边地/奴隶/移民：不写成“野蛮/落后/懒惰/注定被征服/贡物”；写贸易/远征/联盟/雇佣/婚姻/迁徙/抵抗/合作/被奴役/多源。',
-      '约前3000 人物/年代/事件/数据：不写死未核定细节；以集体行动者/制度/争议/复合标注；人口/产量/徭役/神庙/数据 估算/争议/W6 待核。',
+      '约前3000 人物/年代/事件/数据：不写死未核定细节；以集体行动者/制度/争议/复合标注；人口/产量/徭役/神庙/数据 估算/争议/W9 校准口径。',
       '“古埃及=东方专制/水利决定论/文明摇篮/神秘/金字塔/非洲/西方文明源头”等刻板：不浪漫化/不妖魔化；写考古/社会史/多中心/后殖民批判。',
     ],
     avoid_list: [
@@ -953,7 +953,7 @@ export const SEAT_PACK = {
             text_explicit: '约前3000 早王朝，王/宫廷 赐赠/确认 神庙/祭司/书吏/谷仓；神庙/祭司/书吏 以祭仪/节庆/历法/玛阿特/神祇 组织 祭品/谷物/面包/啤酒/牛羊/鱼/亚麻/油/酒/陶/香 的再分配；村社/小农/工匠/耕者 参与/承担；王/宫廷/维齐尔/诺姆长/神庙/祭司 合作/竞争；古王国（约前2686 后）/中王国/新王国/阿肯那顿/托勒密/罗马 后续。',
           },
         },
-        notes: 'in-force 条款（约前3000 早王朝 神庙/祭司/书吏/谷仓/祭品/再分配）；execution 由 engine 读取；temple_grain_heqat 初始 300000 为模拟/估算（非史料确数，W6 待核）；+3000/年为模拟，非精确/非固定加成。',
+        notes: 'in-force 条款（约前3000 早王朝 神庙/祭司/书吏/谷仓/祭品/再分配）；execution 由 engine 读取；temple_grain_heqat 初始 300000 为模拟/估算（非史料确数，W9 校准口径）；+3000/年为模拟，非精确/非固定加成。',
       },
     ],
     obligations: [
@@ -1004,7 +1004,7 @@ export const SEAT_PACK = {
         who_executes: ['王/维齐尔/书吏/诺姆长/村社长老/神庙/祭司/谷仓/军队/债主/村社'],
         who_bears: ['村社/小农/渔民/工匠/奴役者/债奴/依附民/女性/儿童', '外族/边地/西奈/努比亚/黎凡特/利比亚/红海'],
         harms: ['徭役/修堤/开渠/疏浚/谷仓/播种/收割/贡赋/徵调/兵役', '洪水/旱涝/蝗虫/歉收/饥荒/瘟疫/谷仓见底/债务/拘押/夺地/夺粮/为奴/卖身/卖子女/逃亡/依附/庇护', '家庭/女性/儿童/老人 额外负担/分离/受累', '诺姆长/村社/小农/工匠 抗役/逃亡/隐田/依附/庇护/冲突', '古王国（约前2686 后）/中王国/新王国/阿肯那顿/托勒密/罗马（后续）'],
-        magnitude: { basis: '约前3000 早王朝 尼罗河/盆地灌溉/谷仓/徭役/贡赋/村社/诺姆/书吏 见于铭文/王名/调色板/遗址/考古/纸草（后）/现代研究（Trigger/Kemp/Shaw/Moreno García）；约前3000 人口/产量/徭役/谷仓/税率/土地 无精确统计/有争议，W6 待核。' },
+        magnitude: { basis: '约前3000 早王朝 尼罗河/盆地灌溉/谷仓/徭役/贡赋/村社/诺姆/书吏 见于铭文/王名/调色板/遗址/考古/纸草（后）/现代研究（Trigger/Kemp/Shaw/Moreno García）；约前3000 人口/产量/徭役/谷仓/税率/土地 无精确统计/有争议，W9 校准口径。' },
         distribution: '按 王/宫廷/维齐尔/书吏/诺姆长/地方显贵/村社长老/神庙/祭司/谷仓/军队/小农/渔民/工匠/奴役者/债奴/依附民/女性/儿童/外族/边地 不均；王/宫廷/维齐尔/书吏/诺姆长/地方显贵/神庙/祭司/谷仓/军队/部分村社长老 多受益/转嫁；村社/小农/渔民/工匠/奴役者/债奴/依附民/女性/儿童/外族/边地 承担/被征/被压迫。',
         text_concise: '尼罗河与谷仓的负担压在小农/村社/工匠身上：徭役、贡赋、徵调层层转嫁，遇洪水/歉收/重役则逃亡、依附或为奴。',
         text_explicit: '约前3000 早王朝，尼罗河泛滥/盆地灌溉/谷仓/徭役/贡赋 维系王权/神庙/村社；王/维齐尔/书吏/诺姆长/村社长老 徵调 村社/小农/渔民/工匠 服徭役/修堤/开渠/疏浚/播种/收割/谷仓/贡赋；洪水异常/旱涝/蝗虫/歉收/饥荒/瘟疫/重役/徵调 压在村社/小农/渔民/工匠/奴役者/女性/儿童 身上；小农/工匠 抗役/逃亡/隐田/依附/庇护/债务/拘押/夺地/为奴；王/宫廷/维齐尔/书吏/诺姆长/神庙/祭司/谷仓 争谷仓/争劳力/争产；古王国（约前2686 后）/中王国/新王国/阿肯那顿/托勒密/罗马 后续。',
@@ -1030,7 +1030,7 @@ export const SEAT_PACK = {
         valid_from: -3000,
         valid_to: -2686,
         sources: ['Trigger et al. 1983', 'Kemp 2006', 'Shaw 2000', 'Baines 1995'],
-        notes: '不写“东方专制/法老全能/神权铁板/水利决定论/现代国家”；以王—玛阿特—荷鲁斯—神庙—祭司—书吏—诺姆—村社—谷仓—外族呈现；古王国/中王国/新王国/阿肯那顿/托勒密/罗马 后续；年代/人物 争议/W6待核。',
+        notes: '不写“东方专制/法老全能/神权铁板/水利决定论/现代国家”；以王—玛阿特—荷鲁斯—神庙—祭司—书吏—诺姆—村社—谷仓—外族呈现；古王国/中王国/新王国/阿肯那顿/托勒密/罗马 后续；年代/人物 争议/W9 校准口径。',
       },
       {
         id: 'fact.egypt.nile_flood',
@@ -1045,7 +1045,7 @@ export const SEAT_PACK = {
         valid_from: -3000,
         valid_to: -2686,
         sources: ['Trigger et al. 1983', 'Kemp 2006', 'Shaw 2000'],
-        notes: '不写“水利决定论/尼罗河恩赐/永恒丰收/东方专制”；以尼罗河—泛滥—盆灌溉—谷仓—徭役—贡赋—村社—书吏呈现；数据 估算/争议/W6待核。',
+        notes: '不写“水利决定论/尼罗河恩赐/永恒丰收/东方专制”；以尼罗河—泛滥—盆灌溉—谷仓—徭役—贡赋—村社—书吏呈现；数据 估算/争议/W9 校准口径。',
       },
       {
         id: 'fact.egypt.temple_estate',
@@ -1079,8 +1079,8 @@ export const SEAT_PACK = {
       },
     ],
     registers: [
-      { region: 'OZ-06', register: 'nile_grain_heqat', value: 800000, unit: GRAIN, year: -3000, note: '约前3000 尼罗河/谷仓/贡赋 模拟初始量（非史料确数，W6 待核）；与 clause/obligation/flow.egypt.nile_harvest/execution 同名同单位；W6 校准。' },
-      { region: 'OZ-06', register: 'temple_grain_heqat', value: 300000, unit: GRAIN, year: -3000, note: '约前3000 神庙/祭司/书吏/谷仓/祭品/再分配 模拟初始量（非史料确数，W6 待核）；与 clause.egypt.temple_granary/execution 同名同单位；W6 校准。' },
+      { region: 'OZ-06', register: 'nile_grain_heqat', value: 800000, unit: GRAIN, year: -3000, note: '约前3000 尼罗河/谷仓/贡赋 模拟初始量（非史料确数，W9 校准口径）；与 clause/obligation/flow.egypt.nile_harvest/execution 同名同单位；W6 校准。' },
+      { region: 'OZ-06', register: 'temple_grain_heqat', value: 300000, unit: GRAIN, year: -3000, note: '约前3000 神庙/祭司/书吏/谷仓/祭品/再分配 模拟初始量（非史料确数，W9 校准口径）；与 clause.egypt.temple_granary/execution 同名同单位；W6 校准。' },
     ],
     flows: [
       { id: 'flow.egypt.nile_harvest', region: 'OZ-06', register: 'nile_grain_heqat', op: 'add', value: 8000, unit: GRAIN, requires: ['fact.egypt.nile_flood'], startYear: -3000, endYear: -2700, note: 'W4 年度领域量流量：尼罗河/谷仓/徭役/贡赋 模拟年增（非史实精确/非自然规律）；与 registers/execution 同名同单位；W6 校准。' },

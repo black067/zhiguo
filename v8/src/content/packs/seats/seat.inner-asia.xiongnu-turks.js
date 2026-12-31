@@ -115,8 +115,8 @@ export const SEAT_PACK = {
       { era: 'B3（552后）', candidate_ref: 'current.xiongnu.turk', note: '突厥—可汗/汗国/粟特/丝路（后）：候选；条件 fact.xiongnu.turk=false（-209入场不生成）；552；不写“匈奴=突厥”。' },
     ],
     sources: [
-      { label: '《史记·匈奴列传》（司马迁）', type: 'primary', note: '匈奴/单于/冒顿/头曼/部族/左右贤王/二十四长/牧户/属部/贡赋/掠获/互市/和亲/腾格里；汉文/汉视角；有后世/立场。' },
-      { label: '《汉书·匈奴传》《后汉书·南匈奴传》（后）；《周书·突厥传》《隋书·突厥传》（后）', type: 'primary', note: '匈奴/汉—匈奴/白登/和亲/岁赐/关市/南匈奴；突厥（552后）/可汗/阿史那氏；汉文/后世；有立场。' },
+      { label: '《史记·匈奴列传》（司马迁）', type: 'primary', note: '匈奴/单于/冒顿/头曼/部族/左右贤王/二十四长/牧户/属部/贡赋/掠获/互市/和亲/腾格里；汉文/汉视角；有后世/立场。；成书/年代待考；W11 书目补全' },
+      { label: '《汉书·匈奴传》《后汉书·南匈奴传》（后）；《周书·突厥传》《隋书·突厥传》（后）', type: 'primary', note: '匈奴/汉—匈奴/白登/和亲/岁赐/关市/南匈奴；突厥（552后）/可汗/阿史那氏；汉文/后世；有立场。；成书/年代待考；W11 书目补全' },
       { label: 'Nicola Di Cosmo, Ancient China and Its Enemies: The Rise of Nomadic Power in East Asian History (Cambridge University Press, 2002)', type: 'secondary', note: '匈奴/游牧/农耕/战争/贸易/礼/外交/国家/联盟；批判“落后/单一游牧/掠夺本质”。' },
       { label: 'Thomas J. Barfield, The Perilous Frontier: Nomadic Empires and China (Blackwell, 1989)', type: 'secondary', note: '游牧联盟/单于/部族/牧户/属部/贡赋/互市/掠获/汉关系；批判“掠夺本质/单一游牧”。' },
       { label: 'Denis Sinor (ed.), The Cambridge History of Early Inner Asia (Cambridge University Press, 1990)', type: 'secondary', note: '内亚/匈奴/突厥（后）/游牧/绿洲/农耕/贸易/文化；内亚视角。' },

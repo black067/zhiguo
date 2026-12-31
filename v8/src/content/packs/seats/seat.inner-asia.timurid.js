@@ -107,7 +107,7 @@ export const SEAT_PACK = {
       { era: 'B3（1500后/条件性）', candidate_ref: 'current.timurid.successors', note: '1500昔班尼/1507乌兹别克/1526莫卧儿（后）；fact.timurid.successors=false at 1370。' },
     ],
     sources: [
-      { label: '《帖木儿武功记》（尼扎姆丁·沙米，1404/谢里夫丁·阿里·耶兹迪，1425）/《胜利书》/伊本·赫勒敦/阿拉伯文/波斯文/察合台文/碑刻/钱币', type: 'primary', note: '帖木儿/阿米尔/撒马尔罕/察合台/军事贵族/诺颜/万户/千户/封地/战利品/兵役/波斯官僚/迪万/乌里玛/苏菲/学者/赫拉特/花剌子模/波斯/奥斯曼/马穆鲁克/德里/安卡拉；帖木儿朝/波斯文/阿拉伯文立场；年代/数字有争议。' },
+      { label: '《帖木儿武功记》（尼扎姆丁·沙米，1404/谢里夫丁·阿里·耶兹迪，1425）/《胜利书》/伊本·赫勒敦/阿拉伯文/波斯文/察合台文/碑刻/钱币', type: 'primary', note: '帖木儿/阿米尔/撒马尔罕/察合台/军事贵族/诺颜/万户/千户/封地/战利品/兵役/波斯官僚/迪万/乌里玛/苏菲/学者/赫拉特/花剌子模/波斯/奥斯曼/马穆鲁克/德里/安卡拉；帖木儿朝/波斯文/阿拉伯文立场；年代/数字有争议。；成书/年代待考；W11 书目补全' },
       { label: 'W. M. Thackston (trans.), A Century of Princes (1989)/A. A. R. Gibb (trans.), The Travels of Ibn Battuta (1958/后)/察合台文/波斯文文书/碑刻', type: 'primary', note: '帖木儿/撒马尔罕/赫拉特/波斯官僚/乌里玛/苏菲/学者/察合台/中亚；后世/旅行者/文书；年代/细节有争议。' },
       { label: 'Beatrice Forbes Manz, The Rise and Rule of Tamerlane, Cambridge University Press, 1989/Maria E. Subtelny, Timurids in Transition (2007)/John E. Woods, The Timurid Dynasty (1990)/Peter Jackson & Robert Irwin (eds.), The Cambridge History of Iran Vol. 6 (1986)', type: 'secondary', note: '帖木儿/察合台/军事贵族/诺颜/封地/战利品/兵役/迪万/波斯官僚/乌里玛/苏菲/学者/赫拉特/撒马尔罕/文化复兴/后条件；研究视角；评价争议。' },
       { label: 'Thomas T. Allsen, Culture and Conquest in Mongol Eurasia (2001)/Stephen Frederic Dale, The Garden of the Eight Paradises (2004)/Robert Irwin, "The Timurids" in CHC/研究', type: 'secondary', note: '中亚/帖木儿/撒马尔罕/赫拉特/波斯—伊斯兰文化/学者/苏菲/乌里玛/画院（后）；研究视角；评价争议。' },

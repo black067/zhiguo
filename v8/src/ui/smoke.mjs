@@ -18,7 +18,11 @@ import {
   EXT20_SEED_EXPECTED as EXT20_GEN_SEED_EXPECTED, EXT20_PLANNED as EXT20_GEN_PLANNED,
   EXT20_ENTRY_PERIODS as EXT20_GEN_PERIODS, EXT20_SEATS as EXT20_GEN_SEATS,
   EXT20_NODE_IDS as EXT20_GEN_NODE_IDS, EXT20_NODE_SPECS as EXT20_GEN_NODE_SPECS, EXT20_EVENT_IDS as EXT20_GEN_EVENT_IDS,
+  EXT20_SUCCESSOR_EDGES as EXT20_GEN_EDGES,
 } from './ext20-packs.generated.js';
+import { W7_SEAT_IDS as W7_MANIFEST_SEAT_IDS, W8_SEAT_IDS as W8_MANIFEST_SEAT_IDS } from '../content/packs/manifest.js';
+import { SEATS as CANON_SEATS_W9 } from '../content/canonical/index.js';
+import { VARIANT_EXPECTED, VARIANT_PRESENT_COUNT, VARIANT_SKIPPED, VARIANT_YEARS, VARIANT_BY_KEY } from './variants.generated.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const v8Dir = path.resolve(here, '../..');
@@ -57,6 +61,8 @@ const baseUrl = pathToFileURL(htmlFile).href;
 await fs.mkdir(outDir, { recursive: true });
 
 const checks = [];
+// W10：年份短标签（负年 → 前N；正年原样）
+const w10Short = (y) => { const n = Number(y); return !Number.isFinite(n) ? String(y) : (n < 0 ? `前${-n}` : String(n)); };
 function check(name, cond, detail = '') {
   checks.push({ name, ok: Boolean(cond), detail: String(detail).slice(0, 400) });
   if (!cond) console.log(`[ui-smoke] FAIL  ${name}  ${detail}`);
@@ -598,7 +604,9 @@ try {
       check(`W2 席位包：${pid} 处境卡可显示真实包面板`, ok, pid);
       if (ok) {
         const t = (await page.locator('.pack-slot .seat-pack-panel').innerText()).replace(/\s+/g, ' ');
-        check(`W2 席位包：${pid} 面板含真实字段`, t.includes('W2 席位包（试点 · 真实内容）') && /席位包对象（真实 objects 计数）：/.test(t), t.slice(0, 140));
+        // W10：多入口席的 canonical 默认年可能是变体年（如 tang-song 默认 618 由变体补齐）→ 变体包面板同样要求真实字段
+        const isRealBaseOrVariantPanel = t.includes('W2 席位包（试点 · 真实内容）') || /多年入口变体席位包（真实内容 · 入局年 /.test(t);
+        check(`W2 席位包：${pid} 面板含真实字段`, isRealBaseOrVariantPanel && /席位包对象（真实 objects 计数）：/.test(t), t.slice(0, 140));
         info.otherPacks.push({ seatId: pid, ok: true });
       }
     }
@@ -1425,7 +1433,7 @@ try {
   info.w7.w7Present = W7_EXPECTED_SEATS.filter((id) => packSeatIds.includes(id));
   info.w7.packsPresent = packSeatIds.length;
   const w7Missing = W7_EXPECTED_SEATS.filter((id) => !packSeatIds.includes(id)).map((x) => x.split('.').pop());
-  check('W7 构建：主盘 canonical 100 席纳入（W2 8 + W3 12 + W4 16 + W5 20 + W6 24 + W7 20；不含 20c）', packSeatIds.length === 100 && info.w7.w7Present.length === 20 && !packSeatIds.some((id) => String(id).startsWith('seat.20c.')), `packs=${packSeatIds.length} w7=${info.w7.w7Present.length}/20 缺=${w7Missing.join(',') || '无'}`);
+  check('W7 构建：W2–W7 的 100 席均在列（W2 8 + W3 12 + W4 16 + W5 20 + W6 24 + W7 20；W8 追加不回归）', packSeatIds.length >= 100 && info.w7.w7Present.length === 20 && !packSeatIds.some((id) => String(id).startsWith('seat.20c.')), `packs=${packSeatIds.length} w7=${info.w7.w7Present.length}/20 缺=${w7Missing.join(',') || '无'}`);
 
   // 20c 独立清单：build-info.ext20（构建日志/产物）与构建生成的 ext20-packs.generated.js（打进 dist 的那份）双读比对
   let ext20Bi = null;
@@ -1454,8 +1462,8 @@ try {
   info.w7.ext20.eventIds = ext20EventIds;
   info.w7.ext20.entryPeriods = ext20Periods.map((p) => String((p && (p.id ?? p.periodId ?? p.entryPeriod)) ?? ''));
   info.w7.ext20.skipped = ext20Bi && Array.isArray(ext20Bi.skipped) ? ext20Bi.skipped.map((x) => ({ file: x && x.file, seatId: x && x.seatId, reason: String((x && x.reason) || '').slice(0, 160) })) : [];
-  check('W7 构建：20c 独立清单（EXT20）present 与生成模块一致、种子预期 6 / 规划 20、不混入主盘 100/120',
-    Boolean(ext20Bi) && ext20SeedExpected === 6 && ext20Planned === 20 && ext20BuildPresent.length === ext20GenPresent.length
+  check('W7 构建：20c 独立清单（EXT20）present 与生成模块一致、种子预期 ≥6（W7 6；W8 起 20）/ 规划 20、不混入主盘 100/120',
+    Boolean(ext20Bi) && ext20SeedExpected >= 6 && ext20Planned === 20 && ext20BuildPresent.length === ext20GenPresent.length
     && ext20GenPresent.every((id) => id.startsWith('seat.20c.') && ext20SeedIds.includes(id)) && ext20BuildPresent.every((id) => ext20GenPresent.includes(id))
     && !packSeatIds.some((id) => String(id).startsWith('seat.20c.')),
     `buildPresent=${ext20BuildPresent.length}/${ext20SeedExpected} genPresent=${ext20GenPresent.length} planned=${ext20Planned} skipped=${info.w7.ext20.skipped.length} 20cInMain=${packSeatIds.filter((id) => String(id).startsWith('seat.20c.')).length}`);
@@ -1471,9 +1479,11 @@ try {
   check('W7 入口：20 世纪扩展独立分区（标题“20 世纪（1914–2000）· 完整设计扩展包”；标签含主盘 1900 终年不动、1914/1945 为包内节点；声明 EXT20 是扩展年代档、不是 B0–B5 之后的等级或“下一关”）',
     info.w7.entry.title && extSecText.includes('EXT20 是扩展年代档（1914–2000），不是 B0–B5 之后的等级或“下一关”') && extSecText.includes('独立清单'),
     extSecText.slice(0, 300));
-  check(`W7 入口：20c 种子席事实句（已落盘并纳入构建 ${ext20BuildPresent.length}/${ext20SeedExpected}；规划 ${ext20Planned} 席；其余 14 席 W8 续写；未写不列假卡）`,
-    extSecText.includes(`20c 种子席：已落盘并纳入构建 ${ext20BuildPresent.length}/${ext20SeedExpected}`) && extSecText.includes(`规划 ${ext20Planned} 席`) && extSecText.includes('其余 14 席 W8 续写') && extSecText.includes('未写的不列假卡、不提供假入口') && extSecText.includes('不称 20c 完整'),
+  check(`W7 入口：20c 种子席事实句（已落盘并纳入构建 ${ext20BuildPresent.length}/${ext20SeedExpected}；规划 ${ext20Planned} 席；未写不列假卡；W8 起文案动态）`,
+    extSecText.includes(`20c 种子席：已落盘并纳入构建 ${ext20BuildPresent.length}/${ext20SeedExpected}`) && extSecText.includes(`规划 ${ext20Planned} 席`) && extSecText.includes('未写的不列假卡、不提供假入口')
+    && extSecText.includes(ext20BuildPresent.length >= ext20SeedExpected ? '种子席全部落盘' : `其余 ${ext20Planned - ext20BuildPresent.length} 席待续写`) && extSecText.includes('不称 20 世纪/20c 完整'),
     extSecText.slice(0, 260));
+  info.w7.entry.fact = true;
   const periodIdsInDom = ext20Periods.map((p) => String(p && p.id)).filter((id) => id && extSecText.includes(id));
   const seedPeriodIds = ['X1914', 'X1933', 'X1957', 'X1945', 'X1949', 'X1947'];
   info.w7.entry.periodsListed = periodIdsInDom.length;
@@ -1539,16 +1549,28 @@ try {
       return {
         ok: true, sessionSeatId: o.seatId ?? null, sessionExtension: o.extension ?? null, contentMode: o.contentMode ?? null, saveLen: String(o.save).length,
         year: st.currentYear ?? time.year ?? null, bandId: time.bandId ?? null,
+        entryYear: st.entryYear ?? null,
+        variantYear: st.meta && st.meta.content && st.meta.content.variantYear !== undefined ? st.meta.content.variantYear : null,
+        variantFlag: !!(st.meta && st.meta.content && st.meta.content.variant === true),
+        contentEntryYear: st.meta && st.meta.content && st.meta.content.entryYear !== undefined ? st.meta.content.entryYear : null,
         extension: st.extension ?? null, centuryExtension: st.centuryExtension ?? null, entryPeriod: st.entryPeriod ?? null,
         terminalYear: st.terminalYear ?? null, worldTerminalYear: st.world && st.world.terminalYear !== undefined ? st.world.terminalYear : null,
         seatId: st.seat && st.seat.id !== undefined ? String(st.seat.id) : (st.seatId ?? null), seatName: st.seat && st.seat.name ? String(st.seat.name) : null,
         hasContent: Boolean(st.meta && st.meta.content), contentCounts: st.meta && st.meta.content && st.meta.content.counts ? st.meta.content.counts : null,
         tickLogLen: Array.isArray(st.tickLog) ? st.tickLog.length : -1, rulesEnabled: st.rules ? st.rules.enabled === true : null,
+        status: st.status ?? null, endedReason: st.ended && st.ended.reason ? String(st.ended.reason) : null,
+        endingDeclared: !!(st.ending && st.ending.declared === true), endingKind: st.ending && st.ending.kind ? String(st.ending.kind) : null,
+        endingAuto: st.ending ? st.ending.auto === true : null, endingYear: st.ending && st.ending.year !== undefined ? st.ending.year : null,
+        endingReason: st.ending && st.ending.reason ? String(st.ending.reason) : null, failureKind: st.ending && st.ending.failureKind ? String(st.ending.failureKind) : null,
+        failureConditionId: st.ending && st.ending.failureConditionId ? String(st.ending.failureConditionId) : null, endingTitle: st.ending && st.ending.title ? String(st.ending.title) : null,
       };
     } catch (e) { return { ok: false, error: String(e && e.message ? e.message : e) }; }
   });
   const extEntered = info.w7.ext20.entered;
-  for (const seatId of ext20BuildPresent) {
+  // W7 块只逐席走查 W7 的 6 席种子（W8 起 20c 共 20 席；W8 块逐席走查全部 20 席，W7 断言仍只覆盖 W7 6 席以保持口径稳定）
+  const W7_EXT20_SEED_IDS = ['seat.20c.europe-mediterranean.german-empire-1914', 'seat.20c.north-america.usa-1933', 'seat.20c.sub-saharan-africa.ghana-1957', 'seat.20c.east-asia-core.japan-1945', 'seat.20c.east-asia-core.prc-1949', 'seat.20c.south-asia.india-1947'];
+  const w7Ext20Loop = ext20BuildPresent.filter((id) => W7_EXT20_SEED_IDS.includes(id));
+  for (const seatId of w7Ext20Loop) {
     const slug = ext20SlugOf(seatId);
     const meta = ext20MetaOf(seatId) || {};
     const spec = (ext20Bi && Array.isArray(ext20Bi.present) ? ext20Bi.present : []).find((p) => String(p && (p.seatId || p)) === seatId) || {};
@@ -1668,7 +1690,7 @@ try {
       rec.eventsText = r.slice(0, 240);
     } else {
       const evTxt = (await page.locator('#w5-events').innerText()).replace(/\s+/g, ' ');
-      check(`W7 20c（${slug}）：无待决事件窗口（20c 当前 EXT20_EVENT_IDS=${ext20EventIds.length} 个；推进 ${rec.advCount} 年）→ 事实句、无假处置/忽略按钮`,
+      check(`W7 20c（${slug}）：无待决事件窗口（推进 ${rec.advCount} 年：本席未触发或未达触发条件；真实事件来自 bundle 的 eventDefs）→ 事实句、无假处置/忽略按钮`,
         /暂无事件窗口|当前没有待决事件窗口/.test(evTxt) && (await page.locator('#w5-events .event-resolve-btn, #w5-events .event-ignore-btn').count()) === 0,
         evTxt.slice(0, 220));
       rec.events = 'none';
@@ -1714,7 +1736,7 @@ try {
     }
 
     // 首个 20c 席：刷新后从本机会话恢复（extension/centuryExtension/EXT20/终年 2000/年份/tickLog 一致）
-    if (seatId === ext20BuildPresent[0]) {
+    if (seatId === w7Ext20Loop[0]) {
       const sBeforeReload = await readExt20Session();
       await page.reload({ waitUntil: 'load' });
       await page.waitForSelector('#w3-policies', { timeout: 25000 });
@@ -1758,6 +1780,1123 @@ try {
     await auditText(page, 'w7-main-1900');
   } else {
     check('W7 主盘不回归：构建缺 late-qing 主盘席包，无法验证主盘 1900 路径（如实记录）', false, 'missing seat.east-asia-core.late-qing');
+  }
+
+  // ---------- 21) W8：canonical 120/120 + 20c 20/20（独立清单）· 20 席逐席走查 · 10 节点 · 20c 继任边 · 20c AI 世界 ----------
+  // 说明：20c 为独立清单（不混入 canonical 120）；20c 真实内容 = 20 席（W7 6 + W8 14）+ 10 节点 + 真实事件若干；W8 增 20c 扩展 AI 席与 20c 继任/换席边 v1（引擎/data 就绪时真实走；未就绪只给事实句、不造假）。
+  info.w8 = {
+    w8Expected: [], w8Present: [], packsPresent: 0,
+    ext20: { seedExpected: 0, planned: 0, present: [], seedIds: [], nodeIds: [], nodeSpecs: [], edges: [], reserved: [], skipped: [], entry: null, entered: [], nodesTriggered: [], nodesResolved: [], eventsResolved: [], ai: null, succ: null },
+  };
+  const W8_EXPECTED_SEATS = Array.isArray(W8_MANIFEST_SEAT_IDS) ? W8_MANIFEST_SEAT_IDS.map(String) : [];
+  info.w8.w8Expected = W8_EXPECTED_SEATS;
+  info.w8.w8Present = W8_EXPECTED_SEATS.filter((id) => packSeatIds.includes(id));
+  info.w8.packsPresent = packSeatIds.length;
+  const w8Missing = W8_EXPECTED_SEATS.filter((id) => !packSeatIds.includes(id)).map((x) => x.split('.').pop());
+  check('W8 构建：canonical 120/120 纳入（W2–W8 主盘：W2 8 + W3 12 + W4 16 + W5 20 + W6 24 + W7 20 + W8 20；不含 20c）',
+    packSeatIds.length === 120 && info.w8.w8Present.length === 20 && W8_EXPECTED_SEATS.length === 20 && !packSeatIds.some((id) => String(id).startsWith('seat.20c.')),
+    `packs=${packSeatIds.length} w8=${info.w8.w8Present.length}/20 缺=${w8Missing.join(',') || '无'}`);
+  const ext20EdgesW8 = Array.isArray(EXT20_GEN_EDGES) ? EXT20_GEN_EDGES.filter((e) => e && e.fromSeatId && e.toSeatId) : [];
+  info.w8.ext20.seedExpected = ext20SeedExpected; info.w8.ext20.planned = ext20Planned;
+  info.w8.ext20.present = ext20BuildPresent.slice(); info.w8.ext20.seedIds = ext20SeedIds.slice();
+  info.w8.ext20.nodeIds = ext20NodeIds.slice(); info.w8.ext20.nodeSpecs = ext20NodeSpecs.map((s) => ({ id: s.id, year: s.year, seatId: s.seatId, title: s.title || null }));
+  info.w8.ext20.edges = ext20EdgesW8.map((e) => ({ edgeId: e.edgeId || e.id, fromSeatId: e.fromSeatId, toSeatId: e.toSeatId, year: e.year }));
+  info.w8.ext20.reserved = ext20ReservedIds.slice(); info.w8.ext20.skipped = info.w7.ext20.skipped;
+  check('W8 构建：20c 独立清单 20/20 种子（EXT20，不混入主盘 120）、19 个 X 入口节点、10 个真实节点（nodeSpecs 10）、5 条 20c 继任边、0 预留、skipped=0',
+    Boolean(ext20Bi) && ext20BuildPresent.length === 20 && ext20GenPresent.length === 20 && ext20SeedExpected === 20 && ext20Planned === 20
+    && ext20BuildPresent.every((id) => ext20GenPresent.includes(id) && ext20SeedIds.includes(id) && id.startsWith('seat.20c.')) && ext20SeedIds.length === 20 && ext20ReservedIds.length === 0
+    && ext20Periods.length === 19 && ext20NodeIds.length === 10 && ext20NodeSpecs.length === 10 && ext20NodeSpecs.every((s) => s.seatId && ext20BuildPresent.includes(String(s.seatId)))
+    && ext20EdgesW8.length === 5 && ext20EdgesW8.every((e) => ext20SeedIds.includes(String(e.fromSeatId)) && ext20SeedIds.includes(String(e.toSeatId)))
+    && info.w7.ext20.skipped.length === 0,
+    `present=${ext20BuildPresent.length}/20 seedIds=${ext20SeedIds.length} periods=${ext20Periods.length} nodes=${ext20NodeIds.length}/${ext20NodeSpecs.length} edges=${ext20EdgesW8.length} reserved=${ext20ReservedIds.length} skipped=${info.w7.ext20.skipped.length}`);
+
+  // 21a) 入口：20c 分区列出全部 20 席（19 个 X 期节点全部展开、无 empty、无折叠预留）
+  await page.goto(baseUrl, { waitUntil: 'load' });
+  await page.waitForSelector('#ext20-section', { timeout: 25000 });
+  const w8SecText = await page.locator('#ext20-section').evaluate((el) => (el.textContent || '').replace(/\s+/g, ' '));
+  const w8Cards = await page.locator('.ext20-seat-card[data-seat]').evaluateAll((els) => els.map((e) => e.getAttribute('data-seat')));
+  const w8CardTexts = await page.locator('.ext20-seat-card[data-seat]').evaluateAll((els) => els.map((e) => ({ seat: e.getAttribute('data-seat'), text: (e.textContent || '').replace(/\s+/g, ' ') })));
+  const w8Btns = await page.locator('.ext20-enter-btn[data-seat]').count();
+  const w8Empty = await page.locator('#ext20-section .ext20-empty').count();
+  const w8Other = await page.locator('#ext20-section .ext20-other-list li').count();
+  const w8ActivePeriods = await page.locator('#ext20-section .ext20-period[data-period]').evaluateAll((els) => els.map((e) => e.getAttribute('data-period')));
+  const w8NameMiss = ext20BuildPresent.filter((id) => { const m = ext20MetaOf(id); const c = w8CardTexts.find((x) => x.seat === id); return m && m.name && (!c || !c.text.includes(String(m.name))); });
+  const w8PeriodMiss = ext20Periods.map((p) => String(p.id)).filter((id) => !w8SecText.includes(id) || !w8ActivePeriods.includes(id));
+  const w8TextMiss = ext20BuildPresent.filter((id) => { const c = w8CardTexts.find((x) => x.seat === id); const m = ext20MetaOf(id) || {}; return !c || !/EXT20/.test(c.text) || (m.entryYear !== null && m.entryYear !== undefined && !c.text.includes(String(m.entryYear))) || !/真实对象计数（extension bundle）/.test(c.text); });
+  info.w8.ext20.entry = { cards: w8Cards.length, buttons: w8Btns, empty: w8Empty, others: w8Other, activePeriods: w8ActivePeriods, nameMiss: w8NameMiss, periodMiss: w8PeriodMiss, textMiss: w8TextMiss, scope: w8SecText.slice(0, 260) };
+  check('W8 入口：20c 独立分区列出全部 20 席（20 张真实席卡 + 20 个“进入此席”按钮；事实句“已落盘并纳入构建 20/20”“规划 20 席”“种子席全部落盘”；19 个 X 期节点全部展开且每期有卡；无 empty/无折叠预留/无“尚未落盘”假卡）',
+    w8Cards.length === 20 && w8Btns === 20 && w8Empty === 0 && w8Other === 0 && w8ActivePeriods.length === 19 && w8PeriodMiss.length === 0
+    && ext20BuildPresent.every((id) => w8Cards.includes(id)) && w8Cards.every((id) => ext20SeedIds.includes(id) && ext20BuildPresent.includes(id)) && w8NameMiss.length === 0 && w8TextMiss.length === 0
+    && w8SecText.includes('已落盘并纳入构建 20/20') && w8SecText.includes('规划 20 席') && w8SecText.includes('种子席全部落盘') && !w8SecText.includes('尚未落盘') && !w8SecText.includes('其余 14 席') && !w8SecText.includes('W8 续写'),
+    `cards=${w8Cards.length} btns=${w8Btns} empty=${w8Empty} otherLi=${w8Other} activePeriods=${w8ActivePeriods.length} nameMiss=${w8NameMiss.length} textMiss=${w8TextMiss.slice(0, 2).join(',')} periodMiss=${w8PeriodMiss.slice(0, 3).join(',')}`);
+  check('W8 入口：分区显示 20c 继任/换席边 5 条（独立于 canonical 480 边；条件性史例）与“不称 20 世纪/20c 完整”事实；主盘顶栏仍“全部 120 席 · 索引”',
+    w8SecText.includes('20c 继任/换席边（EXT20_SUCCESSOR_EDGES）：5 条') && w8SecText.includes('独立于 canonical 480 边') && w8SecText.includes('不称 20 世纪/20c 完整')
+    && w8SecText.includes('20c 真实节点 10 个（W7 3 + W8 7）') && /全部 120 席/.test((await page.locator('.top-link').allInnerTexts()).join(' | ')),
+    w8SecText.slice(-240));
+  await auditText(page, 'entry-w8-ext20-20');
+  await page.screenshot({ path: path.join(outDir, '19-w8-entry-ext20-20.png'), fullPage: true });
+
+  // 21b) 20c 全 20 席逐席走查：进入 → 标签/时钟/state → 面板 → 政策采纳 → 推进一年 → 事件（若有）→ 节点（按节点年推进到触发；若有）→ 刷新恢复（首席）
+  const w8Loop = ext20BuildPresent.slice();
+  const w8Entered = info.w8.ext20.entered;
+  for (const seatId of w8Loop) {
+    const slug = ext20SlugOf(seatId);
+    const meta = ext20MetaOf(seatId) || {};
+    const spec = (ext20Bi && Array.isArray(ext20Bi.present) ? ext20Bi.present : []).find((p) => String(p && (p.seatId || p)) === seatId) || {};
+    const expYear = Number(spec.entryYear ?? meta.entryYear);
+    const expPeriod = String(spec.entryPeriod || meta.entryPeriod || ('X' + (Number.isFinite(expYear) ? expYear : '')));
+    const seatNodeSpecs = ext20NodeSpecs.filter((s) => String(s.seatId || '') === seatId);
+    const nodeYear = seatNodeSpecs.length ? Math.max(...seatNodeSpecs.map((s) => Number(s.year)).filter((n) => Number.isFinite(n))) : null;
+    const rec = { seatId, slug, entryYear: expYear, entryPeriod: expPeriod, advCount: 0, maxAdv: 0, nodeYear: null, policy: null, events: 'none', nodes: 'none', steps: 0, nodeSpecs: seatNodeSpecs.map((s) => ({ id: s.id, year: s.year })), triggeredNode: null, nodeDefId: null, stepsText: [], state0: null, panels: null };
+    w8Entered.push(rec);
+    await page.goto(baseUrl, { waitUntil: 'load' });
+    await page.waitForSelector('#ext20-section', { timeout: 25000 });
+    const btn = page.locator(`.ext20-enter-btn[data-seat="${seatId}"]`);
+    const btnN = await btn.count();
+    check(`W8 20c（${slug}）：入口有真实“进入此席（20 世纪扩展）”按钮且可用`, btnN === 1 && (await btn.first().isEnabled()), `count=${btnN}`);
+    if (btnN !== 1) continue;
+    await btn.first().click();
+    await page.waitForSelector('.shell-head', { timeout: 30000 });
+    await page.waitForSelector('#w3-policies', { timeout: 25000 });
+    await page.waitForSelector('#w4-legacy', { timeout: 25000 });
+    const s0 = await readExt20Session();
+    const hashNow = await page.evaluate(() => location.hash);
+    const topTxt = (await page.locator('.top-ext20-tag').count()) ? (await page.locator('.top-ext20-tag').first().innerText()).replace(/\s+/g, ' ') : '';
+    const headTxt = (await page.locator('.shell-head').innerText()).replace(/\s+/g, ' ');
+    const bannerTxt = (await page.locator('.ext20-banner').count()) ? (await page.locator('.ext20-banner').first().innerText()).replace(/\s+/g, ' ') : '';
+    const clock0 = (await page.locator('.shell-clock').innerText()).replace(/\s+/g, ' ');
+    const engineBanners = await page.locator('.engine-banner').count();
+    check(`W8 20c（${slug}）：点入口真实创建并进入同一壳（createGameAsync · centuryExtension:true；hash 为该 20c 席 overview；无“内核未接入”横幅）`,
+      hashNow === '#/seat/' + seatId + '/overview' && engineBanners === 0 && headTxt.includes('20 世纪扩展') && (await page.locator('.shell-title').innerText()).trim().length > 0,
+      `hash=${hashNow} engineBanner=${engineBanners}`);
+    check(`W8 20c（${slug}）：顶栏/壳头/徽标/壳横幅显示“20 世纪扩展 · EXT20 · 1914–2000”（独立清单/终年 2000/主盘 1900 终年不动/不是 B6 或等级或刻度）`,
+      topTxt === '20 世纪扩展 · EXT20 · 1914–2000' && headTxt.includes('20 世纪扩展 · EXT20 · 1914–2000') && (await page.locator('.shell-head .ext20-badge').count()) === 1
+      && bannerTxt.includes('20 世纪扩展 · EXT20 · 1914–2000') && bannerTxt.includes('终年 2000') && bannerTxt.includes('主盘 1900 终年不动') && bannerTxt.includes('不是 B6') && bannerTxt.includes('不是等级或刻度'),
+      `top=${topTxt} banner=${bannerTxt.slice(0, 90)}`);
+    check(`W8 20c（${slug}）：壳时钟为 EXT20 扩展年代档（“EXT20 · 20 世纪（完整设计扩展包）”；1914–2000 包内节点/主盘 1900 不动；公元纪年与 state 年份一致）`,
+      clock0.includes('EXT20 · 20 世纪（完整设计扩展包）') && clock0.includes('年代档（扩展）') && clock0.includes('1914–2000（包内节点；主盘终年 1900 不动）')
+      && clock0.includes('公元') && s0.ok && s0.year !== null && clock0.includes(String(s0.year)), `year=${s0.year} clock=${clock0.slice(0, 140)}`);
+    check(`W8 20c（${slug}）：state 真实为 20c 局（extension=20c · centuryExtension=true · entryPeriod=${expPeriod} · bandId=EXT20 · terminalYear=2000 · meta.content 真实载入；会话持久化 extension=20c）`,
+      s0.ok === true && s0.extension === '20c' && s0.centuryExtension === true && s0.entryPeriod === expPeriod && s0.bandId === 'EXT20' && s0.terminalYear === 2000 && s0.worldTerminalYear === 2000
+      && s0.hasContent === true && s0.seatId === seatId && s0.sessionExtension === '20c' && s0.contentMode === 'ext20-pack',
+      JSON.stringify({ extension: s0.extension, centuryExtension: s0.centuryExtension, entryPeriod: s0.entryPeriod, bandId: s0.bandId, terminalYear: s0.terminalYear, worldTerminalYear: s0.worldTerminalYear, hasContent: s0.hasContent, sessionExtension: s0.sessionExtension }).slice(0, 300));
+    rec.state0 = { year: s0.year, bandId: s0.bandId, extension: s0.extension, centuryExtension: s0.centuryExtension, entryPeriod: s0.entryPeriod, terminalYear: s0.terminalYear, hasContent: s0.hasContent, contentCounts: s0.contentCounts, tickLogLen: s0.tickLogLen, saveLen: s0.saveLen };
+    await page.waitForSelector('#w5-events', { timeout: 15000 });
+    await page.waitForSelector('#w6-failures', { timeout: 15000 });
+    const dimN = await page.locator('#w4-legacy .history-dim').count();
+    const goalN = await page.locator('#w4-goals .goal-item').count();
+    const failTxt = (await page.locator('#w6-failures').innerText()).replace(/\s+/g, ' ');
+    const failItems = await page.locator('#w6-failures .failure-item').count();
+    const evTxt0 = (await page.locator('#w5-events').innerText()).replace(/\s+/g, ' ');
+    rec.panels = { historyDims: dimN, goals: goalN, failuresItems: failItems, failuresText: failTxt.slice(0, 100) };
+    check(`W8 20c（${slug}）：复用 W3–W6 真实面板（政策 / 目标与六维史评 / 在行条款 / 事件节点 / 失败条件只读且无假按钮）`,
+      dimN === 6 && goalN >= 1 && (await page.locator('#w5-inforce').count()) === 1 && /事件窗口/.test(evTxt0) && /重要节点/.test(evTxt0)
+      && /失败 \/ 崩解条件（内容驱动 · 只读）/.test(failTxt) && (/没有 failureConditions 定义/.test(failTxt) || failItems > 0) && (await page.locator('#w6-failures button, #w6-failures a').count()) === 0,
+      `historyDims=${dimN} goals=${goalN} failItems=${failItems} ${failTxt.slice(0, 60)}`);
+    await auditText(page, `w8-ext20-${slug}-entered`);
+    if (seatId === w8Loop[0]) await page.screenshot({ path: path.join(outDir, `19b-w8-20c-${slug}-entered.png`), fullPage: true });
+
+    const polN = await page.locator('#w3-policies .policy-item').count();
+    const polBtnN = await page.locator('#w3-policies .policy-adopt-btn').count();
+    rec.policy = { options: polN, buttons: polBtnN, picked: null, result: '', inforceAfter: 0 };
+    if (polN > 0 && polBtnN > 0) {
+      const execPick = page.locator('#w3-policies .policy-item[data-execution="1"]').first();
+      const pickEl = (await execPick.count()) ? execPick : page.locator('#w3-policies .policy-item').first();
+      rec.policy.picked = await pickEl.getAttribute('data-template');
+      await pickEl.locator('.policy-adopt-btn').first().click();
+      await page.waitForSelector('#w3-policies .policy-result.is-ok', { timeout: 12000 });
+      rec.policy.result = (await page.locator('#w3-policies .policy-result').first().innerText()).replace(/\s+/g, ' ').slice(0, 240);
+      rec.policy.inforceAfter = await page.locator('#w5-inforce .clause-item[data-status="in_force"]').count();
+      check(`W8 20c（${slug}）：政策真实采纳（W3 takePolicyProposal → “已采纳…在行条款 clause.…”；在行条款进入 W5 列表）`,
+        /已采纳|已经在行/.test(rec.policy.result) && /clause\./.test(rec.policy.result) && rec.policy.inforceAfter >= 1,
+        `tpl=${rec.policy.picked} inforce=${rec.policy.inforceAfter} ${rec.policy.result.slice(0, 130)}`);
+    } else {
+      const polTxt = (await page.locator('#w3-policies').innerText()).replace(/\s+/g, ' ');
+      check(`W8 20c（${slug}）：政策面板无可行项 → 事实句、无采纳按钮、不造假`, polBtnN === 0 && /没有可议政策|暂无可议/.test(polTxt), polTxt.slice(0, 150));
+    }
+
+    const y0 = s0.year; const tick0 = s0.tickLogLen;
+    await page.locator('#w1-rules .advance-actions .btn', { hasText: '推进一年' }).first().click();
+    await page.waitForSelector('#w1-rules .advance-result:not([hidden])', { timeout: 15000 });
+    await page.waitForTimeout(140);
+    const advTxt1 = (await page.locator('#w1-rules .advance-result').first().innerText()).replace(/\s+/g, ' ');
+    const s1 = await readExt20Session();
+    const clock1 = (await page.locator('.shell-clock').innerText()).replace(/\s+/g, ' ');
+    rec.advCount = 1; rec.advanceResult = advTxt1.slice(0, 160);
+    check(`W8 20c（${slug}）：真实推进一年（advanceYear：时钟 ${y0}→${s1.year}；tickLog 新增；壳时钟同步；仍为 EXT20 局）`,
+      s1.ok && Number(s1.year) === Number(y0) + 1 && Number(s1.tickLogLen) > Number(tick0) && /推进一年/.test(advTxt1) && /新增 tickLog [1-9]\d* 条/.test(advTxt1)
+      && clock1.includes(String(s1.year)) && s1.extension === '20c' && s1.bandId === 'EXT20',
+      `year ${y0}→${s1.year} tickLog ${tick0}→${s1.tickLogLen} ${advTxt1.slice(0, 100)}`);
+    const advOnce = async () => {
+      await page.locator('#w1-rules .advance-actions .btn', { hasText: '推进一年' }).first().click();
+      await page.waitForSelector('#w1-rules .advance-result:not([hidden])', { timeout: 15000 });
+      await page.waitForTimeout(110);
+      rec.advCount += 1;
+    };
+    const hasOpenWin = async () => (await page.locator('#w5-events .event-item[data-status="pending"]:not(.node-item)').count()) > 0;
+    const hasOpenNode = async () => (await page.locator('#w5-events .node-item[data-status="pending"], #w5-events .node-item[data-status="active"]').count()) > 0;
+    const maxAdv = seatNodeSpecs.length && Number.isFinite(nodeYear) ? Math.min(42, Math.max(4, (nodeYear - expYear) + 4)) : 3;
+    rec.maxAdv = maxAdv; rec.nodeYear = nodeYear;
+    while (rec.advCount < maxAdv && !(await hasOpenWin()) && !(await hasOpenNode())) await advOnce();
+
+    if (await hasOpenWin()) {
+      const winEl = page.locator('#w5-events .event-item[data-status="pending"]:not(.node-item)').first();
+      const winId = await winEl.getAttribute('data-window');
+      const optId = await winEl.locator('.event-resolve-btn').first().getAttribute('data-option');
+      await winEl.locator('.event-resolve-btn').first().click();
+      await page.waitForSelector('#w5-events .events-result.is-ok', { timeout: 12000 });
+      const r = (await page.locator('#w5-events .events-result').first().innerText()).replace(/\s+/g, ' ');
+      rec.events = 'resolved'; rec.eventsText = r.slice(0, 240); rec.eventWindowId = winId;
+      info.w8.ext20.eventsResolved.push({ slug, windowId: winId, optionId: optId });
+      check(`W8 20c（${slug}）：真实事件窗口处置（resolveEventWindow → resolved + 选项 + H 后果/effects + tickLog event_resolved）`,
+        /已处置事件/.test(r) && /status=resolved/.test(r) && (!optId || r.includes(optId)) && /H 后果：h\.\d+/.test(r) && /tickLog 新增：event_resolved/.test(r),
+        `win=${winId} opt=${optId} ${r.slice(0, 200)}`);
+    } else {
+      const evTxt = (await page.locator('#w5-events').innerText()).replace(/\s+/g, ' ');
+      check(`W8 20c（${slug}）：推进 ${rec.advCount} 年无待决事件窗口（本席未触发或未达触发条件）→ 事实句、无假处置/忽略按钮`,
+        /暂无事件窗口|当前没有待决事件窗口/.test(evTxt) && (await page.locator('#w5-events .event-resolve-btn, #w5-events .event-ignore-btn').count()) === 0, evTxt.slice(0, 160));
+    }
+
+    while (rec.advCount < maxAdv && !(await hasOpenNode())) await advOnce();
+    if (await hasOpenNode()) {
+      const nodeEl0 = page.locator('#w5-events .node-item[data-status="pending"], #w5-events .node-item[data-status="active"]').first();
+      const nodeId0 = await nodeEl0.getAttribute('data-node');
+      rec.triggeredNode = nodeId0;
+      rec.nodeDefId = String(nodeId0 || '').replace(/^node\.node\./, 'node.').replace(/\.\d+$/, '');
+      let firstResultOk = false; let firstResultTxt = '';
+      for (let i = 0; i < 10; i += 1) {
+        const open = page.locator('#w5-events .node-item[data-status="pending"], #w5-events .node-item[data-status="active"]').first();
+        if (!(await open.count())) break;
+        const nb = open.locator('.node-step-btn').first();
+        if (!(await nb.count())) break;
+        const oid = await nb.getAttribute('data-option');
+        await nb.click();
+        await page.waitForSelector('#w5-events .events-result.is-ok', { timeout: 12000 });
+        await page.waitForTimeout(90);
+        const rt = (await page.locator('#w5-events .events-result').first().innerText()).replace(/\s+/g, ' ');
+        if (!firstResultOk) {
+          firstResultTxt = rt.slice(0, 280);
+          firstResultOk = /节点/.test(rt) && !!oid && /第 \d+ 步|共 \d+ 步/.test(rt) && /tickLog 新增：node_step/.test(rt) && /H 后果：|effects：|aftermath/.test(rt);
+          rec.stepsText.push(firstResultTxt);
+        }
+        rec.steps += 1;
+      }
+      const doneOpen = await page.locator('#w5-events .node-item[data-status="pending"], #w5-events .node-item[data-status="active"]').count();
+      const nodesDoneTxt = (await page.locator('#w5-events .nodes-done').count()) ? await page.locator('#w5-events .nodes-done').evaluate((el) => (el.textContent || '').replace(/\s+/g, ' ')) : '';
+      rec.nodes = 'stepped'; rec.nodesDone = nodesDoneTxt.slice(0, 220);
+      if (/status=(resolved|expired)/.test(nodesDoneTxt)) { info.w8.ext20.nodesTriggered.push(rec.nodeDefId); info.w8.ext20.nodesResolved.push(rec.nodeDefId); }
+      check(`W8 20c（${slug}）：真实重要节点逐步推进（advanceNodeStep；${rec.nodeDefId}）：第 n 步/选项/tickLog node_step → 走完 status=resolved 或 expired + 步数（推进 ${rec.advCount} 年；节点年 ${nodeYear}）`,
+        rec.steps >= 1 && firstResultOk && doneOpen === 0 && /status=(resolved|expired)/.test(nodesDoneTxt) && /已走 \d+ \/ 共 \d+ 步/.test(nodesDoneTxt),
+        `adv=${rec.advCount}/${maxAdv} steps=${rec.steps} open=${doneOpen} ${nodesDoneTxt.slice(0, 150)}`);
+    } else {
+      const evTxtN = (await page.locator('#w5-events').innerText()).replace(/\s+/g, ' ');
+      check(`W8 20c（${slug}）：本席无节点配置/节点未触发（manifest 节点 ${seatNodeSpecs.length} 个；推进 ${rec.advCount} 年）→ 事实句、无假步进按钮`,
+        /暂无重要节点|当前没有待触发/.test(evTxtN) && (await page.locator('#w5-events .node-step-btn').count()) === 0,
+        `adv=${rec.advCount} nodes=${seatNodeSpecs.length} ${evTxtN.slice(0, 140)}`);
+    }
+    if (seatId === w8Loop[0]) {
+      const sBeforeReload = await readExt20Session();
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForSelector('#w3-policies', { timeout: 25000 });
+      await page.waitForSelector('.shell-head', { timeout: 15000 });
+      const sAfterReload = await readExt20Session();
+      rec.persistedAfterReload = (await page.locator('.top-ext20-tag').count()) === 1 && sAfterReload.ok && sAfterReload.extension === '20c' && sAfterReload.centuryExtension === true && sAfterReload.entryPeriod === expPeriod
+        && sAfterReload.year === sBeforeReload.year && sAfterReload.tickLogLen === sBeforeReload.tickLogLen && sAfterReload.bandId === 'EXT20';
+      check(`W8 20c（${slug}）：刷新后 20c 局从本机会话恢复（extension=20c / centuryExtension=true / EXT20 / entryPeriod=${expPeriod} / 年份与 tickLog 一致）`,
+        rec.persistedAfterReload === true, `year=${sAfterReload.year} tick=${sAfterReload.tickLogLen}`);
+    }
+    await auditText(page, `w8-ext20-${slug}-after`);
+    await page.screenshot({ path: path.join(outDir, `19c-w8-20c-${slug}-after.png`), fullPage: true });
+  }
+
+  // 21c) 10 节点汇总 + 真实事件汇总
+  const w8NodeTriggered = [...new Set(info.w8.ext20.nodesTriggered)];
+  const w8NodeResolved = [...new Set(info.w8.ext20.nodesResolved)];
+  const w8NodeMissing = ext20NodeIds.filter((id) => !w8NodeTriggered.includes(id));
+  info.w8.ext20.nodesTriggered = w8NodeTriggered; info.w8.ext20.nodesResolved = w8NodeResolved;
+  check('W8 20c 节点汇总：manifest 10 个真实节点全部由对应席触发 → advanceNodeStep 走完（resolved/expired，写入 state 与已结束事实）',
+    w8NodeTriggered.length === 10 && w8NodeMissing.length === 0 && w8NodeResolved.length === 10 && ext20NodeIds.length === 10,
+    `triggered=${w8NodeTriggered.length}/10 resolved=${w8NodeResolved.length}/10 missing=${w8NodeMissing.join(',') || '无'}`);
+  const w8EvSeats = [...new Set(info.w8.ext20.eventsResolved.map((e) => e.slug))];
+  check('W8 20c 事件汇总：真实事件窗口经 resolveEventWindow 处置并写入 state（W7 4 席 japan/prc/usa/ghana + W8 席；无假事件）',
+    info.w8.ext20.eventsResolved.length >= 4 && w8EvSeats.length >= 4, `eventsResolved=${info.w8.ext20.eventsResolved.length} seats=${w8EvSeats.join(',')}`);
+
+  // 21d) 20c 继任/换席边 v1：german-empire-1914 → weimar-1919（EXT-SUC-01 / 1919）
+  const w8SuccFrom = 'seat.20c.europe-mediterranean.german-empire-1914';
+  const w8SuccTo = 'seat.20c.europe-mediterranean.weimar-1919';
+  if (ext20BuildPresent.includes(w8SuccFrom) && ext20BuildPresent.includes(w8SuccTo)) {
+    const succInfo = { from: w8SuccFrom, to: w8SuccTo, edgeId: 'EXT-SUC-01', beforeEnd: null, afterEnd: null, succeeded: null, reload: null };
+    info.w8.ext20.succ = succInfo;
+    await page.goto(baseUrl, { waitUntil: 'load' });
+    await page.waitForSelector('#ext20-section', { timeout: 25000 });
+    await page.locator(`.ext20-enter-btn[data-seat="${w8SuccFrom}"]`).click();
+    await page.waitForSelector('.shell-head', { timeout: 30000 });
+    await page.waitForSelector('#w4-legacy', { timeout: 25000 });
+    await page.waitForSelector('#w4-legacy .successor-list', { timeout: 15000 });
+    const succBeforeTxt = (await page.locator('#w4-legacy').innerText()).replace(/\s+/g, ' ');
+    const itemBefore = page.locator(`#w4-legacy .successor-item[data-to="${w8SuccTo}"]`);
+    succInfo.beforeEnd = { itemCount: await itemBefore.count(), selectable: (await itemBefore.count()) ? await itemBefore.first().getAttribute('data-selectable') : null, btns: await page.locator('#w4-legacy .successor-btn').count(), text: (await itemBefore.count()) ? (await itemBefore.first().innerText()).replace(/\s+/g, ' ').slice(0, 240) : '' };
+    check('W8 20c 继任（german-1914→weimar-1919）：20c 席史评/继任面板列出 20c 扩展边 EXT-SUC-01、来源清单/条件/证据状态；未结束 + 边年在未来时只列事实与原因、无“继任到此席”按钮（不造假）',
+      (await itemBefore.count()) === 1 && (await itemBefore.first().getAttribute('data-selectable')) === '0' && (await page.locator('#w4-legacy .successor-btn').count()) === 0
+      && /EXT-SUC-01/.test(succBeforeTxt) && /20c 扩展边/.test(succBeforeTxt) && /20c 扩展继任边/.test(succBeforeTxt) && /seat_not_ended|尚未结束/.test(succBeforeTxt) && /edge_year_in_future|晚于当前年/.test(succBeforeTxt),
+      `item=${await itemBefore.count()} sel=${succInfo.beforeEnd.selectable} btns=${succInfo.beforeEnd.btns} ${succInfo.beforeEnd.text.slice(0, 120)}`);
+    // 推进到边年 1919（1914 → 1919；节点 july-crisis 1915 会触发，留在 pending 不阻塞时间）
+    for (let i = 0; i < 5; i += 1) {
+      await page.locator('#w1-rules .advance-actions .btn', { hasText: '推进一年' }).first().click();
+      await page.waitForSelector('#w1-rules .advance-result:not([hidden])', { timeout: 15000 });
+      await page.waitForTimeout(110);
+    }
+    const sAt1919 = await readExt20Session();
+    await page.locator('#w4-legacy .legacy-retire-btn').click();
+    await page.waitForSelector('#w4-legacy .legacy-confirm[data-kind="retire"]', { timeout: 10000 });
+    await page.locator('#w4-legacy .legacy-confirm-yes').click();
+    await page.waitForSelector('#w4-legacy .legacy-ended-fact', { timeout: 10000 });
+    await page.waitForSelector(`#w4-legacy .successor-btn[data-to="${w8SuccTo}"]`, { timeout: 10000 });
+    const succBtn = page.locator(`#w4-legacy .successor-btn[data-to="${w8SuccTo}"]`);
+    const itemAfter = page.locator(`#w4-legacy .successor-item[data-to="${w8SuccTo}"]`);
+    const succAfterTxt = (await itemAfter.innerText()).replace(/\s+/g, ' ');
+    succInfo.afterEnd = { year: sAt1919.year, ended: true, selectable: await itemAfter.getAttribute('data-selectable'), button: await succBtn.count(), text: succAfterTxt.slice(0, 260) };
+    check('W8 20c 继任：推进到边年 1919 并真实退席（retireSeat）后，20c 扩展边 EXT-SUC-01 变为可选 → 出现“继任到此席”按钮（目标 20c bundle 已纳入；显示匹配入局年 1919）',
+      String(sAt1919.year) === '1919' && (await itemAfter.getAttribute('data-selectable')) === '1' && (await succBtn.count()) === 1 && (await succBtn.innerText()).includes('继任到此席') && /EXT-SUC-01/.test(succAfterTxt) && /已纳入（匹配入局年 1919）/.test(succAfterTxt),
+      `year=${succInfo.afterEnd.year} sel=${succInfo.afterEnd.selectable} ${succAfterTxt.slice(0, 160)}`);
+    await auditText(page, 'w8-succ-before');
+    await page.screenshot({ path: path.join(outDir, '19d-w8-succ-ext20-before.png'), fullPage: true });
+    await succBtn.click();
+    await page.waitForSelector('#w4-legacy .legacy-result-succession.is-ok', { timeout: 20000 });
+    await page.waitForSelector('.shell-head', { timeout: 15000 });
+    const succSess = await readExt20Session();
+    const succHash = await page.evaluate(() => location.hash);
+    const succResultTxt = (await page.locator('#w4-legacy .legacy-result-succession').first().innerText()).replace(/\s+/g, ' ');
+    const succHeadTxt = (await page.locator('.shell-head').innerText()).replace(/\s+/g, ' ');
+    const succClock = (await page.locator('.shell-clock').innerText()).replace(/\s+/g, ' ');
+    const succRaw = await page.evaluate(() => { try { const o = JSON.parse(localStorage.getItem('zhiguo.v8.w0.session.v1') || 'null'); if (!o || !o.save) return null; const s = JSON.parse(o.save); const st = s && s.state ? s.state : s; return { seatId: o.seatId, extension: o.extension ?? null, contentMode: o.contentMode ?? null, entryYear: o.entryYear, stExtension: st.extension ?? null, centuryExtension: st.centuryExtension ?? null, entryPeriod: st.entryPeriod ?? null, terminalYear: st.terminalYear ?? st.world?.terminalYear ?? null, year: st.currentYear ?? st.time?.year ?? null, continuation: st.meta?.continuation || null, hasContent: Boolean(st.meta?.content), rulesEnabled: st.rules?.enabled === true }; } catch { return null; } });
+    succInfo.succeeded = { hash: succHash, sess: succSess, raw: succRaw, resultTxt: succResultTxt.slice(0, 240), head: succHeadTxt.slice(0, 120), clock: succClock.slice(0, 140) };
+    check('W8 20c 继任：点击“继任到此席”真实 succeedTo（20c→20c，传目标 weimar-1919 bundle）→ 新会话为新 20c 席（hash/seatId=weimar-1919；extension=20c · centuryExtension=true · entryPeriod=X1919 · terminalYear=2000 · 真实内容 · 规则启用 · 年份 1919）',
+      succHash === '#/seat/' + w8SuccTo + '/legacy' && succSess.ok && succSess.seatId === w8SuccTo && succSess.extension === '20c' && succSess.centuryExtension === true && succSess.entryPeriod === 'X1919' && succSess.terminalYear === 2000 && succSess.worldTerminalYear === 2000 && succSess.hasContent === true && String(succSess.year) === '1919',
+      JSON.stringify({ hash: succHash, seatId: succSess.seatId, ext: succSess.extension, cext: succSess.centuryExtension, ep: succSess.entryPeriod, term: succSess.terminalYear, year: succSess.year }).slice(0, 280));
+    check('W8 20c 继任：state.meta.continuation 记录 fromSeatId=旧席 / toSeatId=weimar-1919 / fromExtension=20c / extension=20c / worldContinues=true / inheritsResources=false（旧资源不继承、seed/worldMode 延续）；结果条/壳头/时钟显示 20c 扩展席 EXT20 · 终年 2000',
+      Boolean(succRaw && succRaw.continuation && succRaw.continuation.fromSeatId === w8SuccFrom && succRaw.continuation.toSeatId === w8SuccTo && succRaw.continuation.fromExtension === '20c' && succRaw.continuation.extension === '20c' && succRaw.continuation.worldContinues === true && succRaw.continuation.inheritsResources === false && succRaw.continuation.edgeId === 'EXT-SUC-01')
+      && /已继任/.test(succResultTxt) && /20c 扩展席/.test(succResultTxt) && /EXT20/.test(succResultTxt) && /终年 2000/.test(succResultTxt) && /20 世纪扩展 · EXT20 · 1914–2000/.test(succHeadTxt) && succClock.includes('EXT20') && (await page.locator('.top-ext20-tag').count()) === 1,
+      `continuation=${JSON.stringify(succRaw && succRaw.continuation).slice(0, 260)} result=${succResultTxt.slice(0, 120)}`);
+    await auditText(page, 'w8-succ-after');
+    await page.screenshot({ path: path.join(outDir, '19d-w8-succ-ext20-after.png'), fullPage: true });
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForSelector('#w4-legacy', { timeout: 25000 });
+    await page.waitForSelector('.shell-head', { timeout: 15000 });
+    const succReload = await readExt20Session();
+    succInfo.reload = { ok: succReload.ok, seatId: succReload.seatId, extension: succReload.extension, entryPeriod: succReload.entryPeriod, terminalYear: succReload.terminalYear, year: succReload.year };
+    check('W8 20c 继任：刷新后新席（weimar-1919）从本机会话恢复（seatId/extension=20c/centuryExtension=true/X1919/终年 2000/EXT20 顶栏；旧席存档不被回滚）',
+      succReload.ok && succReload.seatId === w8SuccTo && succReload.extension === '20c' && succReload.centuryExtension === true && succReload.entryPeriod === 'X1919' && succReload.terminalYear === 2000 && succReload.bandId === 'EXT20' && (await page.locator('.top-ext20-tag').count()) === 1,
+      JSON.stringify(succInfo.reload));
+  } else {
+    check('W8 20c 继任：构建缺 german-1914 或 weimar-1919，无法验证 20c 继任边（如实记录）', false, 'missing ext20 seats');
+  }
+
+  // 21e) 20c AI 世界（W8）：玩家为 20c 席（german-1914），AI = 2 个 20c 席（japan-1945, usa-1933）+ 1 个主盘席（late-qing）
+  const w8Ai = { supported: null, player20c: null, mainPlayer: null };
+  info.w8.ext20.ai = w8Ai;
+  const w8AiSeats20 = ext20BuildPresent.filter((id) => id !== w8SuccFrom && (id === 'seat.20c.east-asia-core.japan-1945' || id === 'seat.20c.north-america.usa-1933'));
+  if (ext20BuildPresent.includes(w8SuccFrom) && w8AiSeats20.length === 2 && packSeatIds.includes('seat.east-asia-core.late-qing')) {
+    await page.goto(baseUrl + '#/seat/' + encodeURIComponent(w8SuccFrom) + '/aiworld', { waitUntil: 'load' });
+    await page.waitForSelector('#w5-aiworld .aiworld-init-btn', { timeout: 30000 });
+    await page.waitForSelector('#w5-aiworld .aiworld-ext20-scope', { timeout: 15000 });
+    const aiScope = (await page.locator('#w5-aiworld .aiworld-ext20-scope').first().innerText()).replace(/\s+/g, ' ');
+    const aiScopeNote = (await page.locator('#w5-aiworld .aiworld-scope-note').first().innerText()).replace(/\s+/g, ' ');
+    const extCbFor20cPlayer = await page.locator('#w5-aiworld .ai-pick-cb[data-seat^="seat.20c."]').count();
+    const mainCbFor20cPlayer = await page.locator('#w5-aiworld .ai-pick-cb[data-seat]:not([data-seat^="seat.20c."])').count();
+    check('W8 20c AI：20c 席（german-1914）可打开 AI 世界面板；面板事实句声明内核支持 20c AI spec、可选 20c 有内容 AI 席 19 席（20 已落盘 − 玩家自己）；候选含 20c 与主盘有内容席（仅真实 bundle）',
+      /内核支持 20c AI spec/.test(aiScope) && aiScope.includes(`当前可选 20c 有内容 AI 席 ${ext20BuildPresent.length - 1} 席`) && /EXT20 · 终年 2000/.test(aiScope)
+      && extCbFor20cPlayer === ext20BuildPresent.length - 1 && mainCbFor20cPlayer >= 120 && /W5 AI 世界试运行/.test(aiScopeNote),
+      `scope=${aiScope.slice(0, 120)} cb20c=${extCbFor20cPlayer} cbMain=${mainCbFor20cPlayer}`);
+    await page.locator('#w5-aiworld .aiworld-pick summary').first().click();
+    // 选：late-qing（保留默认）+ japan-1945 + usa-1933（20c）；取消其它默认主盘席
+    await page.locator('#w5-aiworld .ai-pick-cb[data-seat="seat.east-asia-core.late-qing"]').check();
+    await page.locator('#w5-aiworld .ai-pick-cb[data-seat="seat.east-asia-core.shang-zhou"]').uncheck();
+    await page.locator('#w5-aiworld .ai-pick-cb[data-seat="seat.europe-mediterranean.england-britain"]').uncheck();
+    await page.locator('#w5-aiworld .ai-pick-cb[data-seat="seat.20c.east-asia-core.japan-1945"]').check();
+    await page.locator('#w5-aiworld .ai-pick-cb[data-seat="seat.20c.north-america.usa-1933"]').check();
+    const sBeforeAi = await readExt20Session();
+    await page.locator('#w5-aiworld .aiworld-init-btn').click();
+    await page.waitForSelector('#w5-aiworld .aiworld-polity[data-status="active"]', { timeout: 30000 });
+    await page.waitForTimeout(150);
+    const polActive = await page.locator('#w5-aiworld .aiworld-polity[data-status="active"]').count();
+    const pol20cActive = await page.locator('#w5-aiworld .aiworld-polity[data-status="active"][data-seat^="seat.20c."]').count();
+    const polMainActive = await page.locator('#w5-aiworld .aiworld-polity[data-status="active"][data-seat="seat.east-asia-core.late-qing"]').count();
+    const aiText0 = (await page.locator('#w5-aiworld').innerText()).replace(/\s+/g, ' ');
+    check('W8 20c AI：真实 initializeWorld（20c 玩家 + 2 个 20c AI 席 + 1 个主盘 AI 席 → 3 个 active 政体，无 no_content）；面板显示 20c 扩展席 EXT20 · 终年 2000（extension=20c / centuryExtension=true / 入局期 X1945 / terminalYear 2000）与主盘 AI 混编',
+      polActive === 3 && pol20cActive === 2 && polMainActive === 1 && /其中 20c 扩展 AI 政体 2 个（EXT20 · 终年 2000）/.test(aiText0) && /20c 扩展席（EXT20 · 终年 2000）/.test(aiText0)
+      && /extension=20c · centuryExtension=true · 入局期 X1945/.test(aiText0) && /terminalYear 2000/.test(aiText0) && /玩家席：德意志帝国 1914（seat\.20c\.europe-mediterranean\.german-empire-1914）/.test(aiText0) && /W5 AI 世界试运行：仅 3 个有内容 AI 政体，不是 120 席完整世界。/.test(aiText0),
+      `active=${polActive} 20c=${pol20cActive} main=${polMainActive}`);
+    await page.locator('#w5-aiworld .aiworld-step-btn[data-years="1"]').click();
+    await page.waitForSelector('#w5-aiworld .aiworld-result.is-ok', { timeout: 20000 });
+    const aiStepTxt = (await page.locator('#w5-aiworld .aiworld-result.is-ok').first().innerText()).replace(/\s+/g, ' ');
+    const aiAfterText = (await page.locator('#w5-aiworld').innerText()).replace(/\s+/g, ' ');
+    const sAfterAi = await readExt20Session();
+    const japanCardTxt = (await page.locator('#w5-aiworld .aiworld-polity[data-seat="seat.20c.east-asia-core.japan-1945"]').innerText()).replace(/\s+/g, ' ');
+    w8Ai.player20c = { active: polActive, active20c: pol20cActive, step: aiStepTxt.slice(0, 300), japan: japanCardTxt.slice(0, 200), playerYear: sAfterAi.year };
+    check('W8 20c AI：runAiWorldStep 真实推进 1 年（处理 3 个政体：20c 席 japan-1945/usa-1933 与主盘 late-qing；结果含年份前移与决策/按兵不动）；玩家（20c）state 未被 AI 步改动',
+      /推进 AI 1 年/.test(aiStepTxt) && /处理 3 个政体/.test(aiStepTxt) && /playerTouched=false/.test(aiStepTxt) && /日本 1945/.test(aiStepTxt) && /美国 1933/.test(aiStepTxt) && /公元 1945 年 → 公元 1946 年/.test(aiStepTxt)
+      && sAfterAi.saveLen === sBeforeAi.saveLen && String(sAfterAi.year) === String(sBeforeAi.year) && sAfterAi.extension === '20c' && /公元 1946 年/.test(aiAfterText) && /当前年 公元 1946 年/.test(japanCardTxt),
+      `step=${aiStepTxt.slice(0, 160)} playerYear=${sAfterAi.year} saveLen=${sBeforeAi.saveLen}→${sAfterAi.saveLen}`);
+    await auditText(page, 'w8-aiworld-20c-player');
+    await page.screenshot({ path: path.join(outDir, '19e-w8-aiworld-20c-player.png'), fullPage: true });
+
+    // 主盘玩家（late-qing）+ 2 个 20c AI 席（japan-1945, india-1947）
+    if (await enterPackSeat('seat.east-asia-core.late-qing')) {
+      await page.goto(baseUrl + '#/seat/' + encodeURIComponent('seat.east-asia-core.late-qing') + '/aiworld', { waitUntil: 'load' });
+      await page.waitForSelector('#w5-aiworld .aiworld-init-btn', { timeout: 25000 });
+      const aiScope2 = (await page.locator('#w5-aiworld .aiworld-ext20-scope').first().innerText()).replace(/\s+/g, ' ');
+      const extCbMainPlayer = await page.locator('#w5-aiworld .ai-pick-cb[data-seat^="seat.20c."]').count();
+      check('W8 20c AI：主盘玩家（late-qing）的 AI 面板同样可勾选 20c 有内容 AI 席（20 个 20c 候选，仅已落盘 bundle）；事实句给出 20c 可选数',
+        /内核支持 20c AI spec/.test(aiScope2) && aiScope2.includes(`当前可选 20c 有内容 AI 席 ${ext20BuildPresent.length} 席`) && extCbMainPlayer === ext20BuildPresent.length,
+        `cb20c=${extCbMainPlayer} scope=${aiScope2.slice(0, 100)}`);
+      await page.locator('#w5-aiworld .aiworld-pick summary').first().click();
+      // 取消当前所有已勾选（含上一轮 ui.aiPick 留下的 20c/主盘席）；只勾选 japan-1945、india-1947 两个 20c 席 → 仅 20c AI 的小世界（2 政体）
+      while ((await page.locator('#w5-aiworld .ai-pick-cb:checked').count()) > 0) await page.locator('#w5-aiworld .ai-pick-cb:checked').first().uncheck();
+      await page.locator('#w5-aiworld .ai-pick-cb[data-seat="seat.20c.east-asia-core.japan-1945"]').check();
+      await page.locator('#w5-aiworld .ai-pick-cb[data-seat="seat.20c.south-asia.india-1947"]').check();
+      const sMainBefore = await readExt20Session();
+      await page.locator('#w5-aiworld .aiworld-init-btn').click();
+      await page.waitForSelector('#w5-aiworld .aiworld-polity[data-status="active"]', { timeout: 30000 });
+      await page.waitForTimeout(150);
+      const pol2 = await page.locator('#w5-aiworld .aiworld-polity[data-status="active"]').count();
+      const pol2c = await page.locator('#w5-aiworld .aiworld-polity[data-status="active"][data-seat^="seat.20c."]').count();
+      const ai2Text = (await page.locator('#w5-aiworld').innerText()).replace(/\s+/g, ' ');
+      await page.locator('#w5-aiworld .aiworld-step-btn[data-years="1"]').click();
+      await page.waitForSelector('#w5-aiworld .aiworld-result.is-ok', { timeout: 20000 });
+      const ai2Step = (await page.locator('#w5-aiworld .aiworld-result.is-ok').first().innerText()).replace(/\s+/g, ' ');
+      const sMainAfter = await readExt20Session();
+      w8Ai.mainPlayer = { active: pol2, active20c: pol2c, scope: aiScope2.slice(0, 140), step: ai2Step.slice(0, 260), playerSeat: sMainAfter.seatId, playerYear: sMainAfter.year };
+      check('W8 20c AI：主盘玩家（late-qing）真实 initializeWorld 一个只含 2 个 20c AI 席的小世界（japan-1945、india-1947 均 active；显示 20c 扩展席 EXT20 · 终年 2000 与入局期）；推进 1 年后 2 个 20c AI 年份前移（1945→1946 / 1947→1948），主盘玩家 state 未被改动',
+        pol2 === 2 && pol2c === 2 && ai2Text.includes('其中 20c 扩展 AI 政体 2 个（EXT20 · 终年 2000）') && /入局期 X1947/.test(ai2Text) && /玩家席：.*（seat\.east-asia-core\.late-qing）/.test(ai2Text)
+        && /推进 AI 1 年/.test(ai2Step) && /处理 2 个政体/.test(ai2Step) && /公元 1945 年 → 公元 1946 年/.test(ai2Step) && /公元 1947 年 → 公元 1948 年/.test(ai2Step) && /playerTouched=false/.test(ai2Step)
+        && sMainAfter.saveLen === sMainBefore.saveLen && sMainAfter.seatId === 'seat.east-asia-core.late-qing' && String(sMainAfter.year) === String(sMainBefore.year) && sMainAfter.extension !== '20c',
+        `pol=${pol2} 20c=${pol2c} step=${ai2Step.slice(0, 130)} player=${sMainAfter.seatId}/${sMainAfter.year}`);
+      await auditText(page, 'w8-aiworld-main-player');
+      await page.screenshot({ path: path.join(outDir, '19f-w8-aiworld-main-player-20c-ai.png'), fullPage: true });
+    }
+  } else {
+    w8Ai.supported = false;
+    check('W8 20c AI：构建缺 20c 席或主盘 late-qing，无法验证 20c AI 世界（如实记录，不造假）', false, 'missing seats for AI check');
+  }
+
+  // ---------- 22) W9：「怎么玩（执国）」+ 首访提示 + 终局流程（20c→2000 / 主盘 1900）+ 多年入口事实句 ----------
+  info.w9 = { howto: { key: null, steps: 0, textLen: 0 }, terminal: { southAfrica: null, german: null, main1900: null }, multiEntry: { expected: [], issues: [], overview: [] } };
+  const W9_HOWTO_KEY = 'zhiguo.v8.w9.howto.seen.v1';
+  info.w9.howto.key = W9_HOWTO_KEY;
+  const w9Seen = () => page.evaluate((k) => { try { return { value: localStorage.getItem(k), has: localStorage.getItem(k) !== null }; } catch { return { value: null, has: false }; } }, W9_HOWTO_KEY);
+  const w9PanelText = async () => ((await page.locator('#howto-panel').count()) ? (await page.locator('#howto-panel').evaluate((el) => (el.textContent || '').replace(/\s+/g, ' '))) : '');
+  const w9NoticeText = async () => ((await page.locator('#firstvisit-notice').count()) ? (await page.locator('#firstvisit-notice').evaluate((el) => (el.textContent || '').replace(/\s+/g, ' '))) : '');
+
+  // 22a) 首访提示：首次访问 → 打开怎么玩 → 关闭/刷新持久 → 已读后再次打开/收起 → dismiss 路径持久
+  await page.goto(baseUrl, { waitUntil: 'load' });
+  await page.waitForSelector('.doors .door', { timeout: 25000 });
+  await page.evaluate((k) => { try { localStorage.removeItem(k); } catch { /* ignore */ } }, W9_HOWTO_KEY);
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForSelector('.doors .door', { timeout: 25000 });
+  await page.waitForSelector('#firstvisit-notice', { timeout: 15000 });
+  const w9Notice0 = await w9NoticeText();
+  const w9Seen0 = await w9Seen();
+  const w9DoorN = await page.locator('.doors .door').count();
+  check('W9 首访提示：首次访问（localStorage 无已读标记）在入口显示非阻断提示（含“第一次来执国”“怎么玩（执国）”“不阻断操作”“不设统一胜负或单一评分”）；无遮罩/模态（.howto-backdrop=0）、主盘 10 扇年代门仍在',
+    /第一次来执国/.test(w9Notice0) && /怎么玩（执国）/.test(w9Notice0) && /不阻断操作/.test(w9Notice0) && /不设统一胜负或单一评分/.test(w9Notice0)
+    && w9DoorN === 10 && (await page.locator('.howto-backdrop, dialog[open], [role="dialog"]').count()) === 0,
+    `doors=${w9DoorN} notice=${w9Notice0.slice(0, 120)}`);
+  check('W9 首访提示：两个真实按钮（打开怎么玩 / 知道了，不再提示）；提示未写已读标记（打开前 localStorage 键为空）；顶栏「怎么玩（执国）」按钮存在且面板初始收起',
+    (await page.locator('#firstvisit-notice .firstvisit-open-btn').count()) === 1 && (await page.locator('#firstvisit-notice .firstvisit-dismiss-btn').count()) === 1
+    && w9Seen0.has === false && (await page.locator('.topbar .howto-open-btn, .topbar-right .howto-open-btn').count()) === 1 && (await page.locator('#howto-panel').count()) === 0,
+    `open=${await page.locator('#firstvisit-notice .firstvisit-open-btn').count()} dismiss=${await page.locator('#firstvisit-notice .firstvisit-dismiss-btn').count()} seen=${JSON.stringify(w9Seen0)}`);
+  await page.locator('#firstvisit-notice .firstvisit-open-btn').click();
+  await page.waitForSelector('#howto-panel', { timeout: 15000 });
+  const w9Panel0 = await w9PanelText();
+  const w9Seen1 = await w9Seen();
+  info.w9.howto.textLen = w9Panel0.length;
+  check('W9 怎么玩：点「打开怎么玩（执国）」后面板出现（notice 消失、localStorage 标记写入 \'1\'、顶栏按钮变「收起怎么玩」）',
+    (await page.locator('#howto-panel').count()) === 1 && (await page.locator('#firstvisit-notice').count()) === 0 && w9Seen1.value === '1' && /收起怎么玩/.test(await page.locator('.howto-open-btn').first().innerText()),
+    `seen=${w9Seen1.value} panel=${(await page.locator('#howto-panel').count())}`);
+  const w9Steps = await page.locator('#howto-panel .howto-step').count();
+  const w9StepTitles = await page.locator('#howto-panel .howto-step-title').allInnerTexts();
+  info.w9.howto.steps = w9Steps;
+  check('W9 怎么玩（结构）：面板为 #howto-panel「怎么玩（执国）」；六个步骤全部有标题（选席与入局 / 看局面 / 政策 / 事件窗口与重要节点 / 目标、史评、退席与继任 / 存读档与 AI 世界）',
+    w9Steps === 6 && w9StepTitles.length === 6 && /选席与入局/.test(w9StepTitles[0]) && /看局面/.test(w9StepTitles[1]) && /政策/.test(w9StepTitles[2]) && /事件窗口与重要节点/.test(w9StepTitles[3]) && /目标/.test(w9StepTitles[4]) && /存读档/.test(w9StepTitles[5]) && /怎么玩（执国）/.test(w9Panel0),
+    `steps=${w9Steps} titles=${w9StepTitles.map((x) => x.slice(0, 10)).join('|')}`);
+  check('W9 怎么玩（文本·范围）：含 主盘 10 个入局年段（E0–E9）/120 席/20 世纪（1914–2000）/EXT20 年代档/主盘 1900 终年不动/不是下一关或等级/仅显示已落盘且通过构建校验、有真实内容的 20c 席/20/20/不称完整 20 世纪',
+    w9Panel0.includes('10 个入局年段（E0–E9）') && w9Panel0.includes('120 席都可以直接进入') && w9Panel0.includes('20 世纪（1914–2000）') && w9Panel0.includes('EXT20 年代档') && w9Panel0.includes('主盘 1900 终年不动')
+    && w9Panel0.includes('不是下一关或等级') && w9Panel0.includes('仅显示已落盘且通过构建校验、有真实内容的 20c 席') && w9Panel0.includes('20/20 已落盘并纳入构建') && w9Panel0.includes('不称完整 20 世纪'),
+    w9Panel0.slice(0, 220));
+  check('W9 怎么玩（文本·步骤）：含 政策可行项 → 采纳 → 推进一年/推进一拍看执行/走样/后果（tickLog、H 后果、领域量前后）；事件窗口“处置此议/忽略（默认演化）”；重要节点“第 n 步 / 共 N 步”；目标解释/偏离/改派；史评六维；退席/声明结局/继任；20c 继任仅 20c→20c、条件性史例',
+    w9Panel0.includes('采纳不等于成功') && w9Panel0.includes('推进一年/推进一拍') && w9Panel0.includes('tickLog') && w9Panel0.includes('H 后果') && w9Panel0.includes('领域量前后变化') && w9Panel0.includes('处置此议') && w9Panel0.includes('忽略（默认演化）')
+    && w9Panel0.includes('第 n 步 / 共 N 步') && w9Panel0.includes('解释') && w9Panel0.includes('偏离') && w9Panel0.includes('改派') && w9Panel0.includes('史评读六维事实') && w9Panel0.includes('retireSeat / declareEnding') && w9Panel0.includes('succeedTo') && w9Panel0.includes('仅 20c→20c、条件性史例、非唯一正史'),
+    w9Panel0.slice(300, 520));
+  check('W9 怎么玩（文本·存读档与 AI）：含 本机会话 localStorage 键 zhiguo.v8.w0.session.v1（刷新恢复/没有云存档）；AI 世界试运行另存 zhiguo.v8.w6.aiworld.v1、默认 3 个有内容 AI 政体、可含 20c 有内容席、可保存/读取/删除、仅本机非完整世界持久化、不改写玩家 state',
+    w9Panel0.includes('zhiguo.v8.w0.session.v1') && w9Panel0.includes('刷新或重开页面后从本机会话恢复') && w9Panel0.includes('没有云存档') && w9Panel0.includes('zhiguo.v8.w6.aiworld.v1') && w9Panel0.includes('默认 3 个有内容 AI 政体')
+    && w9Panel0.includes('含 20c 有内容席') && w9Panel0.includes('保存/读取/删除') && w9Panel0.includes('不是完整世界持久化') && w9Panel0.includes('不会改写玩家 state'),
+    w9Panel0.slice(520, 760));
+  check('W9/W10 怎么玩（文本·边界）：含 不设统一胜负、单一评分或线性现代化目标；不标注“标准答案”或成功把握；史评不合成结论；多年入口事实（30 个多入局年席/36 个变体年：本席可玩入口年＝base 年＋已落盘且通过校验的变体年；未落盘/未通过校验的年不列按钮、只给事实句、不造假内容）；不提供假按钮、不造假内容',
+    w9Panel0.includes('不设统一胜负、单一评分或线性现代化目标') && w9Panel0.includes('不标注“标准答案”或成功把握') && w9Panel0.includes('不合成结论') && w9Panel0.includes('多年入口：canonical 30 个多入局年席（36 个变体年）显示“本席可玩入口年”：base 席位包年 + 已落盘且通过校验的变体年') && w9Panel0.includes('未落盘/未通过校验的变体年不列按钮，只给事实句（不造假内容）')
+    && w9Panel0.includes('不提供假按钮、不造假内容') && !w9Panel0.includes('W10 待做'),
+    w9Panel0.slice(-260));
+  const w9FakeBtns = await page.locator('#howto-panel .policy-adopt-btn, #howto-panel .advance-actions, #howto-panel .btn-enter, #howto-panel .successor-btn, #howto-panel .legacy-retire-btn, #howto-panel .goal-interpret-btn, #howto-panel .event-resolve-btn, #howto-panel [data-seat]').count();
+  const w9PanelBtns = await page.locator('#howto-panel button').count();
+  check('W9 怎么玩：面板内无假动作按钮（政策采纳/推进/进入/继任/退席/目标/事件/席卡均 0）；只有 1 个“收起怎么玩”按钮（说明面板只读）；DOM 无终年块/无假终局',
+    w9FakeBtns === 0 && w9PanelBtns === 1 && (await page.locator('#howto-panel .howto-close-btn').count()) === 1 && /收起怎么玩/.test(await page.locator('#howto-panel .howto-close-btn').innerText()) && (await page.locator('#terminal-panel').count()) === 0,
+    `fake=${w9FakeBtns} btns=${w9PanelBtns}`);
+  await auditText(page, 'w9-howto-open');
+  await page.screenshot({ path: path.join(outDir, '20-w9-howto-panel.png'), fullPage: true });
+  await page.locator('#howto-panel .howto-close-btn').click();
+  await page.waitForFunction(() => !document.querySelector('#howto-panel'));
+  check('W9 怎么玩：点「收起怎么玩」后面板收起（#howto-panel=0；notice 仍不出现；已读标记仍 \'1\'；不改 state/不阻断入口）',
+    (await page.locator('#howto-panel').count()) === 0 && (await page.locator('#firstvisit-notice').count()) === 0 && (await w9Seen()).value === '1' && (await page.locator('.doors .door').count()) === 10,
+    `panel=${await page.locator('#howto-panel').count()}`);
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForSelector('.doors .door', { timeout: 25000 });
+  check('W9 首访提示：读过之后刷新不再提示（notice=0、面板收起、localStorage 标记仍 \'1\'）；顶栏「怎么玩（执国）」仍可再次打开',
+    (await page.locator('#firstvisit-notice').count()) === 0 && (await page.locator('#howto-panel').count()) === 0 && (await w9Seen()).value === '1' && (await page.locator('.howto-open-btn').count()) === 1 && /怎么玩（执国）/.test(await page.locator('.howto-open-btn').first().innerText()),
+    `seen=${(await w9Seen()).value}`);
+  await page.locator('.howto-open-btn').first().click();
+  await page.waitForSelector('#howto-panel', { timeout: 15000 });
+  const w9Panel1 = await w9PanelText();
+  check('W9/W10 怎么玩：已读后仍可从顶栏再次打开（面板出现，文本仍含 不称完整 20 世纪 / 多年入口变体（36 个，30 席）/ 不设统一胜负、单一评分；顶栏按钮变「收起怎么玩」）',
+    (await page.locator('#howto-panel').count()) === 1 && w9Panel1.includes('不称完整 20 世纪') && w9Panel1.includes('多年入口变体（36 个，30 席）') && w9Panel1.includes('不设统一胜负、单一评分或线性现代化目标') && /收起怎么玩/.test(await page.locator('.howto-open-btn').first().innerText()),
+    w9Panel1.slice(0, 100));
+  await page.locator('.howto-open-btn').first().click();
+  await page.waitForFunction(() => !document.querySelector('#howto-panel'));
+  check('W9 怎么玩：再点顶栏「收起怎么玩」收起面板（toggle；不弹假窗、不阻断；标记仍 \'1\'）',
+    (await page.locator('#howto-panel').count()) === 0 && (await w9Seen()).value === '1' && (await page.locator('.doors .door').count()) === 10,
+    `panel=${await page.locator('#howto-panel').count()}`);
+  // dismiss 路径
+  await page.evaluate((k) => { try { localStorage.removeItem(k); } catch { /* ignore */ } }, W9_HOWTO_KEY);
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForSelector('#firstvisit-notice', { timeout: 15000 });
+  const w9NoticeAgain = await w9NoticeText();
+  await page.locator('#firstvisit-notice .firstvisit-dismiss-btn').click();
+  await page.waitForFunction(() => !document.querySelector('#firstvisit-notice'));
+  const w9Seen2 = await w9Seen();
+  check('W9 首访提示：「知道了，不再提示」关闭后持久（notice 消失、标记 \'1\'、不打开面板）；清除标记刷新后提示会再次出现（可关闭/可重开，不强制）',
+    /第一次来执国/.test(w9NoticeAgain) && (await page.locator('#firstvisit-notice').count()) === 0 && (await page.locator('#howto-panel').count()) === 0 && w9Seen2.value === '1' && (await page.locator('.howto-open-btn').count()) === 1,
+    `seen=${w9Seen2.value} noticeAgain=${w9NoticeAgain.slice(0, 40)}`);
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForSelector('.doors .door', { timeout: 25000 });
+  check('W9 首访提示：dismiss 后刷新不再提示（notice=0、panel=0、标记仍 \'1\'）；顶栏按钮仍在（可再次打开）',
+    (await page.locator('#firstvisit-notice').count()) === 0 && (await page.locator('#howto-panel').count()) === 0 && (await w9Seen()).value === '1' && (await page.locator('.howto-open-btn').count()) === 1,
+    `seen=${(await w9Seen()).value}`);
+
+  // 22b) 多年入口：W10——30 个多入口席卡面显示“本席可玩入口年”（base + 已落盘变体年）；未落盘年不列按钮、只给事实句
+  const w9Multi = (Array.isArray(CANON_SEATS_W9) ? CANON_SEATS_W9 : []).filter((s) => s && Array.isArray(s.entryOptions) && s.entryOptions.length > 1);
+  info.w9.multiEntry.expected = w9Multi.map((s) => ({ id: s.id, primary: s.entryYear, variants: (s.entryOptions || []).map((o) => Number(o.year)).filter((y) => y !== Number(s.entryYear)) }));
+  const w9MultiBad = [];
+  for (const s of w9Multi) {
+    const slug = s.id.split('.').pop();
+    const primaryLabel = ((s.entryOptions || []).find((o) => Number(o.year) === Number(s.entryYear)) || {}).label || String(s.entryYear);
+    const yrs = (VARIANT_YEARS && VARIANT_YEARS[s.id]) ? VARIANT_YEARS[s.id] : [];
+    const expectPlayable = yrs.filter((x) => x.playable);
+    const expectVariant = expectPlayable.filter((x) => x.kind === 'variant');
+    const expectPending = yrs.filter((x) => x.kind === 'variant' && !x.playable);
+    const expectVarLabels = expectVariant.map((x) => x.label || w10Short(x.year));
+    const expectPendLabels = expectPending.map((x) => x.label || w10Short(x.year));
+    await page.goto(baseUrl + '#/card/' + encodeURIComponent(s.id), { waitUntil: 'load' });
+    await page.waitForSelector('.card-view .page-title', { timeout: 20000 });
+    const factEl = page.locator('.card-view .entry-years-fact');
+    const factTxt = (await factEl.count()) ? (await factEl.first().innerText()).replace(/\s+/g, ' ') : '';
+    const segs = await page.locator('.card-view .seg-row .seg').evaluateAll((els) => els.map((e) => ({ year: e.getAttribute('data-entry-year'), variant: e.getAttribute('data-variant'), playable: e.getAttribute('data-playable'), text: (e.textContent || '').replace(/\s+/g, ' ').trim() })));
+    const playSegs = segs.filter((x) => x.variant === '1');
+    const btnEnter = await page.locator('.card-view .btn-enter').count();
+    const fakeBtns = await page.locator('.card-view .entry-years-fact button, .card-view .variant-enter-btn, .card-view .btn-enter-variant, .card-view [data-variant-enter]').count();
+    const okFact = (await factEl.count()) === 1 && factTxt.includes('本席可玩入口年：') && factTxt.includes(String(primaryLabel)) && factTxt.includes('base 席位包年')
+      && factTxt.includes('独立清单') && factTxt.includes('不造假内容')
+      && (expectPending.length
+        ? (factTxt.includes('尚未落盘/未通过校验') && expectPendLabels.every((l) => factTxt.includes(l)))
+        : (factTxt.includes('均可玩') && !factTxt.includes('尚未落盘/未通过校验') && !factTxt.includes('未实现年')));
+    const okVariant = playSegs.length === expectVariant.length && playSegs.every((x) => expectVariant.some((e) => String(e.year) === x.year) && /多年入口变体/.test(x.text))
+      && expectVariant.every((e) => playSegs.some((x) => x.year === String(e.year)))
+      && segs.length === expectPlayable.length
+      && segs.some((x) => x.variant === '0' && x.year === String(s.entryYear))
+      && expectPending.every((p) => !segs.some((x) => x.year === String(p.year)))
+      && btnEnter === 1 && fakeBtns === 0;
+    if (!okFact || !okVariant) w9MultiBad.push({ id: s.id, okFact, okVariant, fact: factTxt.slice(0, 120) });
+    check(`W10 多年入口（${slug}）：卡面事实句＝本席可玩入口年：…（base 席位包年 ${primaryLabel} + 已落盘变体年${expectVarLabels.length ? ` ${expectVarLabels.join('、')}` : ''}${expectPending.length ? `；未实现年 ${expectPendLabels.join('、')} 尚未落盘/未通过校验` : '；canonical 全部可玩'}；独立清单、不造假内容）`, okFact, factTxt.slice(0, 200));
+    check(`W10 多年入口（${slug}）：可玩入口年按钮＝base 1 + 已落盘变体 ${expectVariant.length}（每个 data-playable="1" 标“多年入口变体”）；未落盘变体年不列按钮（${expectPending.length} 个）；入席按钮 1 个、事实句内无假按钮`, okVariant, `playable=${expectPlayable.length} variantSegs=${playSegs.map((x) => `${x.year}:${x.playable}`).join(',')} pending=${expectPending.map((p) => p.year).join(',') || '无'} enter=${btnEnter} fake=${fakeBtns}`);
+  }
+  info.w9.multiEntry.issues = w9MultiBad.slice(0, 8).map((b) => b.id);
+  check('W9/W10 多年入口汇总：canonical 多 entryOptions 席（30 席）卡面全部显示“本席可玩入口年：…”事实句（base 年 + 已落盘变体年；未落盘年只给事实句、不列按钮、不造假内容）；30 席事实句全部通过',
+    w9Multi.length === 30 && w9MultiBad.length === 0, `multi=${w9Multi.length} bad=${w9MultiBad.slice(0, 3).map((b) => b.id).join(',') || '无'}`);
+  // 卡面切换入局年：base 年与已落盘变体年各显示各自真实席位包（以 usa 为例；未落盘变体年不列按钮）
+  {
+    const usaId = 'seat.north-america.british-north-america-usa';
+    if (w9Multi.some((s) => s.id === usaId)) {
+      await page.goto(baseUrl + '#/card/' + encodeURIComponent(usaId), { waitUntil: 'load' });
+      await page.waitForSelector('.card-view .page-title', { timeout: 20000 });
+      const primaryPanel = await page.locator('.pack-slot .seat-pack-panel').count();
+      const primaryTxt = primaryPanel ? (await page.locator('.pack-slot .seat-pack-panel').first().innerText()).replace(/\s+/g, ' ') : '';
+      const usaYrs = (VARIANT_YEARS && VARIANT_YEARS[usaId]) ? VARIANT_YEARS[usaId] : [];
+      const usaVar = usaYrs.filter((x) => x.kind === 'variant' && x.playable);
+      const usaPend = usaYrs.filter((x) => x.kind === 'variant' && !x.playable);
+      let variantPanel = 0; let variantSlotTxt = ''; let variantFactTxt = ''; let backPanel = 0; let backTxt = '';
+      if (usaVar.length) {
+        const v0 = usaVar[0];
+        await page.locator(`.card-view .seg[data-entry-year="${v0.year}"][data-variant="1"]`).first().click();
+        await page.waitForTimeout(150);
+        variantPanel = await page.locator('.pack-slot .seat-pack-panel').count();
+        variantSlotTxt = (await page.locator('.pack-slot').innerText()).replace(/\s+/g, ' ');
+        variantFactTxt = (await page.locator('.card-view .entry-years-fact').first().innerText()).replace(/\s+/g, ' ');
+        await page.locator('.card-view .seg[data-entry-year="1607"]').first().click();
+        await page.waitForTimeout(150);
+        backPanel = await page.locator('.pack-slot .seat-pack-panel').count();
+        backTxt = backPanel ? (await page.locator('.pack-slot .seat-pack-panel').first().innerText()).replace(/\s+/g, ' ') : '';
+      }
+      const usaSegs = await page.locator('.card-view .seg-row .seg').evaluateAll((els) => els.map((e) => ({ year: e.getAttribute('data-entry-year'), text: (e.textContent || '').replace(/\s+/g, ' ').trim() })));
+      const pendOk = usaPend.every((p) => !usaSegs.some((x) => x.year === String(p.year)));
+      const factOkNow = variantFactTxt.includes('本席可玩入口年：') && (usaPend.length ? variantFactTxt.includes('尚未落盘/未通过校验') : true);
+      const okUsa = primaryPanel === 1 && primaryTxt.includes('W2 席位包（试点 · 真实内容）') && usaVar.length >= 1
+        && variantPanel === 1 && variantSlotTxt.includes('多年入口变体席位包') && variantSlotTxt.includes(`入局年 ${w10Short(usaVar[0].year)}`) && factOkNow
+        && backPanel === 1 && backTxt.includes('W2 席位包（试点 · 真实内容）') && pendOk;
+      check(`W10 多年入口（美国卡切换）：默认 1607 显示 base 席位包（W2 席位包（试点 · 真实内容））；点已落盘变体年 ${usaVar.map((v) => w10Short(v.year)).join('、') || '（无）'} → 显示“多年入口变体席位包（真实内容 · 入局年 ${usaVar.length ? w10Short(usaVar[0].year) : '—'}）”，事实句仍为本席可玩入口年；切回 1607 恢复 base 席位包；未落盘变体年不列按钮`,
+        okUsa, `primary=${primaryPanel} variant=${variantPanel} back=${backPanel} pend=${usaPend.map((p) => p.year).join(',') || '无'} slot=${variantSlotTxt.slice(0, 80)}`);
+    }
+  }
+  // 局面页：多入口席仍从 canonical 默认年进入（这 3 席默认=base 年）；局面显示同一事实句
+  for (const sid of ['seat.north-america.british-north-america-usa', 'seat.inner-asia.liao-jin', 'seat.andes-south-america.brazil']) {
+    const s = w9Multi.find((x) => x.id === sid);
+    if (!s) continue;
+    const slug = sid.split('.').pop();
+    const primLabel = ((s.entryOptions || []).find((o) => Number(o.year) === Number(s.entryYear)) || {}).label || String(s.entryYear);
+    const ovYrs = (VARIANT_YEARS && VARIANT_YEARS[sid]) ? VARIANT_YEARS[sid] : [];
+    const ovPend = ovYrs.filter((x) => x.kind === 'variant' && !x.playable);
+    await page.goto(baseUrl + '#/seat/' + encodeURIComponent(sid) + '/overview', { waitUntil: 'load' });
+    await page.waitForSelector('.shell-head', { timeout: 25000 });
+    await page.waitForSelector('#w3-policies', { timeout: 25000 });
+    const ovFact = page.locator('.shell-view.overview .entry-years-fact-overview');
+    const ovTxt = (await ovFact.count()) ? (await ovFact.first().innerText()).replace(/\s+/g, ' ') : '';
+    const ovState = await readExt20Session();
+    check(`W9/W10 多年入口·局面（${slug}）：局面页显示同一事实句（本席可玩入口年：${primLabel}…base 席位包年 + 已落盘变体年${ovPend.length ? '；未实现年 … 尚未落盘/未通过校验' : '；canonical 全部可玩'}）；无“变体可玩”按钮/假入口`,
+      (await ovFact.count()) === 1 && ovTxt.includes('本席可玩入口年：') && ovTxt.includes(String(primLabel)) && ovTxt.includes('base 席位包年') && ovTxt.includes('已落盘变体')
+      && (ovPend.length ? ovTxt.includes('尚未落盘/未通过校验') : (ovTxt.includes('均可玩') && !ovTxt.includes('未实现年')))
+      && (await page.locator('.shell-view.overview [data-variant-enter], .shell-view.overview .variant-enter-btn').count()) === 0,
+      ovTxt.slice(0, 150));
+    check(`W9/W10 多年入口·局面（${slug}）：从 canonical 默认年入局（state.currentYear=${s.entryYear}、entryYear=${s.entryYear}、terminalYear=1900、seatId 匹配；非变体年，无变体标识）；终年标签为主盘 1900（data-terminal-year=1900 / kind=main），终年块未出现`,
+      ovState.ok === true && Number(ovState.year) === Number(s.entryYear) && Number(ovState.entryYear) === Number(s.entryYear) && ovState.terminalYear === 1900 && ovState.seatId === sid && ovState.variantYear === null && (await page.locator('.top-variant-tag').count()) === 0 && (await page.locator('.shell-view.overview .terminal-label-fact').first().getAttribute('data-terminal-year')) === '1900'
+      && (await page.locator('.shell-view.overview .terminal-label-fact').first().getAttribute('data-terminal-kind')) === 'main' && (await page.locator('#terminal-panel').count()) === 0,
+      `year=${ovState.year} entryYear=${ovState.entryYear} terminal=${ovState.terminalYear} kind=${await page.locator('.shell-view.overview .terminal-label-fact').first().getAttribute('data-terminal-kind')}`);
+    info.w9.multiEntry.overview.push({ id: sid, year: ovState.year, terminalYear: ovState.terminalYear });
+  }
+
+  // 22c) 终局流程（20c 短程席 south-africa-1994 → 2000，真实按钮“推进一年”约 6 年）
+  const w9SaId = 'seat.20c.sub-saharan-africa.south-africa-1994';
+  info.w9.terminal.southAfrica = { seatId: w9SaId, advances: 0 };
+  await page.goto(baseUrl, { waitUntil: 'load' });
+  await page.waitForSelector('#ext20-section', { timeout: 25000 });
+  await page.locator(`.ext20-enter-btn[data-seat="${w9SaId}"]`).click();
+  await page.waitForSelector('.shell-head', { timeout: 30000 });
+  await page.waitForSelector('#w3-policies', { timeout: 25000 });
+  await page.waitForSelector('#w4-legacy', { timeout: 25000 });
+  const sa0 = await readExt20Session();
+  const saLabel = page.locator('.shell-view.overview .terminal-label-fact');
+  const saLabelTxt = (await saLabel.count()) ? (await saLabel.first().innerText()).replace(/\s+/g, ' ') : '';
+  check('W9 终局（20c·入局未到终年）：1994 入局时局面不显示终年块（#terminal-panel=0）；显示终年标签“20 世纪扩展终年 2000（EXT20；20c 独立清单；主盘 1900 终年不动）· 当前年 公元 1994 年 / 终年 2000（未到终年）”',
+    sa0.ok && String(sa0.year) === '1994' && sa0.terminalYear === 2000 && sa0.status === 'active' && (await page.locator('#terminal-panel').count()) === 0 && (await saLabel.count()) === 1
+    && saLabelTxt.includes('20 世纪扩展终年 2000') && saLabelTxt.includes('20c 独立清单') && saLabelTxt.includes('主盘 1900 终年不动') && saLabelTxt.includes('未到终年') && (await saLabel.first().getAttribute('data-terminal-year')) === '2000' && (await saLabel.first().getAttribute('data-terminal-kind')) === 'ext20',
+    `year=${sa0.year} label=${saLabelTxt.slice(0, 140)}`);
+  let w9SaAdv = 0; const w9SaTrace = [];
+  for (let i = 0; i < 8; i += 1) {
+    const cur = await readExt20Session();
+    if (!cur.ok || cur.status === 'terminal' || Number(cur.year) >= 2000) break;
+    const advBtn = page.locator('#w1-rules .advance-actions .btn', { hasText: '推进一年' });
+    if (!(await advBtn.count()) || await advBtn.first().isDisabled()) break;
+    await advBtn.first().click();
+    await page.waitForSelector('#w1-rules .advance-result:not([hidden])', { timeout: 15000 });
+    await page.waitForTimeout(140);
+    w9SaAdv += 1;
+    const sNow = await readExt20Session();
+    w9SaTrace.push({ n: w9SaAdv, year: sNow.year, status: sNow.status, ended: sNow.endedReason, ending: sNow.endingDeclared ? `${sNow.endingKind}${sNow.endingAuto ? '/auto' : ''}${sNow.failureConditionId ? `/${sNow.failureConditionId}` : ''}@${sNow.endingYear}` : null });
+  }
+  const sa1 = await readExt20Session();
+  info.w9.terminal.southAfrica.advances = w9SaAdv;
+  info.w9.terminal.southAfrica.trace = w9SaTrace;
+  info.w9.terminal.southAfrica.state = { year: sa1.year, status: sa1.status, endedReason: sa1.endedReason, terminalYear: sa1.terminalYear, extension: sa1.extension, endingDeclared: sa1.endingDeclared, endingKind: sa1.endingKind, endingAuto: sa1.endingAuto, failureKind: sa1.failureKind, failureConditionId: sa1.failureConditionId, endingYear: sa1.endingYear };
+  check(`W9 终局（20c·2000）：真实点“推进一年”${w9SaAdv} 次走到终年（year=2000 · status=terminal · ended.reason=terminal_year · terminalYear=2000 · extension=20c；期间真实引擎自动失败结局若发生则如实保留，不隐藏）`,
+    sa1.ok === true && String(sa1.year) === '2000' && sa1.status === 'terminal' && sa1.endedReason === 'terminal_year' && sa1.terminalYear === 2000 && sa1.extension === '20c' && w9SaAdv >= 6 && w9SaAdv <= 8,
+    `adv=${w9SaAdv} year=${sa1.year} status=${sa1.status} ended=${sa1.endedReason} ending=${sa1.endingDeclared ? `${sa1.endingKind}${sa1.endingAuto ? '/auto' : ''}/${sa1.failureConditionId}@${sa1.endingYear}` : '未声明'}`);
+  const saClock = (await page.locator('.shell-clock').innerText()).replace(/\s+/g, ' ');
+  check('W9 终局（20c·壳）：壳时钟显示公元 2000 年 + EXT20 扩展年代档（1914–2000；主盘 1900 终年不动）；顶栏 20 世纪扩展 · EXT20 · 1914–2000 标签在',
+    saClock.includes('公元 2000 年') && saClock.includes('EXT20 · 20 世纪（完整设计扩展包）') && saClock.includes('1914–2000（包内节点；主盘终年 1900 不动）') && (await page.locator('.top-ext20-tag').count()) === 1,
+    saClock.slice(0, 180));
+  const saPanel = page.locator('#terminal-panel');
+  const saPanelTxt = (await saPanel.count()) ? (await saPanel.first().innerText()).replace(/\s+/g, ' ') : '';
+  check('W9 终局（20c·时间轴终点事实）：局面出现 #terminal-panel（data-terminal-year=2000 / data-terminal-kind=ext20）；标题“时间轴终点（2000）· 20 世纪扩展终年（EXT20）”；含“主盘 1900 终年不动”“不再前进”“state.status=terminal”“ended.reason=terminal_year”“推进一年 / 推进一拍按钮禁用”；不含“时间轴终点（1900）”',
+    (await saPanel.count()) === 1 && (await saPanel.first().getAttribute('data-terminal-year')) === '2000' && (await saPanel.first().getAttribute('data-terminal-kind')) === 'ext20'
+    && saPanelTxt.includes('时间轴终点（2000）') && saPanelTxt.includes('20 世纪扩展终年（EXT20）') && saPanelTxt.includes('主盘 1900 终年不动') && saPanelTxt.includes('不再前进')
+    && saPanelTxt.includes('state.status=terminal') && saPanelTxt.includes('ended.reason=terminal_year') && saPanelTxt.includes('推进一年 / 推进一拍”按钮禁用') && !saPanelTxt.includes('时间轴终点（1900）'),
+    saPanelTxt.slice(0, 260));
+  const saDims = await page.locator('#terminal-panel .terminal-dim').evaluateAll((els) => els.map((e) => ({ dim: e.getAttribute('data-dim'), title: (e.querySelector('.terminal-dim-title') || {}).textContent || '', text: (e.querySelector('.terminal-dim-text') || {}).textContent || '' })));
+  const saDimNames = saDims.map((d) => d.dim);
+  check('W9 终局（20c·六维史评）：#terminal-panel 内 evaluateHistory 六维事实全部呈现（production/policies/ideas/goals/consequences/accountability 各 1 个 .terminal-dim；title 含六维标签；text 非空且为真实字段摘要）',
+    saDims.length === 6 && ['production', 'policies', 'ideas', 'goals', 'consequences', 'accountability'].every((k) => saDimNames.includes(k)) && saDims.every((d) => d.title.trim().length >= 4 && d.text.trim().length >= 20)
+    && /production/.test(saDims[0].title) && /policies/.test(saDims[1].title) && /ideas/.test(saDims[2].title) && /goals/.test(saDims[3].title) && /consequences/.test(saDims[4].title) && /accountability/.test(saDims[5].title),
+    saDims.map((d) => `${d.dim}:${d.text.trim().length}`).join(' '));
+  const saScope = (await page.locator('#terminal-panel .terminal-history-scope').count()) ? (await page.locator('#terminal-panel .terminal-history-scope').first().innerText()).replace(/\s+/g, ' ') : '';
+  check('W9 终局（20c·史评事实行）：显示 evaluateHistory 真实返回概要（席名/当前年 公元 2000 年/入局年 公元 1994 年/已历 6 年/entryPeriod X1994/status terminal/ending 声明状态）；不含评分/总分/排座次元素（无 .terminal-total/.score/[data-score]）',
+    /evaluateHistory：/.test(saScope) && /南非 1994/.test(saScope) && /当前年 公元 2000 年/.test(saScope) && /入局年 公元 1994 年/.test(saScope) && /已历 6 年/.test(saScope) && /entryPeriod X1994/.test(saScope) && /status terminal/.test(saScope)
+    && (await page.locator('#terminal-panel .terminal-total, #terminal-panel .score, #terminal-panel [data-score]').count()) === 0 && /六维事实/.test(saPanelTxt) && /不合成单一评分/.test(saPanelTxt),
+    saScope.slice(0, 220));
+  // 推进受限 / 政策与目标只读 / 结局一致性（按真实 state.ending 分支）
+  const saAdvBtns = page.locator('#w1-rules .advance-actions .btn');
+  const saAdvCount = await saAdvBtns.count();
+  const saAdvEnabled = await page.locator('#w1-rules .advance-actions .btn:not([disabled])').count();
+  const saAdvFact = (await page.locator('#w1-rules .terminal-advance-fact').count()) ? (await page.locator('#w1-rules .terminal-advance-fact').first().innerText()).replace(/\s+/g, ' ') : '';
+  check('W9 终局（20c·推进受限）：#w1-rules 的“推进一年/推进一拍”两个按钮均禁用（可点按钮 0 个、不提供假推进）；显示 .terminal-advance-fact“时间轴终点（2000）· 20 世纪扩展终年（EXT20）…state.status = terminal…不再推进…按钮禁用”',
+    saAdvCount === 2 && saAdvEnabled === 0 && saAdvFact.includes('时间轴终点（2000）') && saAdvFact.includes('20 世纪扩展终年（EXT20）') && saAdvFact.includes('state.status = terminal') && saAdvFact.includes('不再推进') && saAdvFact.includes('按钮禁用') && /data-terminal-year="2000"/.test(await page.locator('#w1-rules .terminal-advance-fact').first().evaluate((el) => el.outerHTML).catch(() => '')),
+    `btns=${saAdvCount} enabled=${saAdvEnabled} fact=${saAdvFact.slice(0, 140)}`);
+  const saPolAdopt = await page.locator('#w3-policies .policy-adopt-btn, #w3-policies .policy-revoke-btn').count();
+  const saPolNotice = (await page.locator('#w3-policies .policy-terminal-fact').count()) ? (await page.locator('#w3-policies .policy-terminal-fact').first().innerText()).replace(/\s+/g, ' ') : '';
+  check('W9 终局（20c·政策只读）：无政策采纳按钮/无撤销按钮（0 个；引擎终局后可议为 0、界面不再提供采纳）；#w3-policies 显示终局事实（时间轴终点（2000）· 20 世纪扩展终年（EXT20）…state.status = terminal…可议政策为 0 个…不再提供政策采纳与撤销按钮）；在行条款/已撤销事实折叠仍在',
+    saPolAdopt === 0 && saPolNotice.includes('时间轴终点（2000）') && saPolNotice.includes('20 世纪扩展终年（EXT20）') && saPolNotice.includes('state.status = terminal') && saPolNotice.includes('可议政策为 0 个') && saPolNotice.includes('不再提供政策采纳与撤销按钮') && (await page.locator('#w5-inforce').count()) === 1,
+    `adopt=${saPolAdopt} notice=${saPolNotice.slice(0, 150)}`);
+  const saGoalBtns = await page.locator('#w4-goals .goal-interpret-btn, #w4-goals .goal-deviate-btn, #w4-goals .goal-reassign-btn, #w4-goals .goal-input').count();
+  const saGoalFact = (await page.locator('#w4-goals .goal-terminal-fact').count()) ? (await page.locator('#w4-goals .goal-terminal-fact').first().innerText()).replace(/\s+/g, ' ') : '';
+  check('W9 终局（20c·目标只读）：无目标动作按钮/输入（解释/偏离/改派均 0 个）；#w4-goals 显示终局事实（时间轴终点（2000）· 20 世纪扩展终年（EXT20）…state.status = terminal…不提供目标解释/偏离/改派按钮）；目标事实仍可读（.goal-item ≥1）',
+    saGoalBtns === 0 && saGoalFact.includes('时间轴终点（2000）') && saGoalFact.includes('state.status = terminal') && saGoalFact.includes('不提供目标解释/偏离/改派按钮') && (await page.locator('#w4-goals .goal-item').count()) >= 1,
+    `goalBtns=${saGoalBtns} fact=${saGoalFact.slice(0, 120)}`);
+  if (sa1.endingDeclared) {
+    const saEndTxt = (await page.locator('#terminal-panel .terminal-ending').count()) ? (await page.locator('#terminal-panel .terminal-ending').first().innerText()).replace(/\s+/g, ' ') : '';
+    const saLegacyTxt = (await page.locator('#w4-legacy').innerText()).replace(/\s+/g, ' ');
+    check(`W9 终局（20c·结局/退席一致性，真实分支：ending 已声明 ${sa1.endingKind}${sa1.endingAuto ? '/auto' : ''}@${sa1.endingYear}）：终局块显示“引擎结局事实…已声明结束（kind=…）…${sa1.endingAuto ? '自动判定（auto=true' : ''}”；已结束 → 不提供退席/声明结局按钮（.legacy-retire-btn=0 / .legacy-declare-toggle=0），legacy 显示 ended 事实且时钟说明为“不再推进”；本席无 outgoing 20c 边 → “当前没有从本席出发的继任候选”事实、无继任按钮`,
+      saEndTxt.includes('引擎结局事实') && saEndTxt.includes('已声明结束') && saEndTxt.includes(`kind=${sa1.endingKind}`) && (!sa1.endingAuto || saEndTxt.includes('自动判定（auto=true'))
+      && saEndTxt.includes('本席已结束') && (await page.locator('#w4-legacy .legacy-retire-btn').count()) === 0 && (await page.locator('#w4-legacy .legacy-declare-toggle').count()) === 0
+      && (await page.locator('#w4-legacy .legacy-ended-fact').count()) === 1 && /已到时间轴终点（terminal），时钟不再推进/.test(saLegacyTxt)
+      && (await page.locator('#w4-legacy .successor-btn').count()) === 0 && /当前没有从本席出发的继任候选/.test(saLegacyTxt),
+      `ending=${sa1.endingKind}/${sa1.endingAuto}/${sa1.endingYear} end=${saEndTxt.slice(0, 120)}`);
+  } else {
+    const saEndTxt = (await page.locator('#terminal-panel .terminal-ending').count()) ? (await page.locator('#terminal-panel .terminal-ending').first().innerText()).replace(/\s+/g, ' ') : '';
+    check('W9 终局（20c·结局/退席一致性，真实分支：ending 未声明）：终局块显示“state.ending 尚未声明…仍可在史评·继任面板退席或声明结局…继任需先结束本席”；legacy 仍提供退席/声明结局按钮（真实内核 API 可用，需确认）；无继任按钮（未结束/无出边事实）',
+      saEndTxt.includes('state.ending 尚未声明') && saEndTxt.includes('仍可在「史评·继任」面板主动退席或按已有事实声明结局') && saEndTxt.includes('继任需先结束本席')
+      && (await page.locator('#w4-legacy .legacy-retire-btn').count()) === 1 && (await page.locator('#w4-legacy .legacy-declare-toggle').count()) === 1 && (await page.locator('#w4-legacy .successor-btn').count()) === 0,
+      saEndTxt.slice(0, 140));
+  }
+  await auditText(page, 'w9-terminal-sa-2000');
+  await page.screenshot({ path: path.join(outDir, '20-w9-terminal-south-africa-2000.png'), fullPage: true });
+  // howto 在壳内（局面）同样可打开/收起
+  await page.locator('.howto-open-btn').first().click();
+  await page.waitForSelector('#howto-panel', { timeout: 15000 });
+  const w9ShellHowtoTxt = await w9PanelText();
+  check('W9/W10 怎么玩（局面/壳内）：顶栏「怎么玩（执国）」在壳内（20c 终局局面）同样可打开 → #howto-panel 出现在壳内（文本含 不称完整 20 世纪 / 多年入口变体（36 个，30 席）/ 不设统一胜负）；不阻断终局块/面板；再点「收起怎么玩」收起',
+    (await page.locator('#howto-panel').count()) === 1 && w9ShellHowtoTxt.includes('不称完整 20 世纪') && w9ShellHowtoTxt.includes('多年入口变体（36 个，30 席）') && w9ShellHowtoTxt.includes('不设统一胜负、单一评分或线性现代化目标') && (await page.locator('#terminal-panel').count()) === 1 && /收起怎么玩/.test(await page.locator('.howto-open-btn').first().innerText()),
+    w9ShellHowtoTxt.slice(0, 100));
+  await page.locator('#howto-panel .howto-close-btn').click();
+  await page.waitForFunction(() => !document.querySelector('#howto-panel'));
+
+  // 22d) 终局流程（20c german-1914 → 2000 via 推进一拍；终局无 ending → 退席/声明结局可用 → 声明 kind=terminal → 继任 EXT-SUC-01 可选 → 真实 succeedTo）
+  const w9GerId = w8SuccFrom; // seat.20c.europe-mediterranean.german-empire-1914
+  const w9WeiId = w8SuccTo;   // seat.20c.europe-mediterranean.weimar-1919
+  info.w9.terminal.german = { seatId: w9GerId, to: w9WeiId, periods: 0 };
+  await page.goto(baseUrl, { waitUntil: 'load' });
+  await page.waitForSelector('#ext20-section', { timeout: 25000 });
+  await page.locator(`.ext20-enter-btn[data-seat="${w9GerId}"]`).click();
+  await page.waitForSelector('.shell-head', { timeout: 30000 });
+  await page.waitForSelector('#w3-policies', { timeout: 25000 });
+  await page.waitForSelector('#w4-legacy', { timeout: 25000 });
+  const g0 = await readExt20Session();
+  check('W9 终局（20c·german-1914 入局）：1914 入局 year=1914/status=active/terminalYear=2000；无终年块；终年标签 2000/ext20（未到终年）',
+    g0.ok && String(g0.year) === '1914' && g0.status === 'active' && g0.terminalYear === 2000 && (await page.locator('#terminal-panel').count()) === 0
+    && (await page.locator('.shell-view.overview .terminal-label-fact').first().getAttribute('data-terminal-year')) === '2000' && (await page.locator('.shell-view.overview .terminal-label-fact').first().getAttribute('data-terminal-kind')) === 'ext20',
+    `year=${g0.year} status=${g0.status}`);
+  let w9GerBeat = 0;
+  for (let i = 0; i < 26; i += 1) {
+    const cur = await readExt20Session();
+    if (!cur.ok || cur.status === 'terminal' || Number(cur.year) >= 2000) break;
+    const beatBtn = page.locator('#w1-rules .advance-actions .btn', { hasText: '推进一拍' });
+    if (!(await beatBtn.count()) || await beatBtn.first().isDisabled()) break;
+    await beatBtn.first().click();
+    await page.waitForSelector('#w1-rules .advance-result:not([hidden])', { timeout: 15000 });
+    await page.waitForTimeout(120);
+    w9GerBeat += 1;
+  }
+  const g1 = await readExt20Session();
+  info.w9.terminal.german.periods = w9GerBeat;
+  info.w9.terminal.german.state = { year: g1.year, status: g1.status, endedReason: g1.endedReason, terminalYear: g1.terminalYear, endingDeclared: g1.endingDeclared, endingKind: g1.endingKind };
+  check(`W9 终局（20c·german-1914→2000，推进一拍 ${w9GerBeat} 次）：真实到终年（year=2000 · status=terminal · ended.reason=terminal_year · terminalYear=2000 · extension=20c）；state.ending 尚未声明（本席无自动失败触发；终局不自动写 ending）`,
+    g1.ok === true && String(g1.year) === '2000' && g1.status === 'terminal' && g1.endedReason === 'terminal_year' && g1.terminalYear === 2000 && g1.extension === '20c' && g1.endingDeclared === false && w9GerBeat >= 10,
+    `beats=${w9GerBeat} year=${g1.year} status=${g1.status} ended=${g1.endedReason} endingDeclared=${g1.endingDeclared}`);
+  const gPanelTxt = (await page.locator('#terminal-panel').count()) ? (await page.locator('#terminal-panel').first().innerText()).replace(/\s+/g, ' ') : '';
+  check('W9 终局（20c·german-2000 终局块）：#terminal-panel（2000/ext20）显示“时间轴终点（2000）· 20 世纪扩展终年（EXT20）…主盘 1900 终年不动…state.status=terminal…ended.reason=terminal_year…不再前进”；ending 未声明白话“state.ending 尚未声明…仍可在史评·继任面板退席或按已有事实声明结局…继任需先结束本席”',
+    (await page.locator('#terminal-panel').count()) === 1 && gPanelTxt.includes('时间轴终点（2000）') && gPanelTxt.includes('20 世纪扩展终年（EXT20）') && gPanelTxt.includes('主盘 1900 终年不动') && gPanelTxt.includes('ended.reason=terminal_year') && gPanelTxt.includes('不再前进')
+    && gPanelTxt.includes('state.ending 尚未声明') && gPanelTxt.includes('仍可在「史评·继任」面板主动退席或按已有事实声明结局') && gPanelTxt.includes('继任需先结束本席'),
+    gPanelTxt.slice(0, 240));
+  const gDims = await page.locator('#terminal-panel .terminal-dim').count();
+  const gDimTexts = await page.locator('#terminal-panel .terminal-dim-text').evaluateAll((els) => els.map((e) => (e.textContent || '').trim().length));
+  const gScope = (await page.locator('#terminal-panel .terminal-history-scope').count()) ? (await page.locator('#terminal-panel .terminal-history-scope').first().innerText()).replace(/\s+/g, ' ') : '';
+  check('W9 终局（20c·german-2000 六维史评）：.terminal-dim=6 且文本均非空；evaluateHistory 概要含 当前年 公元 2000 年/入局年 公元 1914 年/已历 86 年/status terminal/ending 未声明；无评分/总分/排座次元素',
+    gDims === 6 && gDimTexts.length === 6 && gDimTexts.every((n) => n >= 20) && /evaluateHistory：/.test(gScope) && /当前年 公元 2000 年/.test(gScope) && /入局年 公元 1914 年/.test(gScope) && /已历 86 年/.test(gScope) && /status terminal/.test(gScope) && /ending 未声明/.test(gScope) && (await page.locator('#terminal-panel .terminal-total, #terminal-panel .score, #terminal-panel [data-score]').count()) === 0,
+    `dims=${gDims} scope=${gScope.slice(0, 180)}`);
+  check('W9 终局（20c·german-2000 只读）：推进按钮全部禁用（#w1-rules .advance-actions .btn:not([disabled])=0）、.terminal-advance-fact 在；政策采纳/撤销 0 个 + .policy-terminal-fact 在；目标动作按钮/输入 0 个 + .goal-terminal-fact 在（终局只读；不造假动作）',
+    (await page.locator('#w1-rules .advance-actions .btn').count()) === 2 && (await page.locator('#w1-rules .advance-actions .btn:not([disabled])').count()) === 0 && (await page.locator('#w1-rules .terminal-advance-fact').count()) === 1
+    && (await page.locator('#w3-policies .policy-adopt-btn, #w3-policies .policy-revoke-btn').count()) === 0 && (await page.locator('#w3-policies .policy-terminal-fact').count()) === 1
+    && (await page.locator('#w4-goals .goal-interpret-btn, #w4-goals .goal-deviate-btn, #w4-goals .goal-reassign-btn, #w4-goals .goal-input').count()) === 0 && (await page.locator('#w4-goals .goal-terminal-fact').count()) === 1,
+    `advEnabled=${await page.locator('#w1-rules .advance-actions .btn:not([disabled])').count()}`);
+  const gLegacyTxt = (await page.locator('#w4-legacy').innerText()).replace(/\s+/g, ' ');
+  const gSuccItem = page.locator(`#w4-legacy .successor-item[data-to="${w9WeiId}"]`);
+  check('W9 终局（20c·german-2000 退席/声明结局可用）：.legacy-retire-btn=1 与 .legacy-declare-toggle=1（未结束 → 真实 API 可退席/声明结局，需确认）；legacy 显示 .terminal-fact-line（时间轴终点（2000）· 20 世纪扩展终年（EXT20））且说明“已到时间轴终点（terminal）后时钟不再推进”',
+    (await page.locator('#w4-legacy .legacy-retire-btn').count()) === 1 && (await page.locator('#w4-legacy .legacy-declare-toggle').count()) === 1 && (await page.locator('#w4-legacy .terminal-fact-line').count()) === 1
+    && (await page.locator('#w4-legacy .terminal-fact-line').first().getAttribute('data-terminal-year')) === '2000' && gLegacyTxt.includes('时间轴终点（2000）') && gLegacyTxt.includes('20 世纪扩展终年（EXT20）') && gLegacyTxt.includes('已到时间轴终点（terminal）后时钟不再推进'),
+    `retire=${await page.locator('#w4-legacy .legacy-retire-btn').count()} declare=${await page.locator('#w4-legacy .legacy-declare-toggle').count()}`);
+  const gSuccTxt0 = (await gSuccItem.count()) ? (await gSuccItem.first().innerText()).replace(/\s+/g, ' ') : '';
+  check('W9 终局（20c·german-2000 继任候选只列事实）：EXT-SUC-01（魏玛德国 1919）候选在、data-selectable="0"（未结束 → seat_not_ended）、无“继任到此席”按钮（.successor-btn=0）；文本含 20c 扩展边/EXT-SUC-01/本席尚未结束（不造假可选）',
+    (await gSuccItem.count()) === 1 && (await gSuccItem.first().getAttribute('data-selectable')) === '0' && (await page.locator('#w4-legacy .successor-btn').count()) === 0
+    && /EXT-SUC-01/.test(gSuccTxt0) && /20c 扩展边/.test(gSuccTxt0) && /seat_not_ended|本席尚未结束/.test(gSuccTxt0),
+    gSuccTxt0.slice(0, 200));
+  // 声明结局 kind=terminal（真实 declareEnding，需确认 + 非 retire 需理由）
+  await page.locator('#w4-legacy .legacy-declare-toggle').click();
+  await page.waitForSelector('#w4-legacy .legacy-confirm[data-kind="declare"]', { timeout: 10000 });
+  const kindOpts = await page.locator('#w4-legacy .legacy-kind-select option').evaluateAll((els) => els.map((e) => e.value));
+  await page.locator('#w4-legacy .legacy-kind-select').selectOption('terminal');
+  await page.locator('#w4-legacy .legacy-reason-input').fill('时间轴终点 2000：按终年事实声明结局（W9 smoke）');
+  await page.locator('#w4-legacy .legacy-confirm-yes').click();
+  await page.waitForSelector('#w4-legacy .legacy-result-ending.is-ok', { timeout: 15000 });
+  await page.waitForTimeout(150);
+  const g2 = await readExt20Session();
+  const g2Result = (await page.locator('#w4-legacy .legacy-result-ending.is-ok').first().innerText()).replace(/\s+/g, ' ');
+  info.w9.terminal.german.declared = { kind: g2.endingKind, status: g2.status, year: g2.year, result: g2Result.slice(0, 200) };
+  check('W9 终局（20c·german-2000 声明结局 kind=terminal）：退席/声明确认块下拉含 retire/failure/collapse/conquest/terminal/other；真实 declareEnding({kind:\'terminal\', reason}) → .legacy-result-ending.is-ok（已声明结局…kind=terminal…）；state.ending.declared=true · kind=terminal · year=2000；仍 status=terminal',
+    kindOpts.includes('terminal') && kindOpts.includes('retire') && ['retire', 'failure', 'collapse', 'conquest', 'terminal', 'other'].every((k) => kindOpts.includes(k))
+    && /已声明结局/.test(g2Result) && /terminal/.test(g2Result) && /时间轴终点 2000/.test(g2Result)
+    && g2.endingDeclared === true && g2.endingKind === 'terminal' && g2.status === 'terminal' && String(g2.year) === '2000' && String(g2.endingYear) === '2000',
+    `kind=${g2.endingKind} declared=${g2.endingDeclared} result=${g2Result.slice(0, 140)}`);
+  const gAfterTxt = (await page.locator('#terminal-panel .terminal-ending').count()) ? (await page.locator('#terminal-panel .terminal-ending').first().innerText()).replace(/\s+/g, ' ') : '';
+  const gSuccItem2 = page.locator(`#w4-legacy .successor-item[data-to="${w9WeiId}"]`);
+  const gSuccBtn = page.locator(`#w4-legacy .successor-btn[data-to="${w9WeiId}"]`);
+  check('W9 终局（20c·声明终年后）：终局块 .terminal-ending 变为“引擎结局事实…已声明结束（kind=terminal…）…本席已结束…不再提供退席/声明结局按钮”；legacy 退席/声明按钮消失（0/0）＋ ended 事实（时钟不再推进）；EXT-SUC-01 候选变为 data-selectable="1" 并出现 1 个“继任到此席”按钮（目标 weimar-1919 匹配入局年 1919；终年 2000 ≥ 边年 1919）',
+    gAfterTxt.includes('引擎结局事实') && gAfterTxt.includes('已声明结束') && gAfterTxt.includes('kind=terminal') && gAfterTxt.includes('本席已结束')
+    && (await page.locator('#w4-legacy .legacy-retire-btn').count()) === 0 && (await page.locator('#w4-legacy .legacy-declare-toggle').count()) === 0 && (await page.locator('#w4-legacy .legacy-ended-fact').count()) === 1
+    && (await gSuccItem2.count()) === 1 && (await gSuccItem2.first().getAttribute('data-selectable')) === '1' && (await gSuccBtn.count()) === 1 && /继任到此席/.test(await gSuccBtn.first().innerText()),
+    `end=${gAfterTxt.slice(0, 110)} sel=${await gSuccItem2.first().getAttribute('data-selectable')} btn=${await gSuccBtn.count()}`);
+  await auditText(page, 'w9-terminal-german-2000');
+  await page.screenshot({ path: path.join(outDir, '20b-w9-terminal-german-2000.png'), fullPage: true });
+  // 终局 → 继任（真实 succeedTo 20c→20c；新席从 1919 以其内容开新局，不继承旧席资源）
+  await gSuccBtn.first().click();
+  await page.waitForSelector('#w4-legacy .legacy-result-succession.is-ok', { timeout: 20000 });
+  await page.waitForSelector('.shell-head', { timeout: 15000 });
+  await page.waitForTimeout(150);
+  const g3 = await readExt20Session();
+  const g3Hash = await page.evaluate(() => location.hash);
+  const g3Result = (await page.locator('#w4-legacy .legacy-result-succession.is-ok').first().innerText()).replace(/\s+/g, ' ');
+  const g3Cont = await page.evaluate(() => { try { const o = JSON.parse(localStorage.getItem('zhiguo.v8.w0.session.v1') || 'null'); if (!o || !o.save) return null; const s = JSON.parse(o.save); const st = s && s.state ? s.state : s; return { continuation: st.meta && st.meta.continuation ? st.meta.continuation : null, seatId: st.seat && st.seat.id, year: st.currentYear, status: st.status, endingDeclared: !!(st.ending && st.ending.declared === true) }; } catch { return null; } });
+  info.w9.terminal.german.afterSuccession = { seatId: g3.seatId, year: g3.year, status: g3.status, extension: g3.extension, entryPeriod: g3.entryPeriod, terminalYear: g3.terminalYear, hash: g3Hash, continuation: g3Cont && g3Cont.continuation };
+  check('W9 终局→继任：终局声明后点“继任到此席”真实 succeedTo（german-2000 → weimar-1919）→ 新会话 seatId=weimar-1919（hash …/weimar-1919/legacy）· extension=20c · centuryExtension=true · entryPeriod=X1919 · terminalYear=2000 · currentYear=1919（active 新局）· endingDeclared=false（旧席 ending 不带到新席）；结果条“已继任…20c 扩展席…EXT20…终年 2000”',
+    g3.ok === true && g3Hash === '#/seat/' + w9WeiId + '/legacy' && g3.seatId === w9WeiId && g3.extension === '20c' && g3.centuryExtension === true && g3.entryPeriod === 'X1919' && g3.terminalYear === 2000 && String(g3.year) === '1919' && String(g3.status) === 'active'
+    && g3.endingDeclared === false && g3Cont && g3Cont.status === 'active' && g3Cont.endingDeclared === false && /已继任/.test(g3Result) && /20c 扩展席/.test(g3Result) && /EXT20/.test(g3Result) && /终年 2000/.test(g3Result),
+    `seat=${g3.seatId} year=${g3.year} status=${g3.status} ep=${g3.entryPeriod} endingDeclared=${g3.endingDeclared}`);
+  check('W9 终局→继任：新 state.meta.continuation 记录 fromSeatId=german-1914 · fromYear=2000 · fromEnding.kind=terminal · edgeId=EXT-SUC-01 · toSeatId=weimar-1919 · extension=20c · worldContinues=true · inheritsResources=false（旧席资源不继承；新席从入局年 1919 开新局）',
+    Boolean(g3Cont && g3Cont.continuation && g3Cont.continuation.fromSeatId === w9GerId && g3Cont.continuation.toSeatId === w9WeiId && String(g3Cont.continuation.fromYear) === '2000' && g3Cont.continuation.fromEnding && g3Cont.continuation.fromEnding.kind === 'terminal' && g3Cont.continuation.edgeId === 'EXT-SUC-01' && g3Cont.continuation.extension === '20c' && g3Cont.continuation.worldContinues === true && g3Cont.continuation.inheritsResources === false),
+    JSON.stringify(g3Cont && g3Cont.continuation && { from: g3Cont.continuation.fromSeatId, fromYear: g3Cont.continuation.fromYear, fromEnding: g3Cont.continuation.fromEnding && g3Cont.continuation.fromEnding.kind, edge: g3Cont.continuation.edgeId, wc: g3Cont.continuation.worldContinues, inh: g3Cont.continuation.inheritsResources }).slice(0, 240));
+  await auditText(page, 'w9-succ-after-terminal');
+  await page.screenshot({ path: path.join(outDir, '20c-w9-succ-after-terminal.png'), fullPage: true });
+  await page.goto(baseUrl + '#/seat/' + encodeURIComponent(w9WeiId) + '/overview', { waitUntil: 'load' });
+  await page.waitForSelector('#w3-policies', { timeout: 25000 });
+  await page.waitForSelector('.shell-head', { timeout: 15000 });
+  const g4 = await readExt20Session();
+  const g4Label = page.locator('.shell-view.overview .terminal-label-fact');
+  check('W9 终局→继任（新席局面）：weimar-1919 从本机会话恢复（year=1919/status=active/terminalYear=2000/20c）；局面 #terminal-panel=0（未到终年）且终年标签为 2000/ext20（未到终年）——新席不被旧席终年状态污染',
+    g4.ok && g4.seatId === w9WeiId && String(g4.year) === '1919' && String(g4.status) === 'active' && g4.terminalYear === 2000 && g4.extension === '20c' && (await page.locator('#terminal-panel').count()) === 0
+    && (await g4Label.count()) === 1 && (await g4Label.first().getAttribute('data-terminal-year')) === '2000' && (await g4Label.first().getAttribute('data-terminal-kind')) === 'ext20' && /未到终年/.test((await g4Label.first().innerText()).replace(/\s+/g, ' ')),
+    `seat=${g4.seatId} year=${g4.year} status=${g4.status}`);
+
+  // 22e) 主盘 1900 终年标签（不走到终年；late-qing 1861 → 终年 1900）
+  if (packSeatIds.includes('seat.east-asia-core.late-qing') && (await enterPackSeat('seat.east-asia-core.late-qing'))) {
+    await page.waitForSelector('#w1-rules', { timeout: 20000 });
+    const m0 = await readExt20Session();
+    const mLabel = page.locator('.shell-view.overview .terminal-label-fact');
+    const mLabelTxt = (await mLabel.count()) ? (await mLabel.first().innerText()).replace(/\s+/g, ' ') : '';
+    info.w9.terminal.main1900 = { seatId: 'seat.east-asia-core.late-qing', state: { year: m0.year, status: m0.status, terminalYear: m0.terminalYear, bandId: m0.bandId, extension: m0.extension }, label: mLabelTxt.slice(0, 200) };
+    check('W9 主盘 1900 终年标签：晚清 1861 局（未到终年）显示 .terminal-label-fact（data-terminal-year=1900 / data-terminal-kind=main）：“终年标签：主盘终年 1900（工业—帝国门槛；20 世纪扩展终年 2000 为独立清单）· 当前年 公元 1861 年 / 终年 1900（未到终年；到终年时显示时间轴终点事实与六维史评）”；无终年块（#terminal-panel=0）',
+      m0.ok && String(m0.year) === '1861' && String(m0.status) === 'active' && m0.terminalYear === 1900 && m0.extension !== '20c' && (await mLabel.count()) === 1 && (await mLabel.first().getAttribute('data-terminal-year')) === '1900' && (await mLabel.first().getAttribute('data-terminal-kind')) === 'main'
+      && mLabelTxt.includes('终年标签：主盘终年 1900') && mLabelTxt.includes('20 世纪扩展终年 2000 为独立清单') && mLabelTxt.includes('当前年 公元 1861 年') && mLabelTxt.includes('/ 终年 1900') && mLabelTxt.includes('未到终年') && (await page.locator('#terminal-panel').count()) === 0,
+      mLabelTxt.slice(0, 200));
+    check('W9 主盘 1900 不回归：晚清仍是主盘局（terminalYear=1900 · bandId=B5 · extension 非 20c）；#w1-rules 无 .terminal-advance-fact（未到终年）；推进按钮仍可用（.advance-actions .btn:not([disabled])=2，W1 路径不回归）',
+      m0.terminalYear === 1900 && m0.bandId === 'B5' && m0.extension !== '20c' && (await page.locator('#w1-rules .terminal-advance-fact').count()) === 0 && (await page.locator('#w1-rules .advance-actions .btn:not([disabled])').count()) === 2,
+      `terminal=${m0.terminalYear} band=${m0.bandId} advEnabled=${await page.locator('#w1-rules .advance-actions .btn:not([disabled])').count()}`);
+    check('W9 终年标签区分：主盘席（1900 / main）与 20c 席（2000 / ext20）标签不同且各自正确；主盘 1900 终年不动（20c 2000 为独立清单）',
+      (await mLabel.first().getAttribute('data-terminal-year')) === '1900' && (await mLabel.first().getAttribute('data-terminal-kind')) === 'main' && info.w9.terminal.southAfrica.state && info.w9.terminal.southAfrica.state.terminalYear === 2000 && info.w9.terminal.southAfrica.state.extension === '20c' && mLabelTxt.includes('主盘 1900 终年不动') === false && mLabelTxt.includes('主盘终年 1900'),
+      `main=${await mLabel.first().getAttribute('data-terminal-year')}/${await mLabel.first().getAttribute('data-terminal-kind')} ext20=2000/ext20`);
+    await auditText(page, 'w9-main-1900-label');
+    await page.screenshot({ path: path.join(outDir, '20d-w9-main-1900-label.png'), fullPage: true });
+  }
+
+  // ---------- 23) W10：多年入口变体（入口/卡面可玩入口年 · 36 变体逐个进入+政策+推进+刷新 · 3 席默认年 · 未落盘缺口 · base/20c 不回归） ----------
+  info.w10 = {
+    build: { expected: VARIANT_EXPECTED, present: VARIANT_PRESENT_COUNT, skipped: VARIANT_SKIPPED.length, byKey: Object.keys(VARIANT_BY_KEY || {}).length, yearsSeats: Object.keys(VARIANT_YEARS || {}).length, canonicalBasePacks: packSeatIds.length, ext20Present: ext20BuildPresent.length, skippedFiles: (VARIANT_SKIPPED || []).map((s) => ({ file: s && s.file, reason: String((s && s.reason) || '').slice(0, 120) })) },
+    lists: { period: 'E8', cards: 0, playableLineCards: 0, sample: [] },
+    variantsRun: [], variantBad: [],
+    defaults: {}, gap: { pending: 0, sample: [] }, base: {},
+  };
+  const w10VarKeys = Object.keys(VARIANT_BY_KEY || {}).sort();
+  const w10AllYears = Object.values(VARIANT_YEARS || {}).flat();
+  const w10Pending = [];
+  for (const [sid, list] of Object.entries(VARIANT_YEARS || {})) for (const y of (list || [])) if (y && (y.pending || !y.playable)) w10Pending.push({ seatId: sid, year: y.year });
+  info.w10.gap.pending = w10Pending.length; info.w10.gap.sample = w10Pending.slice(0, 8);
+  check(`W10 构建：变体独立清单 expected=${VARIANT_EXPECTED}（30 个多入口 canonical 席 × 36 个额外入局年）；present=${VARIANT_PRESENT_COUNT}、VARIANT_BY_KEY=${w10VarKeys.length}、VARIANT_YEARS 覆盖 ${Object.keys(VARIANT_YEARS || {}).length} 席 × 各自 canonical 入局年（base 年 ${w10AllYears.filter((x) => x.kind === 'base').length} 个）`,
+    VARIANT_EXPECTED === 36 && Object.keys(VARIANT_YEARS || {}).length === 30 && Object.keys(VARIANT_BY_KEY || {}).length === VARIANT_PRESENT_COUNT && VARIANT_PRESENT_COUNT <= 36 && w10AllYears.filter((x) => x.kind === 'base').length === 30,
+    `expected=${VARIANT_EXPECTED} present=${VARIANT_PRESENT_COUNT} keys=${w10VarKeys.length} seats=${Object.keys(VARIANT_YEARS || {}).length} base=${w10AllYears.filter((x) => x.kind === 'base').length}`);
+  check(`W10 构建：36 个多年入口变体全部落盘且通过校验（variants ${VARIANT_PRESENT_COUNT}/36；skipped=${VARIANT_SKIPPED.length}；pending=${w10Pending.length}）`,
+    VARIANT_EXPECTED === 36 && VARIANT_PRESENT_COUNT === 36 && w10VarKeys.length === 36 && VARIANT_SKIPPED.length === 0 && w10Pending.length === 0,
+    `present=${VARIANT_PRESENT_COUNT}/36 skipped=${(VARIANT_SKIPPED || []).map((s) => s && s.file).join(',') || '无'} pending=${w10Pending.map((p) => `${p.seatId}@${p.year}`).join(',') || '无'}`);
+  check(`W10 构建计数独立：canonical base 席位包 ${packSeatIds.length}/120、20c ${ext20BuildPresent.length}/20 不回归；变体键不含 seat.20c.*，36 个变体全挂 30 个 canonical 多入口席（不混入 120 / 20c 20 计数）`,
+    packSeatIds.length === 120 && ext20BuildPresent.length === 20 && !w10VarKeys.some((k) => k.startsWith('seat.20c.')) && w10VarKeys.every((k) => VARIANT_BY_KEY[k] && VARIANT_YEARS[VARIANT_BY_KEY[k].seatId]),
+    `packs=${packSeatIds.length} ext20=${ext20BuildPresent.length} variants=${w10VarKeys.length}`);
+
+  // 23a) 入口年代画卷（E8）：席位卡显示“可玩入口年：…”（多入口席；base 年 + 已落盘变体年；未落盘年只标事实）
+  await page.goto(baseUrl, { waitUntil: 'load' });
+  await page.waitForSelector('.doors .door', { timeout: 25000 });
+  await page.locator('.doors .door[data-period="E8"]').click();
+  await page.waitForSelector('.world-scroll .seat-card', { timeout: 20000 });
+  const w10Expand = page.locator('.world-scroll .grid-foot .btn');
+  if (await w10Expand.count()) { await w10Expand.first().click(); await page.waitForFunction(() => document.querySelectorAll('.world-scroll .seat-card').length > 6, { timeout: 10000 }); }
+  const w10Cards = await page.locator('.world-scroll .seat-card').count();
+  const w10PyEls = await page.locator('.world-scroll .seat-card .seat-playable-years').evaluateAll((els) => els.map((e) => ({ seat: e.getAttribute('data-seat'), text: (e.textContent || '').replace(/\s+/g, ' ').trim(), hasCard: !!e.closest('.seat-card') })));
+  const w10PyOk = w10PyEls.length >= 1 && w10PyEls.every((x) => x.hasCard && /^可玩入口年：/.test(x.text) && /\d/.test(x.text));
+  const w10PyAllHaveYears = w10PyEls.every((x) => { const ys = ((VARIANT_YEARS || {})[x.seat] || []).filter((y) => y.playable).map((y) => w10Short(y.year)); return ys.length > 0 && ys.every((y) => x.text.includes(y)); });
+  info.w10.lists.cards = w10Cards; info.w10.lists.playableLineCards = w10PyEls.length; info.w10.lists.sample = w10PyEls.slice(0, 5).map((x) => ({ seat: x.seat, text: x.text.slice(0, 110) }));
+  check(`W10 入口·年代画卷（E8，${w10Cards} 张卡）：多入口席卡显示“可玩入口年：…”（${w10PyEls.length} 张；列出该席全部可玩年的 short 年；未落盘年标“未实现：…尚未落盘/未通过校验”）；单入口席不显示该行；不造假入口`,
+    w10Cards >= 6 && w10PyOk && w10PyAllHaveYears,
+    `cards=${w10Cards} lines=${w10PyEls.length} sample=${w10PyEls[0] ? w10PyEls[0].text.slice(0, 100) : '—'}`);
+  {
+    const usaLine = w10PyEls.find((x) => x.seat === 'seat.north-america.british-north-america-usa');
+    const usaPlayable = ((VARIANT_YEARS || {})['seat.north-america.british-north-america-usa'] || []).filter((y) => y.playable).map((y) => w10Short(y.year));
+    if (usaLine) {
+      check(`W10 入口·年代画卷：美国卡“可玩入口年：”列出 ${usaPlayable.join('、')}（base 1607 + 已落盘变体年 1776/1789…）；未落盘年不出现在可玩列表`,
+        usaPlayable.includes('1607') && usaPlayable.every((y) => usaLine.text.includes(y)) && usaLine.text.includes('可玩入口年：'), usaLine.text.slice(0, 130));
+    }
+    await auditText(page, 'w10-entry-e8');
+    await page.screenshot({ path: path.join(outDir, '21-w10-entry-playable-years.png'), fullPage: true });
+  }
+
+  // 23b) 36 个变体逐个：卡面选入局年 → 变体包面板 → 真实进入 → state/标识 → 政策采纳（可行即采纳；否则事实句）→ 推进一年 → tickLog/年份
+  const W10_RELOAD_KEYS_ALL = ['seat.east-asia-core.tang-song@618', 'seat.west-asia-north-africa.umayyad-abbasid@661', 'seat.europe-mediterranean.prussia-germany@1713', 'seat.europe-mediterranean.rome@-27', 'seat.west-asia-north-africa.ottoman@1789', 'seat.north-america.british-north-america-usa@1789'];
+  const W10_RELOAD_KEYS = W10_RELOAD_KEYS_ALL.filter((k) => w10VarKeys.includes(k));
+  for (const key of w10VarKeys) {
+    const spec = VARIANT_BY_KEY[key];
+    const seatId = spec.seatId; const ey = Number(spec.entryYear); const short = w10Short(ey);
+    const slug = seatId.split('.').pop();
+    const run = { key, seatId, year: ey, short, label: spec.label || '', entryPeriod: spec.entryPeriod || null, ok: false, policy: null, advancedTo: null };
+    try {
+      await page.goto(baseUrl + '#/card/' + encodeURIComponent(seatId), { waitUntil: 'load' });
+      await page.waitForSelector('.card-view .page-title', { timeout: 20000 });
+      const seg = page.locator(`.card-view .seg[data-entry-year="${ey}"][data-variant="1"]`).first();
+      const segCount = await seg.count();
+      const segTxt = segCount ? (await seg.innerText()).replace(/\s+/g, ' ') : '';
+      const segOk = segCount === 1 && segTxt.includes('多年入口变体') && (await seg.getAttribute('data-playable')) === '1';
+      if (segOk) { await seg.click(); await page.waitForSelector('.pack-slot .seat-pack-panel', { timeout: 15000 }); }
+      const panelTxt = (await page.locator('.pack-slot .seat-pack-panel').count()) ? (await page.locator('.pack-slot .seat-pack-panel').first().innerText()).replace(/\s+/g, ' ') : '';
+      const panelOk = panelTxt.includes('多年入口变体席位包') && panelTxt.includes(`入局年 ${short}`);
+      const factOk = ((await page.locator('.card-view .entry-years-fact').first().innerText()).replace(/\s+/g, ' ')).includes('本席可玩入口年：');
+      check(`W10 变体卡面（${slug}@${ey}）：选入局年 ${short}（data-variant="1" data-playable="1"，标“多年入口变体”）→ 显示“多年入口变体席位包（真实内容 · 入局年 ${short}）”；事实句仍为本席可玩入口年`,
+        segOk && panelOk && factOk, `seg=${segOk ? segTxt.slice(-24) : '缺失'} panel=${panelOk} fact=${factOk}`);
+      run.card = segOk && panelOk && factOk;
+      if (key === 'seat.north-america.british-north-america-usa@1776') await page.screenshot({ path: path.join(outDir, '21g-w10-card-usa-1776.png'), fullPage: true });
+      await page.locator('.card-view .btn-enter').click();
+      await page.waitForSelector('.shell-head', { timeout: 30000 });
+      await page.waitForSelector('#w3-policies', { timeout: 25000 });
+      await page.waitForSelector('#w4-legacy', { timeout: 25000 });
+      const s0 = await readExt20Session();
+      const tagTxt = (await page.locator('.top-variant-tag').count()) ? (await page.locator('.top-variant-tag').first().innerText()).replace(/\s+/g, ' ') : '';
+      const badgeTxt = (await page.locator('.shell-head .variant-badge').count()) ? (await page.locator('.shell-head .variant-badge').first().innerText()).replace(/\s+/g, ' ') : '';
+      const eyebrowTxt = (await page.locator('.shell-head .eyebrow').count()) ? (await page.locator('.shell-head .eyebrow').first().innerText()).replace(/\s+/g, ' ') : '';
+      const clockTxt = (await page.locator('.shell-clock').count()) ? (await page.locator('.shell-clock').first().innerText()).replace(/\s+/g, ' ') : '';
+      const clockRe = ey < 0 ? new RegExp(`公元前\\s*${-ey}\\s*年`) : new RegExp(`公元\\s*${ey}\\s*年`);
+      const stateOk = s0.ok === true && Number(s0.entryYear) === ey && Number(s0.year) === ey && s0.seatId === seatId && s0.rulesEnabled === true && s0.hasContent === true && s0.variantYear === ey && s0.variantFlag === true && s0.extension !== '20c' && s0.centuryExtension !== true && s0.sessionExtension !== '20c';
+      const periodOk = !spec.entryPeriod || s0.entryPeriod === spec.entryPeriod;
+      const tagOk = tagTxt.includes(`多年入口 · 入局年 ${short}`) && badgeTxt.includes(`多年入口变体 · 入局年 ${short}`) && eyebrowTxt.includes(`入局年 ${short}`) && clockRe.test(clockTxt);
+      check(`W10 变体进入（${slug}@${ey}）：真实 createGame（entryYear=${ey}）→ state.entryYear=${ey}/currentYear=${ey}/entryPeriod=${spec.entryPeriod || '—'}/variantYear=${ey}/meta.content.variant=true/rules.enabled=true/hasContent=true/非 20c；顶栏“多年入口 · 入局年 ${short}”、壳徽标“多年入口变体 · 入局年 ${short}”、eyebrow 含“入局年 ${short}”、时钟含年份`,
+        stateOk && periodOk && tagOk, `st=${JSON.stringify({ entryYear: s0.entryYear, year: s0.year, entryPeriod: s0.entryPeriod, variantYear: s0.variantYear, flag: s0.variantFlag, rules: s0.rulesEnabled, content: s0.hasContent, ext: s0.extension })} tag=${tagTxt} badge=${badgeTxt} eyebrow=${eyebrowTxt.slice(-30)} clock=${clockTxt.slice(0, 40)}`);
+      run.enter = stateOk && periodOk && tagOk;
+      if (key === 'seat.europe-mediterranean.rome@-27') await page.screenshot({ path: path.join(outDir, '21f-w10-shell-rome-m27.png'), fullPage: true });
+      // 政策：可行项（优先有 execution 块）→ 真实采纳 → 结果/在行条款；无可行项时只给事实句（不造假）
+      const nOpts = await page.locator('#w3-policies .policy-item').count();
+      const nBtns = await page.locator('#w3-policies .policy-adopt-btn').count();
+      if (nBtns > 0) {
+        let pick = page.locator('#w3-policies .policy-item[data-execution="1"]').first();
+        if (!(await pick.count())) pick = page.locator('#w3-policies .policy-item').first();
+        const pName = (await pick.locator('.policy-name').count()) ? (await pick.locator('.policy-name').first().innerText()).trim() : '';
+        await pick.locator('.policy-adopt-btn').click();
+        await page.waitForSelector('.policy-result', { timeout: 15000 });
+        const pRes = (await page.locator('.policy-result').innerText()).replace(/\s+/g, ' ');
+        const inForce = await page.locator('#w5-inforce .clause-item[data-status="in_force"]').count();
+        const pOk = /已采纳|已经在行/.test(pRes) && /clause\./.test(pRes) && inForce >= 1;
+        run.policy = { ok: pOk, name: pName, result: pRes.slice(0, 90), inForce };
+        check(`W10 变体政策（${slug}@${ey}）：可行项（${nOpts} 项）真实采纳「${pName.slice(0, 24)}」→ 结果显示已采纳/在行 + clause.id；#w5-inforce 在行条款 ≥1（${inForce} 条）`,
+          pOk, pRes.slice(0, 140));
+      } else {
+        const pTxt = (await page.locator('#w3-policies').innerText()).replace(/\s+/g, ' ');
+        const pOk = nOpts === 0 && /没有可议政策/.test(pTxt);
+        run.policy = { ok: pOk, none: true };
+        check(`W10 变体政策（${slug}@${ey}）：无可行项时给事实句“没有可议政策”、无采纳按钮（不造假）`, pOk, pTxt.slice(0, 140));
+      }
+      // 推进一年：真实点击 → 时钟/年份 +1、tickLog 增加、status 仍 active
+      const advBtn = page.locator('#w1-rules .advance-actions .btn', { hasText: '推进一年' });
+      const advCount = await advBtn.count();
+      if (advCount > 0 && !(await advBtn.first().isDisabled())) {
+        await advBtn.first().click();
+        await page.waitForSelector('#w1-rules .advance-result:not([hidden])', { timeout: 15000 });
+        await page.waitForTimeout(150);
+        const s1 = await readExt20Session();
+        const advOk = s1.ok === true && Number(s1.year) === ey + 1 && Number(s1.entryYear) === ey && s1.seatId === seatId && s1.status === 'active' && s1.extension !== '20c' && s1.variantYear === ey && s1.tickLogLen > s0.tickLogLen;
+        run.advancedTo = s1.year; run.tickLog = { before: s0.tickLogLen, after: s1.tickLogLen };
+        check(`W10 变体推进（${slug}@${ey}）：点“推进一年”→ currentYear=${ey + 1}（入局年仍 ${ey}）、status=active、tickLog ${s0.tickLogLen}→${s1.tickLogLen} 条、extension 非 20c`,
+          advOk, `year=${s1.year} entryYear=${s1.entryYear} status=${s1.status} tick=${s0.tickLogLen}→${s1.tickLogLen} ext=${s1.extension}`);
+        run.advance = advOk;
+      } else {
+        check(`W10 变体推进（${slug}@${ey}）：找到可用“推进一年”按钮`, false, `advCount=${advCount}`);
+        run.advance = false;
+      }
+      await auditText(page, `w10-variant-${slug}@${ey}`);
+      // 样本刷新恢复（3 席默认年 + rome@-27、ottoman@1789、usa@1789 已落盘者）：reload 后等壳/面板 → state 恢复（entryYear、year=advanced、variant 标识、顶栏标签）
+      if (W10_RELOAD_KEYS.includes(key)) {
+        await page.reload({ waitUntil: 'load' });
+        await page.waitForSelector('.shell-head', { timeout: 30000 });
+        await page.waitForSelector('#w3-policies', { timeout: 25000 });
+        const s2 = await readExt20Session();
+        const tag2 = (await page.locator('.top-variant-tag').count()) ? (await page.locator('.top-variant-tag').first().innerText()).replace(/\s+/g, ' ') : '';
+        const badge2 = (await page.locator('.shell-head .variant-badge').count()) ? (await page.locator('.shell-head .variant-badge').first().innerText()).replace(/\s+/g, ' ') : '';
+        const reloadOk = s2.ok === true && Number(s2.entryYear) === ey && Number(s2.year) === ey + 1 && s2.seatId === seatId && s2.variantYear === ey && s2.variantFlag === true && s2.status === 'active' && tag2.includes(`多年入口 · 入局年 ${short}`) && badge2.includes(`多年入口变体 · 入局年 ${short}`);
+        run.reloadOk = reloadOk;
+        check(`W10 变体刷新恢复（${slug}@${ey}）：reload 后 state 从本机会话恢复（entryYear=${ey}、currentYear=${ey + 1}、variantYear=${ey}、variant=true、status=active）；顶栏“多年入口 · 入局年 ${short}”、壳徽标仍在`,
+          reloadOk, `entryYear=${s2.entryYear} year=${s2.year} variantYear=${s2.variantYear} status=${s2.status} tag=${tag2}`);
+      }
+      run.ok = Boolean(run.card && run.enter && run.policy && run.policy.ok && run.advance);
+      info.w10.variantsRun.push(run);
+      if (!run.ok) info.w10.variantBad.push(key);
+    } catch (e) {
+      run.error = String(e && e.message ? e.message : e).split('\n')[0].slice(0, 160);
+      info.w10.variantsRun.push(run);
+      info.w10.variantBad.push(key);
+      check(`W10 变体流程（${slug}@${ey}）：进入/政策/推进/刷新全流程无异常`, false, run.error);
+    }
+  }
+  check(`W10 变体逐个进入/政策/推进：${info.w10.variantsRun.filter((r) => r.ok).length}/${w10VarKeys.length} 个已落盘变体全部通过（卡面选择→变体包面板→真实进入→state/标识→政策→推进一年；失败=${info.w10.variantBad.join(',') || '无'}）`,
+    w10VarKeys.length > 0 && info.w10.variantBad.length === 0 && info.w10.variantsRun.length === w10VarKeys.length && info.w10.variantsRun.every((r) => r.ok), `run=${info.w10.variantsRun.filter((r) => r.ok).length}/${w10VarKeys.length} keys=${w10VarKeys.length}`);
+  const w10Reloads = info.w10.variantsRun.filter((r) => r.reloadOk === true).length;
+  check(`W10 变体样本刷新恢复：已落盘样本（3 席默认年 + rome@-27、ottoman@1789、usa@1789）${w10Reloads}/${W10_RELOAD_KEYS.length} 刷新后 state 恢复且顶栏变体标识仍在`,
+    w10Reloads === W10_RELOAD_KEYS.length && w10Reloads >= 3, `reloads=${w10Reloads}/${W10_RELOAD_KEYS.length} keys=${W10_RELOAD_KEYS.join(',')}`);
+
+  // 23c) 3 席默认年（canonical 默认年 ≠ base pack 年）：tang-song@618、umayyad-abbasid@661、prussia-germany@1713
+  const w10Defaults = [
+    { seatId: 'seat.east-asia-core.tang-song', year: 618, shot: '21b-w10-card-tang-618.png', shellShot: '21e-w10-shell-tang-618.png' },
+    { seatId: 'seat.west-asia-north-africa.umayyad-abbasid', year: 661, shot: '21c-w10-card-umayyad-661.png' },
+    { seatId: 'seat.europe-mediterranean.prussia-germany', year: 1713, shot: '21d-w10-card-prussia-1713.png' },
+  ];
+  for (const d of w10Defaults) {
+    const key = `${d.seatId}@${d.year}`;
+    const spec = VARIANT_BY_KEY[key] || null;
+    const short = w10Short(d.year);
+    const slug = d.seatId.split('.').pop();
+    await page.goto(baseUrl + '#/card/' + encodeURIComponent(d.seatId), { waitUntil: 'load' });
+    await page.waitForSelector('.card-view .page-title', { timeout: 20000 });
+    const activeSeg = page.locator('.card-view .seg.is-active');
+    const activeCount = await activeSeg.count();
+    const activeTxt = activeCount ? (await activeSeg.first().innerText()).replace(/\s+/g, ' ') : '';
+    const activeYear = activeCount ? await activeSeg.first().getAttribute('data-entry-year') : null;
+    const activeVariant = activeCount ? await activeSeg.first().getAttribute('data-variant') : null;
+    const panelCount = await page.locator('.pack-slot .seat-pack-panel').count();
+    const panelTxt = panelCount ? (await page.locator('.pack-slot .seat-pack-panel').first().innerText()).replace(/\s+/g, ' ') : '';
+    const slotTxt = (await page.locator('.pack-slot').innerText()).replace(/\s+/g, ' ');
+    const errBanner = await page.locator('.card-view .engine-banner').count();
+    const defCardOk = Boolean(spec) && activeYear === String(d.year) && activeVariant === '1' && activeTxt.includes('多年入口变体') && panelCount === 1 && panelTxt.includes('多年入口变体席位包') && panelTxt.includes(`入局年 ${short}`) && errBanner === 0 && (await page.locator('.card-view .btn-enter').count()) === 1;
+    info.w10.defaults[slug] = { year: d.year, activeYear, activeVariant, panel: panelCount, defCardOk };
+    check(`W10 三席默认年（${slug}）：打开处境卡默认选中 canonical 默认年 ${short}（.seg.is-active[data-entry-year="${d.year}"][data-variant="1"]，标“多年入口变体”）→ 直接显示变体包面板（入局年 ${short}）；无错误横幅/缺口占位；入席按钮 1 个`,
+      defCardOk, `active=${activeYear}/${activeVariant} panel=${panelCount} slot=${slotTxt.slice(0, 90)}`);
+    await auditText(page, `w10-default-card-${slug}`);
+    await page.screenshot({ path: path.join(outDir, d.shot), fullPage: true });
+    // 真实进入默认年：不点任何 seg，直接 .btn-enter
+    await page.locator('.card-view .btn-enter').click();
+    await page.waitForSelector('.shell-head', { timeout: 30000 });
+    await page.waitForSelector('#w3-policies', { timeout: 25000 });
+    await page.waitForSelector('#w4-legacy', { timeout: 25000 });
+    const ds0 = await readExt20Session();
+    const dTag = (await page.locator('.top-variant-tag').count()) ? (await page.locator('.top-variant-tag').first().innerText()).replace(/\s+/g, ' ') : '';
+    const dEyebrow = (await page.locator('.shell-head .eyebrow').count()) ? (await page.locator('.shell-head .eyebrow').first().innerText()).replace(/\s+/g, ' ') : '';
+    const dBadge = (await page.locator('.shell-head .variant-badge').count()) ? (await page.locator('.shell-head .variant-badge').first().innerText()).replace(/\s+/g, ' ') : '';
+    const dEnterOk = ds0.ok === true && Number(ds0.entryYear) === d.year && Number(ds0.year) === d.year && ds0.seatId === d.seatId && ds0.rulesEnabled === true && ds0.hasContent === true && ds0.variantYear === d.year && ds0.variantFlag === true && (!spec || !spec.entryPeriod || ds0.entryPeriod === spec.entryPeriod) && dTag.includes(`多年入口 · 入局年 ${short}`) && dEyebrow.includes(`入局年 ${short}`) && dBadge.includes(`多年入口变体 · 入局年 ${short}`);
+    check(`W10 三席默认年（${slug}）：按默认年 ${short} 真实进入（不点 seg）→ state.entryYear=${d.year}·currentYear=${d.year}·entryPeriod=${spec ? spec.entryPeriod : '—'}·variantYear=${d.year}·rules.enabled·hasContent·非 20c；顶栏/壳徽标/eyebrow 显示“入局年 ${short}”变体标识`,
+      dEnterOk, `state=${JSON.stringify({ entryYear: ds0.entryYear, year: ds0.year, entryPeriod: ds0.entryPeriod, variantYear: ds0.variantYear, flag: ds0.variantFlag, rules: ds0.rulesEnabled, content: ds0.hasContent })} tag=${dTag}`);
+    // 默认年上也做一次真实推进（政策已在 23b 覆盖，这里验证默认年“推进一年”）
+    const dAdv = page.locator('#w1-rules .advance-actions .btn', { hasText: '推进一年' });
+    let dAdvOk = false; let dAfter = null;
+    if (await dAdv.count() && !(await dAdv.first().isDisabled())) {
+      await dAdv.first().click();
+      await page.waitForSelector('#w1-rules .advance-result:not([hidden])', { timeout: 15000 });
+      await page.waitForTimeout(150);
+      dAfter = await readExt20Session();
+      dAdvOk = dAfter.ok === true && Number(dAfter.year) === d.year + 1 && Number(dAfter.entryYear) === d.year && dAfter.variantYear === d.year && dAfter.status === 'active';
+    }
+    check(`W10 三席默认年（${slug}）：默认年按“推进一年”真实推进 → currentYear=${d.year + 1}、入局年仍 ${d.year}、status=active`,
+      dAdvOk, dAfter ? `year=${dAfter.year} entryYear=${dAfter.entryYear} status=${dAfter.status}` : 'no advance');
+    // 刷新恢复
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForSelector('.shell-head', { timeout: 30000 });
+    await page.waitForSelector('#w3-policies', { timeout: 25000 });
+    const ds2 = await readExt20Session();
+    const dTag2 = (await page.locator('.top-variant-tag').count()) ? (await page.locator('.top-variant-tag').first().innerText()).replace(/\s+/g, ' ') : '';
+    const dReloadOk = ds2.ok === true && Number(ds2.entryYear) === d.year && Number(ds2.year) === d.year + 1 && ds2.seatId === d.seatId && ds2.variantYear === d.year && dTag2.includes(`多年入口 · 入局年 ${short}`);
+    check(`W10 三席默认年（${slug}）：刷新恢复 → state 从本机会话恢复（entryYear=${d.year}、currentYear=${d.year + 1}、variantYear=${d.year}）；顶栏“多年入口 · 入局年 ${short}”仍在`,
+      dReloadOk, `entryYear=${ds2.entryYear} year=${ds2.year} variantYear=${ds2.variantYear} tag=${dTag2}`);
+    info.w10.defaults[slug] = Object.assign(info.w10.defaults[slug] || {}, { enter: dEnterOk, advance: dAdvOk, reload: dReloadOk });
+    if (d.shellShot) { await auditText(page, `w10-default-shell-${slug}`); await page.screenshot({ path: path.join(outDir, d.shellShot), fullPage: true }); }
+  }
+
+  // 23d) base 年不回归（tang-song：960 为 base 席位包；默认 618 为变体）
+  {
+    const baseSeat = 'seat.east-asia-core.tang-song';
+    await page.goto(baseUrl + '#/card/' + encodeURIComponent(baseSeat), { waitUntil: 'load' });
+    await page.waitForSelector('.card-view .page-title', { timeout: 20000 });
+    const bSeg = page.locator('.card-view .seg[data-entry-year="960"]').first();
+    const bSegCount = await bSeg.count();
+    const bSegTxt = bSegCount ? (await bSeg.innerText()).replace(/\s+/g, ' ') : '';
+    const bVar = bSegCount ? await bSeg.getAttribute('data-variant') : null;
+    if (bSegCount) await bSeg.click();
+    await page.waitForTimeout(150);
+    const bPanel = (await page.locator('.pack-slot .seat-pack-panel').count()) ? (await page.locator('.pack-slot .seat-pack-panel').first().innerText()).replace(/\s+/g, ' ') : '';
+    const bCardOk = bSegCount === 1 && bVar === '0' && bSegTxt.includes('960') && !bSegTxt.includes('多年入口变体') && bPanel.includes('W2 席位包（试点 · 真实内容）') && !bPanel.includes('多年入口变体席位包');
+    check('W10 base 年不回归（tang-song）：卡面 960（宋）为 base 年按钮（data-variant="0"，不带“多年入口变体”标注）→ 点选后显示 base 席位包面板“W2 席位包（试点 · 真实内容）”；618 变体不覆盖 base 年',
+      bCardOk, `seg=${bSegCount ? `${bVar}:${bSegTxt.slice(0, 20)}` : '缺失'} panel=${bPanel.slice(0, 50)}`);
+    await page.locator('.card-view .btn-enter').click();
+    await page.waitForSelector('.shell-head', { timeout: 30000 });
+    await page.waitForSelector('#w3-policies', { timeout: 25000 });
+    const b0 = await readExt20Session();
+    const bTag = await page.locator('.top-variant-tag').count();
+    const bBadge = await page.locator('.shell-head .variant-badge').count();
+    const bEyebrow = (await page.locator('.shell-head .eyebrow').count()) ? (await page.locator('.shell-head .eyebrow').first().innerText()).replace(/\s+/g, ' ') : '';
+    const bEnterOk = b0.ok === true && Number(b0.entryYear) === 960 && Number(b0.year) === 960 && b0.seatId === baseSeat && b0.variantYear === null && b0.variantFlag === false && b0.rulesEnabled === true && b0.hasContent === true && bTag === 0 && bBadge === 0 && !bEyebrow.includes('多年入口变体') && bEyebrow.includes('入局年 960');
+    check('W10 base 年进入不回归（tang-song@960）：真实进入 base 年 → state.entryYear=960·currentYear=960·variantYear=null·meta.content.variant=false·rules.enabled·hasContent；顶栏无 .top-variant-tag、壳无 .variant-badge（变体标识不污染 base 年）；eyebrow 仅显示“入局年 960”',
+      bEnterOk, `st=${JSON.stringify({ entryYear: b0.entryYear, year: b0.year, variantYear: b0.variantYear, flag: b0.variantFlag, rules: b0.rulesEnabled, content: b0.hasContent })} tag=${bTag} badge=${bBadge} eyebrow=${bEyebrow.slice(-30)}`);
+    info.w10.base = { card: bCardOk, enter: bEnterOk };
+    await auditText(page, 'w10-base-tang-960');
+  }
+
+  // 23e) 未落盘/未通过校验变体年：不列按钮、只给事实句（动态：VARIANT_YEARS 的 pending 年）
+  if (w10Pending.length) {
+    const bySeatP = {};
+    for (const p of w10Pending) { (bySeatP[p.seatId] = bySeatP[p.seatId] || []).push(p.year); }
+    let gapBad = 0;
+    for (const [sid, years] of Object.entries(bySeatP).slice(0, 4)) {
+      await page.goto(baseUrl + '#/card/' + encodeURIComponent(sid), { waitUntil: 'load' });
+      await page.waitForSelector('.card-view .page-title', { timeout: 20000 });
+      const gs = await page.locator('.card-view .seg-row .seg').evaluateAll((els) => els.map((e) => e.getAttribute('data-entry-year')));
+      const gf = (await page.locator('.card-view .entry-years-fact').first().innerText()).replace(/\s+/g, ' ');
+      const okG = gf.includes('尚未落盘/未通过校验') && gf.includes('未实现年') && years.every((y) => !gs.includes(String(y)));
+      if (!okG) gapBad += 1;
+      check(`W10 未落盘缺口（${sid.split('.').pop()}）：未落盘/未通过校验变体年 ${years.map(w10Short).join('、')} 不列按钮（.seg[data-entry-year] 中无这些年）→ 卡面事实句含“未实现年…尚未落盘/未通过校验（不列按钮、不造假内容）”；可玩年照常列出`,
+        okG, `years=${years.join(',')} segs=${gs.join(',')} fact=${gf.slice(0, 110)}`);
+    }
+    check('W10 未落盘缺口：全部 pending 变体年不列按钮、只在事实句如实说明（不造假内容）', gapBad === 0, `pending=${w10Pending.length}`);
+  } else {
+    let gapBad = 0;
+    for (const [sid, list] of Object.entries(VARIANT_YEARS || {})) {
+      const vlist = (list || []).filter((x) => x.kind === 'variant');
+      const canonSeat = (Array.isArray(CANON_SEATS_W9) ? CANON_SEATS_W9 : []).find((s) => s && s.id === sid);
+      const canonYears = canonSeat && Array.isArray(canonSeat.entryOptions) ? canonSeat.entryOptions.map((o) => Number(o.year)) : [];
+      const playableYears = (list || []).filter((x) => x.playable).map((x) => Number(x.year));
+      if (vlist.some((x) => !x.playable) || !canonYears.every((y) => playableYears.includes(y))) gapBad += 1;
+    }
+    check('W10 未落盘缺口：无——30 个多入口 canonical 席的 canonical 全部入局年（base + 36 变体）均 playable；VARIANT_PRESENT_COUNT=36、pending=0（卡面无“尚未落盘/未通过校验”缺口）',
+      gapBad === 0 && VARIANT_PRESENT_COUNT === 36, `gapBad=${gapBad} pending=${w10Pending.length}`);
   }
 
   await context.close();

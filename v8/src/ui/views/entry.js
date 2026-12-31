@@ -10,6 +10,8 @@ import {
   ext20State, ext20EntryPeriods, ext20PresentCount, ext20ObjectCounts, getExt20Pack,
   enterExt20Seat, EXT20_LABEL, EXT20_SHORT,
 } from '../ext20-adapter.js';
+import { renderHowtoNotice, renderHowtoPanel } from '../howto.js';
+import { playableYearsLine } from '../entry-years.js';
 
 function regionOf(seat) {
   return seat.auditRegion && seat.auditRegion !== '未分区' ? seat.auditRegion : (seat.zoneName || '未分区');
@@ -79,15 +81,17 @@ export function seatCard(seat) {
   };
   add('谁在台上', card.whoRules);
   add('盟约', card.promise);
-  add('最紧的生产条件', card.bottlenecks);
-  add('暗流', card.undercurrents);
-  return h('article', { class: 'seat-card', 'data-seat': seat.id },
+    add('最紧的生产条件', card.bottlenecks);
+    add('暗流', card.undercurrents);
+    const pyLine = playableYearsLine(seat);
+    return h('article', { class: 'seat-card', 'data-seat': seat.id },
     h('div', { class: 'seat-card-top' },
       h('a', { class: 'seat-card-name', href: `#/card/${encodeURIComponent(seat.id)}` }, seat.name),
       h('span', { class: 'year-chip', title: '该席位的入局年（实际起始年）' }, seatYearLabel(seat)),
     ),
-    h('p', { class: 'seat-card-meta' }, [regionOf(seat), seat.subregionName, seat.typeText].filter(Boolean).join(' · ')),
-    seat.summary ? h('p', { class: 'seat-card-summary' }, clampText(seat.summary, 96)) : null,
+      h('p', { class: 'seat-card-meta' }, [regionOf(seat), seat.subregionName, seat.typeText].filter(Boolean).join(' · ')),
+      pyLine ? h('p', { class: 'seat-playable-years', 'data-seat': seat.id }, pyLine) : null,
+      seat.summary ? h('p', { class: 'seat-card-summary' }, clampText(seat.summary, 96)) : null,
     hasCard && rows.length
       ? h('dl', { class: 'seat-card-fields' }, rows.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v))))
       : h('p', { class: 'seat-card-pending' }, '处境卡正文（谁在台上、盟约、旧债、瓶颈、暗流、可走的路）待 W1+ 填入。'),
@@ -128,8 +132,10 @@ function renderExt20Section({ ui, rerender }) {
   sec.append(body);
 
   const periodTxt = periods.length ? periods.map((p) => `${p.label}（${p.id}）`).join(' · ') : '（入口节点清单 EXT20_ENTRY_PERIODS 尚未落盘）';
-  body.append(h('p', { class: 'ext20-scope' }, `20c 种子席：已落盘并纳入构建 ${present}/${seedExpected}（规划 ${planned} 席；其余 14 席 W8 续写——未写的不列假卡、不提供假入口）。入口节点（EXT20_ENTRY_PERIODS）：${periods.length} 个${periods.length ? `：${periodTxt}` : ''}。`));
-  body.append(h('p', { class: 'ext20-where' }, h('span', { class: 'tag tag-outline' }, EXT20_SHORT), ' 这一分区是独立清单（不计入主盘席位包与 canonical 100/120 计数）；进入后仍是同一局面/资料/政策/目标/史评/事件节点界面。'));
+  const ext20Remaining = Math.max(0, planned - present);
+  const ext20EdgeCount = ext20State.successorEdges.length;
+  body.append(h('p', { class: 'ext20-scope' }, `20c 种子席：已落盘并纳入构建 ${present}/${seedExpected}（规划 ${planned} 席；${ext20Remaining > 0 ? `其余 ${ext20Remaining} 席待续写` : '种子席全部落盘'}——未写的不列假卡、不提供假入口）。入口节点（EXT20_ENTRY_PERIODS）：${periods.length} 个${periods.length ? `：${periodTxt}` : ''}。20c 继任/换席边（EXT20_SUCCESSOR_EDGES）：${ext20EdgeCount} 条（独立于 canonical 480 边；条件性史例，非唯一正史）。`));
+  body.append(h('p', { class: 'ext20-where' }, h('span', { class: 'tag tag-outline' }, EXT20_SHORT), ` 这一分区是独立清单（不计入主盘席位包与 canonical ${model.seats.length} 席计数）；进入后仍是同一局面/资料/政策/目标/史评/事件节点界面。`));
 
   const err = ui && ui.ext20Error ? ui.ext20Error : null;
   if (err) {
@@ -195,13 +201,13 @@ function renderExt20Section({ ui, rerender }) {
     body.append(periodsBox);
     if (rest.length) {
       body.append(h('details', { class: 'ext20-other-periods' },
-        h('summary', null, `其余 20c 入口节点（EXT20_ENTRY_PERIODS，共 ${rest.length} 个；W8 续写/预留，不列可玩卡）`),
-        h('ul', { class: 'plain ext20-other-list', 'data-ui-scan': 'skip' }, rest.map((p) => h('li', null, `${p.label}（${p.id}）${p.plannedCount ? ` · 规划预留 ${p.plannedCount} 席（W8）` : ''}`))),
+        h('summary', null, `其余 20c 入口节点（EXT20_ENTRY_PERIODS，共 ${rest.length} 个；暂无种子席/待续写，不列可玩卡）`),
+        h('ul', { class: 'plain ext20-other-list', 'data-ui-scan': 'skip' }, rest.map((p) => h('li', null, `${p.label}（${p.id}）${p.plannedCount ? ` · 规划预留 ${p.plannedCount} 席` : ''}`))),
       ));
     }
   }
 
-  body.append(fine('20 世纪扩展是完整设计扩展包（EXT20 · 1914–2000）：W7 起接入 6 席种子；其余 14 席 W8 续写；不称 20c 完整。进入 20c 席调用内核 createGameAsync({seatId, entryYear, centuryExtension:true, content: extension bundle})（真实引擎 20c 支持；失败显示真实错误，不创建假局）。主盘入口/W1–W6 路径、主盘终年 1900 与 120 名录不回归；20c 不进 AI 世界/继任边（W8+）。'));
+  body.append(fine(`20 世纪扩展是完整设计扩展包（EXT20 · 1914–2000）：W7–W8 接入 20c 种子席（已落盘并纳入构建 ${present}/${seedExpected}；${ext20Remaining > 0 ? `其余 ${ext20Remaining} 席待续写` : '种子席全部落盘'}）、20c 真实节点 10 个（W7 3 + W8 7）、20c 扩展 AI 席与 20c 继任/换席边（W8；引擎与内容就绪时可选，独立清单）；不称 20 世纪/20c 完整（来源外部核验/多年入口变体/校准待 W9+）。进入 20c 席调用内核 createGameAsync({seatId, entryYear, centuryExtension:true, content: extension bundle})（真实引擎 20c 支持；失败显示真实错误，不创建假局）。主盘入口/W1–W7 路径、主盘终年 1900 与 120 名录不回归；20c 独立清单不混入主盘 100/120。`));
   return sec;
 }
 
@@ -209,6 +215,12 @@ function renderExt20Section({ ui, rerender }) {
 export function renderEntry({ periodId, ui, rerender }) {
   const wrap = h('main', { class: 'view entry', id: 'main' });
   const activePeriod = model.ok && periodId ? model.periods.find((p) => p.id === periodId) : null;
+
+  // W9：首访提示（localStorage 记已读；可关闭/再次打开；不阻断）+「怎么玩（执国）」面板（ui.howtoOpen 时显示）
+  const howtoNotice = renderHowtoNotice({ ui, rerender });
+  if (howtoNotice) wrap.append(howtoNotice);
+  const howtoPanel = renderHowtoPanel({ ui, rerender });
+  if (howtoPanel) wrap.append(howtoPanel);
 
   if (activePeriod) {
     // 已选年段：收起大标题，让“这一年的世界”尽快进入视野

@@ -1,5 +1,5 @@
 // W7 席位包（v8-writer-west-south）：seat.south-asia.maratha（entry 1674）
-// 契约：W6 席位包契约（objects/refs/execution/flows/events/nodes）；数值为估算/模拟（W7待核）。
+// 契约：W6 席位包契约（objects/refs/execution/flows/events/nodes）；数值为估算/模拟（W9 校准口径）。
 const SEAT_PACK = {
   "seat": {
     "id": "seat.south-asia.maratha",
@@ -526,7 +526,7 @@ const SEAT_PACK = {
           "requires": [
             "fact.maratha.maratha_1674"
           ],
-          "note": "模拟：租税/劳役 约占 产出 一成五（估算；W7待核）；非 统计。"
+          "note": "模拟：租税/劳役 约占 产出 一成五（估算；W9 校准口径）；非 统计。"
         },
         "coexistence": "与 既有 惯例/宗教/村社 自治/贸易 并行",
         "reversal_paths": [
@@ -571,7 +571,7 @@ const SEAT_PACK = {
           "requires": [
             "fact.maratha.maratha_1674"
           ],
-          "note": "模拟：租税/劳役 约占 产出 一成五（估算；W7待核）；非 统计。"
+          "note": "模拟：租税/劳役 约占 产出 一成五（估算；W9 校准口径）；非 统计。"
         },
         "coexistence": "与 既有 惯例/宗教/村社 自治/贸易 并行",
         "reversal_paths": [
@@ -616,7 +616,7 @@ const SEAT_PACK = {
           "requires": [
             "fact.maratha.maratha_1674"
           ],
-          "note": "模拟：租税/劳役 约占 产出 一成五（估算；W7待核）；非 统计。"
+          "note": "模拟：租税/劳役 约占 产出 一成五（估算；W9 校准口径）；非 统计。"
         },
         "coexistence": "与 既有 惯例/宗教/村社 自治/贸易 并行",
         "reversal_paths": [
@@ -1933,7 +1933,7 @@ const SEAT_PACK = {
               "register": "revenue_hon",
               "op": "add",
               "value": 15000,
-              "unit": "hon（税/贡，估算/模拟；W7待核）"
+              "unit": "hon（税/贡，估算/模拟；W9 校准口径）"
             }
           ],
           "distortion": {
@@ -2074,7 +2074,7 @@ const SEAT_PACK = {
               "register": "revenue_hon",
               "op": "add",
               "value": 20000,
-              "unit": "hon（税/贡，估算/模拟；W7待核）"
+              "unit": "hon（税/贡，估算/模拟；W9 校准口径）"
             }
           ],
           "distortion": {
@@ -2177,7 +2177,7 @@ const SEAT_PACK = {
               "register": "revenue_hon",
               "op": "add",
               "value": 12000,
-              "unit": "hon（税/贡，估算/模拟；W7待核）"
+              "unit": "hon（税/贡，估算/模拟；W9 校准口径）"
             }
           ],
           "distortion": {
@@ -2248,7 +2248,7 @@ const SEAT_PACK = {
               "register": "grain_khandi",
               "op": "add",
               "value": 5000,
-              "unit": "khandi（谷粮，估算/模拟；W7待核）"
+              "unit": "khandi（谷粮，估算/模拟；W9 校准口径）"
             }
           ],
           "distortion": {
@@ -2464,17 +2464,17 @@ const SEAT_PACK = {
         "region": "OZ-04",
         "register": "revenue_hon",
         "value": 380000,
-        "unit": "hon（税/贡，估算/模拟；W7待核）",
+        "unit": "hon（税/贡，估算/模拟；W9 校准口径）",
         "year": 1674,
-        "note": "1674 马拉塔 王 廷/萨 达 尔 租 税/朝 贡 hon 流 动（估 算；W7待核）。"
+        "note": "1674 马拉塔 王 廷/萨 达 尔 租 税/朝 贡 hon 流 动（估 算；W9 校准口径）。"
       },
       {
         "region": "OZ-04",
         "register": "grain_khandi",
         "value": 150000,
-        "unit": "khandi（谷粮，估算/模拟；W7待核）",
+        "unit": "khandi（谷粮，估算/模拟；W9 校准口径）",
         "year": 1674,
-        "note": "1674 德 干 高 原 村 社 谷 粮 产 出/仓 储（估 算；W7待核）。"
+        "note": "1674 德 干 高 原 村 社 谷 粮 产 出/仓 储（估 算；W9 校准口径）。"
       }
     ],
     "flows": [
@@ -2484,13 +2484,13 @@ const SEAT_PACK = {
         "register": "revenue_hon",
         "op": "add",
         "value": 24000,
-        "unit": "hon（税/贡，估算/模拟；W7待核）",
+        "unit": "hon（税/贡，估算/模拟；W9 校准口径）",
         "requires": [
           "fact.maratha.kulkarni_village_revenue"
         ],
         "startYear": 1674,
         "endYear": 1774,
-        "note": "1674—1774 村 社/萨 达 尔 租 税/朝 贡（估 算；W7待核）；与 registers 同 名 同 单 位。"
+        "note": "1674—1774 村 社/萨 达 尔 租 税/朝 贡（估 算；W9 校准口径）；与 registers 同 名 同 单 位。"
       },
       {
         "id": "flow.maratha.grain_harvest",
@@ -2498,13 +2498,13 @@ const SEAT_PACK = {
         "register": "grain_khandi",
         "op": "add",
         "value": 7000,
-        "unit": "khandi（谷粮，估算/模拟；W7待核）",
+        "unit": "khandi（谷粮，估算/模拟；W9 校准口径）",
         "requires": [
           "fact.maratha.village_baluta"
         ],
         "startYear": 1674,
         "endYear": 1774,
-        "note": "1674—1774 德 干 高 原 村 社 谷 粮 产 出（估 算；W7待核）。"
+        "note": "1674—1774 德 干 高 原 村 社 谷 粮 产 出（估 算；W9 校准口径）。"
       }
     ],
     "conditions": {
@@ -2547,7 +2547,7 @@ const SEAT_PACK = {
                   "register": "revenue_hon",
                   "op": "add",
                   "value": 2500,
-                  "unit": "hon（税/贡，估算/模拟；W7待核）"
+                  "unit": "hon（税/贡，估算/模拟；W9 校准口径）"
                 }
               }
             ],

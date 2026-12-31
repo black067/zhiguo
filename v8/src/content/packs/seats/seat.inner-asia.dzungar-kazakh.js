@@ -105,8 +105,8 @@ export const SEAT_PACK = {
       { era: 'B4（18c—19c后/条件性）', candidate_ref: 'current.kazakh.russia', note: '18c—19c哈萨克/玉兹/俄国/1860s/苏联/哈萨克斯坦（后）；fact.dzungar.kazakh-russia=false at 1635。' },
     ],
     sources: [
-      { label: '《清实录》/《平定准噶尔方略》/《皇朝藩部要略》/《西域图志》/《清史稿》', type: 'primary', note: '准噶尔/卫拉特/绰罗斯/巴图尔珲台吉/伊犁/台吉/宰桑/部族/哈萨克/玉兹/苏丹/比/噶尔丹/策妄/策零/1755—59清平准/乾隆/阿睦尔撒纳/达瓦齐；清/官方/汉文/后世立场；年代/数字有争议。' },
-      { label: '《突厥世系》（阿布·哈齐，17c）/俄国档案/中亚史料/蒙古/藏传史料/碑刻', type: 'primary', note: '卫拉特/准噶尔/哈萨克/玉兹/苏丹/比/汗/中亚/俄国/清；中亚/俄国/蒙古/藏传/多语；年代/解读有争议。' },
+      { label: '《清实录》/《平定准噶尔方略》/《皇朝藩部要略》/《西域图志》/《清史稿》', type: 'primary', note: '准噶尔/卫拉特/绰罗斯/巴图尔珲台吉/伊犁/台吉/宰桑/部族/哈萨克/玉兹/苏丹/比/噶尔丹/策妄/策零/1755—59清平准/乾隆/阿睦尔撒纳/达瓦齐；清/官方/汉文/后世立场；年代/数字有争议。；成书/年代待考；W11 书目补全' },
+      { label: '《突厥世系》（阿布·哈齐，17c）/俄国档案/中亚史料/蒙古/藏传史料/碑刻', type: 'primary', note: '卫拉特/准噶尔/哈萨克/玉兹/苏丹/比/汗/中亚/俄国/清；中亚/俄国/蒙古/藏传/多语；年代/解读有争议。；成书/年代待考；W11 书目补全' },
       { label: 'Peter C. Perdue, China Marches West: The Qing Conquest of Central Eurasia (2005)/Michael Khodarkovsky, Where Two Worlds Met (1992)/Christopher P. Atwood, Encyclopedia of Mongolia and the Mongol Empire (2004)/宫胁淳子《最后的游牧王朝》/佐口透/小沼孝博/研究', type: 'secondary', note: '准噶尔/卫拉特/哈萨克/玉兹/苏丹/比/巴图尔珲台吉/噶尔丹/清平准/1755—59/俄国/中亚/游牧/贸易/俘虏；研究视角；评价争议。' },
       { label: 'David Brophy, Uyghur Nation (2016)/David Brophy (ed.)/Thomas W. Wren/哈萨克斯坦史/《苏联历史》/俄国/中亚研究', type: 'secondary', note: '哈萨克/玉兹/俄国/苏联/哈萨克斯坦/中亚/准噶尔/现代/民族/身份；研究视角；评价争议。' },
     ],

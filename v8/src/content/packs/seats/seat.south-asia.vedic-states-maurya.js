@@ -2,8 +2,8 @@
 // 契约：v8/docs/W2-CONTENT.md、W4.md §1、W5.md §1；canonical entryYears [-600,-322]，本包只取 -600（前孔雀）。
 // 时点：约前600 后期吠陀/部族王权—共和国（gana-sangha）/瓦尔那—阇提形成中/沙门思潮初兴/城市与水稻再起。
 // 佛陀（约前5c）/大雄/摩揭陀瓶沙王—阿阇世扩张/孔雀（约前322）/阿育王（约前268）与法敕 均为条件性后续，-600 尚未发生。
-const DRONA = 'droṇa（谷物，估算/模拟；W6待核）';
-const CATTLE = '头（牛/牲畜，估算/模拟；W6待核）';
+const DRONA = 'droṇa（谷物，估算/模拟；W9 校准口径）';
+const CATTLE = '头（牛/牲畜，估算/模拟；W9 校准口径）';
 export const SEAT_PACK = {
   seat: {
     id: 'seat.south-asia.vedic-states-maurya',
@@ -152,7 +152,7 @@ export const SEAT_PACK = {
     key_debates: ['后期吠陀/十六大国 的年代与地理 有争议', '瓦尔那/阇提 的起源/固化/性质', '共和国 的组织与是否“民主”', '沙门 思潮 的起源/佛陀—大雄 年代', '孔雀/阿育王 的年代/法敕/Dhamma 的性质', '南亚 身份政治 对“吠陀/雅利安/达罗毗荼”的挪用与争议'],
     sensitivity_notes: ['瓦尔那/阇提/种姓 的污名与暴力：不美化、不自然化、不当作“印度本质”', '女性/寡妇/女苦行者：不猎奇/不本质化', '沙门/佛教/耆那/部落/边民：不写“迷信/原始/野蛮”', '“雅利安/达罗毗荼” 迁移/外来 论争：不作种族主义/定论', '苏摩/祭仪/动物献祭：不猎奇/不当作“落后”', '人物/年代 争议：不写死', '现代政治（印度教民族主义/达利特 运动等）：不投射到约前600'],
     avoid_list: ['孔雀/阿育王/法敕/Dhamma 在约前600 已发生', '佛陀/大雄/佛教/耆那 在约前600 已成立/已说法', '种姓=一成不变/本质化/单一', '印度=停滞/精神性/无历史/东方专制', '共和国=现代民主', '瓦尔那=种姓/恶性化 单一', '村社/农户/妇女/首陀罗=同质被动', '“印度教=吠陀=现代” 单线', '约前600 人口/产量/税 的精确数值'],
-    notes: 'W5 试点；只覆盖 entry_year -600；-322/孔雀/阿育王/法敕 为条件性后续。数值为估算/模拟（W6待核）。反时点倒置/反“种姓本质化/印度停滞”。',
+    notes: 'W5 试点；只覆盖 entry_year -600；-322/孔雀/阿育王/法敕 为条件性后续。数值为估算/模拟（W9 校准口径）。反时点倒置/反“种姓本质化/印度停滞”。',
   },
   objects: {
     actors: [
@@ -227,7 +227,7 @@ export const SEAT_PACK = {
         fields: { possession_control: '土地 多由 村社/家庭 使用；王/部族/祭司 主张 上级权/贡赋权（原初 无绝对 土地私有）', labor_coercion_consent: '徭役/兵役 与 村社/家长 的相互义务 混合；非纯强制', surplus_extraction: '贡赋（bali）/畜/谷物/劳力/布施；王/祭司/村社 分层 抽取', exchange_credit_redistribution: '谷仓/仓廪/赠礼/再分配/达那；市场 有限/再起', membership_exit: '村社 成员 身份 与 瓦尔那 交织；迁移/逃亡/依附 存在', legitimation_opposition: '祭仪/dharma/王德 正当化；抗役/不合作/逃亡/新说 挑战' },
         terms: ['王/部族：保护/司法/祭仪 正当性/丰收', '村社/家长/吠舍：谷物/牲畜/劳力/兵役/贡赋', '祭司：祭仪/祝福/传承 换取 达那/供养', '首陀罗/低瓦尔那/奴隶：从属 服务 与 劳动（形成中/后起 固化）', '妇女：家务/生育/劳动/祭仪 有限参与'],
         predominance: { status: '结构性/区域差异（恒河 上游/中游 王国 与 共和国 不同；约前600 仍在形成）', basis: '吠陀/梵书/早期法典（后）+ 考古/聚落/铁器 间接；无单一模式' },
-        settlement: { region: 'OZ-04', register: 'grain_drona', rates: { extraction: 0.1, incentive: 0.5, coercion: 0.2 }, requires: ['fact.vedic.janapada_urban'], note: '模拟：贡赋/谷 物 约占 村社产出 一成（估算；W6待核）；以 grain_drona 计；非精确税率。' },
+        settlement: { region: 'OZ-04', register: 'grain_drona', rates: { extraction: 0.1, incentive: 0.5, coercion: 0.2 }, requires: ['fact.vedic.janapada_urban'], note: '模拟：贡赋/谷 物 约占 村社产出 一成（估算；W9 校准口径）；以 grain_drona 计；非精确税率。' },
         coexistence: '与 达那/祭仪 互赖 的婆罗门—王—家长 关系 交织；村社 惯例/瓦尔那 规范；共和国/王国 不同。',
         reversal_paths: ['灾歉/王失德/战败→减贡/抗役', '沙门/新说→转信/拒祭（条件性）', '王国 扩张/兼并→贡赋 加重/常备化（后起）', '村社 逃亡/迁徙→税基 流失'],
         recent_changes: ['铁器/水稻/第二城市化→余粮/人口/贡赋 基础 增强（区域差异）', '瓦尔那—阇提 逐成 固化；王权 走向 区域集权（后起/条件性）', '沙门/城市 兴起→新 供养/新 张力'],
@@ -239,7 +239,7 @@ export const SEAT_PACK = {
         fields: { possession_control: '部族/共同体 土地/牧场；王 主张 领地/贡赋 权 但 需 长老/部族 认可', labor_coercion_consent: '兵役 是 部族 成员 义务/荣誉；非 常备军 强制 为主', surplus_extraction: '战利/赠礼/贡赋 在 王—长老—战士 间 分配', exchange_credit_redistribution: '赠礼/战利/宴飨 再分配；维持 忠诚', membership_exit: '成员 退出/迁徙/被逐；共和国 成员资格 有限', legitimation_opposition: '大会/长老 咨议 为 正当性；王 越权/战败→反对/废黜；共和国内 寡头/成员 张力' },
         terms: ['王：咨议/大会 认可/兵役/联盟', '长老/大会/部族成员：议决/咨询/兵役/忠诚', '共和国：长老会议/成员大会 自治/防 王 侵夺', '王国/共和国：并存—竞争—兼并（后起）'],
         predominance: { status: '结构性/区域差异（王国 与 共和国 并存；约前600）', basis: '吠陀（sabhā/samiti）/梵书/史诗（后）/佛教—耆那 文献（后）对照；考古 聚落/城址' },
-        settlement: { region: 'OZ-04', register: 'cattle_heads', rates: { extraction: 0.08, incentive: 0.6, coercion: 0.15 }, requires: ['fact.vedic.vedic_ritual'], note: '模拟：王/部族 以 牛/牲畜/赠礼 维系 长老/战士 忠诚（估算；W6待核）；以 cattle_heads 计。' },
+        settlement: { region: 'OZ-04', register: 'cattle_heads', rates: { extraction: 0.08, incentive: 0.6, coercion: 0.15 }, requires: ['fact.vedic.vedic_ritual'], note: '模拟：王/部族 以 牛/牲畜/赠礼 维系 长老/战士 忠诚（估算；W9 校准口径）；以 cattle_heads 计。' },
         coexistence: '与 村社/祭司 关系 交织；王 需 祭司 正当性 且 需 大会/长老 合作。',
         reversal_paths: ['王 失 大会/长老 支持→被废/流亡', '共和国 内斗/寡头 篡权→分裂/被 王国 吸收（后起）', '战败/贡赋 过重→部族 反叛', '沙门/新说→部分 精英 转向（条件性）'],
         recent_changes: ['王国 走向 区域霸权（摩揭陀 后起/条件性）', '共和国 衰落/被 吸收（后起/条件性）', '常备军/官僚/税收 后起；约前600 仍以 部族/祭仪/赠礼 为主'],
@@ -251,7 +251,7 @@ export const SEAT_PACK = {
         fields: { possession_control: '达那 为 赠礼/布施（牛/金/地/村）；土地/村庄 赠 婆罗门 后起/条件性', labor_coercion_consent: '非 强制；以 祭仪/供养/声望 互惠 维系', surplus_extraction: '达那/供养/祭品（供物）从 王/家长 流向 祭司；僧侣 再分配 部分', exchange_credit_redistribution: '祭仪效验/祝福/知识/诗文 换取 达那；声望/地位 生产', membership_exit: '王/家长 可 转给 其他 祭司/沙门；婆罗门 可 离开/转向 苦行', legitimation_opposition: '祭仪/传承 正当化 王/家长；沙门/苦行 质疑 祭仪 的效验/权威' },
         terms: ['王/家长：达那/供养/祭仪 实践/保护', '婆罗门：祭仪/诗颂/祝福/知识/传承', '沙门：新说/苦行 为 王/商人 提供 替代 路径（后起/条件性）', '家长/吠舍：以 供养 换取 子嗣/丰收/安康/地位（有争议）'],
         predominance: { status: '结构性/重要（王/家长—婆罗门 互赖；约前600）', basis: '吠陀/梵书/奥义书/史诗（后）/铭文（后）与 祭司传承；考古 祭坛/供物 有限' },
-        settlement: { region: 'OZ-04', register: 'grain_drona', rates: { extraction: 0.12, incentive: 0.7, coercion: 0.05 }, requires: ['fact.vedic.vedic_ritual'], note: '模拟：王/家长 以 谷物/牛/金 作 达那/供养（估算；W6待核）；以 grain_drona 计。' },
+        settlement: { region: 'OZ-04', register: 'grain_drona', rates: { extraction: 0.12, incentive: 0.7, coercion: 0.05 }, requires: ['fact.vedic.vedic_ritual'], note: '模拟：王/家长 以 谷物/牛/金 作 达那/供养（估算；W9 校准口径）；以 grain_drona 计。' },
         coexistence: '与 村社 贡赋/徭役 并行；王 向 家长 征贡、再 向 婆罗门 行达那；祭司 与 村社 民间祭仪 部分重叠/吸收。',
         reversal_paths: ['王/家长 改信 沙门/苦行→婆罗门 供给 减少', '婆罗门 内部 学派/地区 竞争→达那 流向 变化', '祭仪 效验 遭 质疑/饥荒/战败→供养 危机', '王权 集权 后 控制 祭司 任命/寺产（后起）'],
         recent_changes: ['沙门/苦行 兴起→王/商人/妇女 部分 转向（条件性）', '奥义书/内在化 趋势→祭仪 形式 与 知识 转向（后起）', '城市/贸易 再起→新 施主/新 供养'],
@@ -488,7 +488,7 @@ export const SEAT_PACK = {
       {
         id: 'outcome.vedic.varna_burden', who_orders: ['actor.vedic.kings_rajanya', 'actor.vedic.brahmanas_ritual', '王/部族/祭司 上层'], who_executes: ['actor.vedic.kings_rajanya', '王廷/部族/长老', 'actor.vedic.brahmanas_ritual', '婆罗门 祭司/仪轨师'], who_bears: ['actor.vedic.vaisyas_householders', '村社/农户/牧人/工匠/首陀罗/低瓦尔那/奴隶/妇女/儿童', 'actor.vedic.gana_sanghas_republics（部分/被 兼并 后起）'],
         harms: ['bali/bhāga 谷物/劳力/兵役 负担 落 村社/吠舍', '达那/供养/祭仪 成本 转嫁 村社/农户；低瓦尔那/首陀罗/奴隶/妇女 被 排除/边缘', '瓦尔那—阇提 规范 固化/封闭 的 压力（长期）', '共和国/部族 自治 受 王国 侵夺/兼并（后起/条件性）', '沙门/新说 与 祭仪 权威 张力；失意 精英/低瓦尔那 转向 新说'],
-        magnitude: { basis: '约前600 后期吠陀—列国 前夜；谷物/牛/劳力 贡赋/达那 的 量级 无 统计；按 文本/考古/比较 估算；W6 待核。' },
+        magnitude: { basis: '约前600 后期吠陀—列国 前夜；谷物/牛/劳力 贡赋/达那 的 量级 无 统计；按 文本/考古/比较 估算；W9 校准口径。' },
         distribution: '按 瓦尔那/阶层/性别/地区/王国—共和国 分层：王/部族/婆罗门/家长 上层 得 谷物/达那/声望；村社/吠舍/低瓦尔那/首陀罗/奴隶/妇女 承担 税/役/祭仪 成本 且 多 被 排除。',
         text_concise: '约前600 王—祭司—村社 秩序 的 成本 落 村社/吠舍/低瓦尔那/首陀罗/奴隶/妇女；瓦尔那 固化 压力 与 沙门 新说 同时 上升；共和国/部族 自治 受 王国 压力（后起）。',
         text_explicit: '约前600 后期吠陀—列国 前夜，王（rājan）/部族/婆罗门 以 祭仪/达那/bali 贡赋/兵役 维持 秩序；村社/家长/吠舍 出 谷物/劳力/达那；首陀罗/低瓦尔那/奴隶/妇女 被 排除 于 祭仪/知识/决策 并 承担 转嫁；瓦尔那—阇提 固化 是 长期/未 完成 过程；沙门/苦行 新说 吸引 部分 失意 者；王国 与 共和国 并存，后者 后多 被 兼并（条件性/后起）；非 固定/必然 结果。',
@@ -506,12 +506,12 @@ export const SEAT_PACK = {
       { id: 'fact.vedic.sramana_emergence', region_id: 'OZ-04', domain: '沙门 苦行/林居/游方—新说 初兴', aspect: 'knowledge', statement: '约前600 前后 沙门（śramaṇa）苦行/林居/游方 传统 初兴；轮回/业 的 系统化 与 佛教/耆那 教团 后起（约前5c）；未 成 体系/未 成 教团。', evidence: '早期 奥义书/沙门 文献（后）/佛教—耆那 文献（后）；考古 有限。', carrier: ['苦行者/林居者/游方者', '王/家长/商人/妇女（部分 信众）'], constraint: '自述 缺；多 经 后起 文献 推断；起源/年代 有 争议。', trend: { direction: 'improving', evidence: '约前600 前后 沙门 思潮 初兴；约前5c 后 教团 制 度化。' }, valid_from: -600, valid_to: -500, sources: ['Bronkhorst 2007', 'Flood 1996', 'Thapar 2002'], notes: '不写“约前600 佛教/耆那 已 成立/佛陀 已 说法”。' },
     ],
     registers: [
-      { region: 'OZ-04', register: 'grain_drona', value: 400000, unit: DRONA, year: -600, note: '约前600 恒河 王国/村社 谷物（droṇa 容量；估算/模拟；W6待核）；非 统计。' },
-      { region: 'OZ-04', register: 'cattle_heads', value: 80000, unit: CATTLE, year: -600, note: '约前600 牛/牲畜（头；估算/模拟；W6待核）；王/部族/家长 财富/达那/祭仪 用。' },
+      { region: 'OZ-04', register: 'grain_drona', value: 400000, unit: DRONA, year: -600, note: '约前600 恒河 王国/村社 谷物（droṇa 容量；估算/模拟；W9 校准口径）；非 统计。' },
+      { region: 'OZ-04', register: 'cattle_heads', value: 80000, unit: CATTLE, year: -600, note: '约前600 牛/牲畜（头；估算/模拟；W9 校准口径）；王/部族/家长 财富/达那/祭仪 用。' },
     ],
     flows: [
-      { id: 'flow.vedic.rice_harvest', region: 'OZ-04', register: 'grain_drona', op: 'add', value: 10000, unit: DRONA, requires: ['fact.vedic.janapada_urban'], startYear: -600, endYear: -500, note: '约前600 铁器/水稻/开垦 余粮（估算/模拟；W6待核）；与 registers 同名同单位。' },
-      { id: 'flow.vedic.cattle_herd', region: 'OZ-04', register: 'cattle_heads', op: 'add', value: 1200, unit: CATTLE, requires: ['fact.vedic.vedic_ritual'], startYear: -600, endYear: -500, note: '约前600 牛/牲畜 增长/牧业（估算/模拟；W6待核）；达那/祭仪/财富 用。' },
+      { id: 'flow.vedic.rice_harvest', region: 'OZ-04', register: 'grain_drona', op: 'add', value: 10000, unit: DRONA, requires: ['fact.vedic.janapada_urban'], startYear: -600, endYear: -500, note: '约前600 铁器/水稻/开垦 余粮（估算/模拟；W9 校准口径）；与 registers 同名同单位。' },
+      { id: 'flow.vedic.cattle_herd', region: 'OZ-04', register: 'cattle_heads', op: 'add', value: 1200, unit: CATTLE, requires: ['fact.vedic.vedic_ritual'], startYear: -600, endYear: -500, note: '约前600 牛/牲畜 增长/牧业（估算/模拟；W9 校准口径）；达那/祭仪/财富 用。' },
     ],
     conditions: {
       vedic_janapada_order_holds: true,

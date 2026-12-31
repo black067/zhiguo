@@ -1,18 +1,18 @@
 {
-  "builtAt": "2026-12-31T05:43:30.665Z",
+  "builtAt": "2026-12-31T07:18:22.369Z",
   "tool": "esbuild",
   "outputs": {
     "dist/index.html": {
-      "bytes": 17669859,
+      "bytes": 22445029,
       "singleFile": true,
       "note": "内联 JS+CSS，可离线用浏览器打开"
     },
     "dist/dev.js": {
-      "bytes": 18793244,
+      "bytes": 24074987,
       "note": "v8/dev.html 使用；配 dist/styles.css"
     },
     "dist/styles.css": {
-      "bytes": 54318
+      "bytes": 58365
     }
   },
   "sources": {
@@ -41,412 +41,853 @@
     "generatedModule": "src/ui/area-packs.generated.js"
   },
   "seatPacks": {
-    "batches": "W2 试点 + W3 批次 + W4 批次 + W5 批次 + W6 批次 + W7 批次（主盘 canonical 100/120 口径；不含 20c 扩展）",
-    "w2": "pilot + W3 + W4 + W5 + W6 + W7 seat packs present in this build (main canonical 100/120; 20c extension counted separately in ext20)",
-    "w4": "seat packs present in this build (W2 pilot + W3–W6 batches + W7 batch; writers land packs asynchronously → always check present/skipped)",
+    "batches": "W2 试点 + W3 批次 + W4 批次 + W5 批次 + W6 批次 + W7 批次 + W8 批次（主盘 canonical 120/120 口径；不含 20c 扩展）",
+    "w2": "pilot + W3 + W4 + W5 + W6 + W7 + W8 seat packs present in this build (main canonical 120/120; 20c extension counted separately in ext20)",
+    "w4": "seat packs present in this build (W2 pilot + W3–W7 batches + W8 batch; writers land packs asynchronously → always check present/skipped)",
     "w5": "W5: W5_REQUIRED 55 + optional asante = 56 seat packs expected at batch close; check present/skipped/len",
     "w6": "W6: W6_REQUIRED 79 + optional asante = 80 seat packs expected at batch close; check present/skipped/len",
     "w7": "W7: W7_REQUIRED 99 + optional asante = 100 main seat packs expected at batch close; 20c extension is NOT counted here (see ext20)",
+    "w8": "W8: W8_REQUIRED 119 + optional asante = 120 main seat packs expected at batch close; 20c extension (20/20 seed) counted separately in ext20",
     "present": [
       {
         "file": "seat.andes-south-america.brazil.js",
-        "seatId": "seat.andes-south-america.brazil"
+        "seatId": "seat.andes-south-america.brazil",
+        "entryYear": 1500,
+        "seatName": null,
+        "entryPeriod": "E7"
       },
       {
         "file": "seat.andes-south-america.caral.js",
-        "seatId": "seat.andes-south-america.caral"
+        "seatId": "seat.andes-south-america.caral",
+        "entryYear": -2600,
+        "seatName": null,
+        "entryPeriod": "E1"
+      },
+      {
+        "file": "seat.andes-south-america.chavin.js",
+        "seatId": "seat.andes-south-america.chavin",
+        "entryYear": -900,
+        "seatName": null,
+        "entryPeriod": "E2"
       },
       {
         "file": "seat.andes-south-america.inca.js",
-        "seatId": "seat.andes-south-america.inca"
+        "seatId": "seat.andes-south-america.inca",
+        "entryYear": 1438,
+        "seatName": null,
+        "entryPeriod": "E6"
+      },
+      {
+        "file": "seat.andes-south-america.jesuit-guarani.js",
+        "seatId": "seat.andes-south-america.jesuit-guarani",
+        "entryYear": 1609,
+        "seatName": null,
+        "entryPeriod": "E7"
+      },
+      {
+        "file": "seat.andes-south-america.la-plata-argentina.js",
+        "seatId": "seat.andes-south-america.la-plata-argentina",
+        "entryYear": 1810,
+        "seatName": null,
+        "entryPeriod": "E9"
       },
       {
         "file": "seat.andes-south-america.mapuche.js",
-        "seatId": "seat.andes-south-america.mapuche"
+        "seatId": "seat.andes-south-america.mapuche",
+        "entryYear": 1700,
+        "seatName": null,
+        "entryPeriod": "E7"
       },
       {
         "file": "seat.andes-south-america.spanish-peru.js",
-        "seatId": "seat.andes-south-america.spanish-peru"
+        "seatId": "seat.andes-south-america.spanish-peru",
+        "entryYear": 1533,
+        "seatName": null,
+        "entryPeriod": "E7"
+      },
+      {
+        "file": "seat.andes-south-america.tiwanaku-wari.js",
+        "seatId": "seat.andes-south-america.tiwanaku-wari",
+        "entryYear": 500,
+        "seatName": null,
+        "entryPeriod": "E4"
       },
       {
         "file": "seat.australia-melanesia.aboriginal-australia.js",
-        "seatId": "seat.australia-melanesia.aboriginal-australia"
+        "seatId": "seat.australia-melanesia.aboriginal-australia",
+        "entryYear": -10000,
+        "seatName": null,
+        "entryPeriod": "E0"
+      },
+      {
+        "file": "seat.australia-melanesia.australia-colony.js",
+        "seatId": "seat.australia-melanesia.australia-colony",
+        "entryYear": 1788,
+        "seatName": null,
+        "entryPeriod": "E8"
+      },
+      {
+        "file": "seat.australia-melanesia.lapita-new-guinea.js",
+        "seatId": "seat.australia-melanesia.lapita-new-guinea",
+        "entryYear": -1500,
+        "seatName": null,
+        "entryPeriod": "E1"
       },
       {
         "file": "seat.east-asia-core.late-qing.js",
-        "seatId": "seat.east-asia-core.late-qing"
+        "seatId": "seat.east-asia-core.late-qing",
+        "entryYear": 1861,
+        "seatName": null,
+        "entryPeriod": "E9"
       },
       {
         "file": "seat.east-asia-core.liangzhu-longshan.js",
-        "seatId": "seat.east-asia-core.liangzhu-longshan"
+        "seatId": "seat.east-asia-core.liangzhu-longshan",
+        "entryYear": -3000,
+        "seatName": null,
+        "entryPeriod": "E1"
       },
       {
         "file": "seat.east-asia-core.ming-qing.js",
-        "seatId": "seat.east-asia-core.ming-qing"
+        "seatId": "seat.east-asia-core.ming-qing",
+        "entryYear": 1368,
+        "seatName": null,
+        "entryPeriod": "E6"
       },
       {
         "file": "seat.east-asia-core.qin-han.js",
-        "seatId": "seat.east-asia-core.qin-han"
+        "seatId": "seat.east-asia-core.qin-han",
+        "entryYear": -221,
+        "seatName": null,
+        "entryPeriod": "E3"
       },
       {
         "file": "seat.east-asia-core.shang-zhou.js",
-        "seatId": "seat.east-asia-core.shang-zhou"
+        "seatId": "seat.east-asia-core.shang-zhou",
+        "entryYear": -1250,
+        "seatName": null,
+        "entryPeriod": "E1"
       },
       {
         "file": "seat.east-asia-core.taiping.js",
-        "seatId": "seat.east-asia-core.taiping"
+        "seatId": "seat.east-asia-core.taiping",
+        "entryYear": 1851,
+        "seatName": null,
+        "entryPeriod": "E9"
       },
       {
         "file": "seat.east-asia-core.tang-song.js",
-        "seatId": "seat.east-asia-core.tang-song"
+        "seatId": "seat.east-asia-core.tang-song",
+        "entryYear": 960,
+        "seatName": null,
+        "entryPeriod": "E5"
       },
       {
         "file": "seat.east-asia-core.yuan.js",
-        "seatId": "seat.east-asia-core.yuan"
+        "seatId": "seat.east-asia-core.yuan",
+        "entryYear": 1271,
+        "seatName": null,
+        "entryPeriod": "E6"
       },
       {
         "file": "seat.europe-mediterranean.byzantium.js",
-        "seatId": "seat.europe-mediterranean.byzantium"
+        "seatId": "seat.europe-mediterranean.byzantium",
+        "entryYear": 330,
+        "seatName": null,
+        "entryPeriod": "E3"
       },
       {
         "file": "seat.europe-mediterranean.carthage.js",
-        "seatId": "seat.europe-mediterranean.carthage"
+        "seatId": "seat.europe-mediterranean.carthage",
+        "entryYear": -814,
+        "seatName": null,
+        "entryPeriod": "E2"
       },
       {
         "file": "seat.europe-mediterranean.dutch-republic.js",
-        "seatId": "seat.europe-mediterranean.dutch-republic"
+        "seatId": "seat.europe-mediterranean.dutch-republic",
+        "entryYear": 1581,
+        "seatName": null,
+        "entryPeriod": "E7"
       },
       {
         "file": "seat.europe-mediterranean.england-britain.js",
-        "seatId": "seat.europe-mediterranean.england-britain"
+        "seatId": "seat.europe-mediterranean.england-britain",
+        "entryYear": 1066,
+        "seatName": null,
+        "entryPeriod": "E5"
       },
       {
         "file": "seat.europe-mediterranean.france.js",
-        "seatId": "seat.europe-mediterranean.france"
+        "seatId": "seat.europe-mediterranean.france",
+        "entryYear": 987,
+        "seatName": null,
+        "entryPeriod": "E5"
       },
       {
         "file": "seat.europe-mediterranean.frankish-carolingian.js",
-        "seatId": "seat.europe-mediterranean.frankish-carolingian"
+        "seatId": "seat.europe-mediterranean.frankish-carolingian",
+        "entryYear": 481,
+        "seatName": null,
+        "entryPeriod": "E4"
       },
       {
         "file": "seat.europe-mediterranean.greek-poleis.js",
-        "seatId": "seat.europe-mediterranean.greek-poleis"
+        "seatId": "seat.europe-mediterranean.greek-poleis",
+        "entryYear": -800,
+        "seatName": null,
+        "entryPeriod": "E2"
       },
       {
         "file": "seat.europe-mediterranean.habsburg-austria.js",
-        "seatId": "seat.europe-mediterranean.habsburg-austria"
+        "seatId": "seat.europe-mediterranean.habsburg-austria",
+        "entryYear": 1526,
+        "seatName": null,
+        "entryPeriod": "E7"
       },
       {
         "file": "seat.europe-mediterranean.iberia.js",
-        "seatId": "seat.europe-mediterranean.iberia"
+        "seatId": "seat.europe-mediterranean.iberia",
+        "entryYear": 1492,
+        "seatName": null,
+        "entryPeriod": "E7"
       },
       {
         "file": "seat.europe-mediterranean.minoan-mycenaean.js",
-        "seatId": "seat.europe-mediterranean.minoan-mycenaean"
+        "seatId": "seat.europe-mediterranean.minoan-mycenaean",
+        "entryYear": -1600,
+        "seatName": null,
+        "entryPeriod": "E1"
       },
       {
         "file": "seat.europe-mediterranean.poland-lithuania.js",
-        "seatId": "seat.europe-mediterranean.poland-lithuania"
+        "seatId": "seat.europe-mediterranean.poland-lithuania",
+        "entryYear": 1569,
+        "seatName": null,
+        "entryPeriod": "E7"
       },
       {
         "file": "seat.europe-mediterranean.prussia-germany.js",
-        "seatId": "seat.europe-mediterranean.prussia-germany"
+        "seatId": "seat.europe-mediterranean.prussia-germany",
+        "entryYear": 1871,
+        "seatName": null,
+        "entryPeriod": "E9"
       },
       {
         "file": "seat.europe-mediterranean.rome.js",
-        "seatId": "seat.europe-mediterranean.rome"
+        "seatId": "seat.europe-mediterranean.rome",
+        "entryYear": -509,
+        "seatName": null,
+        "entryPeriod": "E3"
       },
       {
         "file": "seat.europe-mediterranean.russia.js",
-        "seatId": "seat.europe-mediterranean.russia"
+        "seatId": "seat.europe-mediterranean.russia",
+        "entryYear": 882,
+        "seatName": null,
+        "entryPeriod": "E5"
       },
       {
         "file": "seat.europe-mediterranean.venice.js",
-        "seatId": "seat.europe-mediterranean.venice"
+        "seatId": "seat.europe-mediterranean.venice",
+        "entryYear": 697,
+        "seatName": null,
+        "entryPeriod": "E4"
       },
       {
         "file": "seat.inner-asia.dzungar-kazakh.js",
-        "seatId": "seat.inner-asia.dzungar-kazakh"
+        "seatId": "seat.inner-asia.dzungar-kazakh",
+        "entryYear": 1635,
+        "seatName": null,
+        "entryPeriod": "E7"
       },
       {
         "file": "seat.inner-asia.ganden-phodrang.js",
-        "seatId": "seat.inner-asia.ganden-phodrang"
+        "seatId": "seat.inner-asia.ganden-phodrang",
+        "entryYear": 1642,
+        "seatName": null,
+        "entryPeriod": "E7"
       },
       {
         "file": "seat.inner-asia.liao-jin.js",
-        "seatId": "seat.inner-asia.liao-jin"
+        "seatId": "seat.inner-asia.liao-jin",
+        "entryYear": 907,
+        "seatName": null,
+        "entryPeriod": "E5"
       },
       {
         "file": "seat.inner-asia.mongol-empire.js",
-        "seatId": "seat.inner-asia.mongol-empire"
+        "seatId": "seat.inner-asia.mongol-empire",
+        "entryYear": 1206,
+        "seatName": null,
+        "entryPeriod": "E6"
       },
       {
         "file": "seat.inner-asia.northern-wei.js",
-        "seatId": "seat.inner-asia.northern-wei"
+        "seatId": "seat.inner-asia.northern-wei",
+        "entryYear": 386,
+        "seatName": null,
+        "entryPeriod": "E3"
       },
       {
         "file": "seat.inner-asia.silk-road-oasis.js",
-        "seatId": "seat.inner-asia.silk-road-oasis"
+        "seatId": "seat.inner-asia.silk-road-oasis",
+        "entryYear": -200,
+        "seatName": null,
+        "entryPeriod": "E3"
       },
       {
         "file": "seat.inner-asia.tibet.js",
-        "seatId": "seat.inner-asia.tibet"
+        "seatId": "seat.inner-asia.tibet",
+        "entryYear": 600,
+        "seatName": null,
+        "entryPeriod": "E4"
       },
       {
         "file": "seat.inner-asia.timurid.js",
-        "seatId": "seat.inner-asia.timurid"
+        "seatId": "seat.inner-asia.timurid",
+        "entryYear": 1370,
+        "seatName": null,
+        "entryPeriod": "E6"
       },
       {
         "file": "seat.inner-asia.uyghur.js",
-        "seatId": "seat.inner-asia.uyghur"
+        "seatId": "seat.inner-asia.uyghur",
+        "entryYear": 744,
+        "seatName": null,
+        "entryPeriod": "E5"
       },
       {
         "file": "seat.inner-asia.xiongnu-turks.js",
-        "seatId": "seat.inner-asia.xiongnu-turks"
+        "seatId": "seat.inner-asia.xiongnu-turks",
+        "entryYear": -209,
+        "seatName": null,
+        "entryPeriod": "E3"
       },
       {
         "file": "seat.mesoamerica.aztec.js",
-        "seatId": "seat.mesoamerica.aztec"
+        "seatId": "seat.mesoamerica.aztec",
+        "entryYear": 1428,
+        "seatName": null,
+        "entryPeriod": "E6"
       },
       {
         "file": "seat.mesoamerica.maya-classic.js",
-        "seatId": "seat.mesoamerica.maya-classic"
+        "seatId": "seat.mesoamerica.maya-classic",
+        "entryYear": 250,
+        "seatName": null,
+        "entryPeriod": "E3"
       },
       {
         "file": "seat.mesoamerica.mexico-republic.js",
-        "seatId": "seat.mesoamerica.mexico-republic"
+        "seatId": "seat.mesoamerica.mexico-republic",
+        "entryYear": 1821,
+        "seatName": null,
+        "entryPeriod": "E9"
       },
       {
         "file": "seat.mesoamerica.new-spain.js",
-        "seatId": "seat.mesoamerica.new-spain"
+        "seatId": "seat.mesoamerica.new-spain",
+        "entryYear": 1521,
+        "seatName": null,
+        "entryPeriod": "E7"
       },
       {
         "file": "seat.mesoamerica.olmec.js",
-        "seatId": "seat.mesoamerica.olmec"
+        "seatId": "seat.mesoamerica.olmec",
+        "entryYear": -1200,
+        "seatName": null,
+        "entryPeriod": "E2"
+      },
+      {
+        "file": "seat.mesoamerica.postclassic-maya.js",
+        "seatId": "seat.mesoamerica.postclassic-maya",
+        "entryYear": 1000,
+        "seatName": null,
+        "entryPeriod": "E5"
       },
       {
         "file": "seat.mesoamerica.teotihuacan.js",
-        "seatId": "seat.mesoamerica.teotihuacan"
+        "seatId": "seat.mesoamerica.teotihuacan",
+        "entryYear": -100,
+        "seatName": null,
+        "entryPeriod": "E2"
       },
       {
         "file": "seat.north-america.british-canada.js",
-        "seatId": "seat.north-america.british-canada"
+        "seatId": "seat.north-america.british-canada",
+        "entryYear": 1763,
+        "seatName": null,
+        "entryPeriod": "E8"
       },
       {
         "file": "seat.north-america.british-north-america-usa.js",
-        "seatId": "seat.north-america.british-north-america-usa"
+        "seatId": "seat.north-america.british-north-america-usa",
+        "entryYear": 1607,
+        "seatName": null,
+        "entryPeriod": "E7"
       },
       {
         "file": "seat.north-america.cahokia.js",
-        "seatId": "seat.north-america.cahokia"
+        "seatId": "seat.north-america.cahokia",
+        "entryYear": 1050,
+        "seatName": null,
+        "entryPeriod": "E4"
       },
       {
         "file": "seat.north-america.haitian-revolution.js",
-        "seatId": "seat.north-america.haitian-revolution"
+        "seatId": "seat.north-america.haitian-revolution",
+        "entryYear": 1791,
+        "seatName": null,
+        "entryPeriod": "E8"
+      },
+      {
+        "file": "seat.north-america.hopewell-adena.js",
+        "seatId": "seat.north-america.hopewell-adena",
+        "entryYear": -200,
+        "seatName": null,
+        "entryPeriod": "E2"
       },
       {
         "file": "seat.north-america.iroquois.js",
-        "seatId": "seat.north-america.iroquois"
+        "seatId": "seat.north-america.iroquois",
+        "entryYear": 1450,
+        "seatName": null,
+        "entryPeriod": "E7"
+      },
+      {
+        "file": "seat.north-america.northwest-coast.js",
+        "seatId": "seat.north-america.northwest-coast",
+        "entryYear": 1700,
+        "seatName": null,
+        "entryPeriod": "E7"
+      },
+      {
+        "file": "seat.north-america.plains-horse-culture.js",
+        "seatId": "seat.north-america.plains-horse-culture",
+        "entryYear": 1700,
+        "seatName": null,
+        "entryPeriod": "E7"
+      },
+      {
+        "file": "seat.north-america.pueblo-chaco.js",
+        "seatId": "seat.north-america.pueblo-chaco",
+        "entryYear": 850,
+        "seatName": null,
+        "entryPeriod": "E4"
+      },
+      {
+        "file": "seat.north-america.tecumseh-confederacy.js",
+        "seatId": "seat.north-america.tecumseh-confederacy",
+        "entryYear": 1808,
+        "seatName": null,
+        "entryPeriod": "E9"
       },
       {
         "file": "seat.northeast-asia.goryeo.js",
-        "seatId": "seat.northeast-asia.goryeo"
+        "seatId": "seat.northeast-asia.goryeo",
+        "entryYear": 918,
+        "seatName": null,
+        "entryPeriod": "E5"
       },
       {
         "file": "seat.northeast-asia.joseon.js",
-        "seatId": "seat.northeast-asia.joseon"
+        "seatId": "seat.northeast-asia.joseon",
+        "entryYear": 1392,
+        "seatName": null,
+        "entryPeriod": "E6"
       },
       {
         "file": "seat.northeast-asia.kamakura-muromachi.js",
-        "seatId": "seat.northeast-asia.kamakura-muromachi"
+        "seatId": "seat.northeast-asia.kamakura-muromachi",
+        "entryYear": 1185,
+        "seatName": null,
+        "entryPeriod": "E6"
       },
       {
         "file": "seat.northeast-asia.meiji.js",
-        "seatId": "seat.northeast-asia.meiji"
+        "seatId": "seat.northeast-asia.meiji",
+        "entryYear": 1868,
+        "seatName": null,
+        "entryPeriod": "E9"
       },
       {
         "file": "seat.northeast-asia.ryukyu.js",
-        "seatId": "seat.northeast-asia.ryukyu"
+        "seatId": "seat.northeast-asia.ryukyu",
+        "entryYear": 1429,
+        "seatName": null,
+        "entryPeriod": "E6"
       },
       {
         "file": "seat.northeast-asia.three-kingdoms-silla.js",
-        "seatId": "seat.northeast-asia.three-kingdoms-silla"
+        "seatId": "seat.northeast-asia.three-kingdoms-silla",
+        "entryYear": -57,
+        "seatName": null,
+        "entryPeriod": "E3"
       },
       {
         "file": "seat.northeast-asia.tokugawa.js",
-        "seatId": "seat.northeast-asia.tokugawa"
+        "seatId": "seat.northeast-asia.tokugawa",
+        "entryYear": 1603,
+        "seatName": null,
+        "entryPeriod": "E7"
       },
       {
         "file": "seat.northeast-asia.yamato-ritsuryo-heian.js",
-        "seatId": "seat.northeast-asia.yamato-ritsuryo-heian"
+        "seatId": "seat.northeast-asia.yamato-ritsuryo-heian",
+        "entryYear": 538,
+        "seatName": null,
+        "entryPeriod": "E4"
       },
       {
         "file": "seat.polynesia-micronesia.hawaii.js",
-        "seatId": "seat.polynesia-micronesia.hawaii"
+        "seatId": "seat.polynesia-micronesia.hawaii",
+        "entryYear": 1600,
+        "seatName": null,
+        "entryPeriod": "E7"
       },
       {
         "file": "seat.polynesia-micronesia.maori.js",
-        "seatId": "seat.polynesia-micronesia.maori"
+        "seatId": "seat.polynesia-micronesia.maori",
+        "entryYear": 1300,
+        "seatName": null,
+        "entryPeriod": "E4"
+      },
+      {
+        "file": "seat.polynesia-micronesia.nan-madol-yap.js",
+        "seatId": "seat.polynesia-micronesia.nan-madol-yap",
+        "entryYear": 1200,
+        "seatName": null,
+        "entryPeriod": "E4"
+      },
+      {
+        "file": "seat.polynesia-micronesia.rapa-nui.js",
+        "seatId": "seat.polynesia-micronesia.rapa-nui",
+        "entryYear": 1200,
+        "seatName": null,
+        "entryPeriod": "E4"
+      },
+      {
+        "file": "seat.polynesia-micronesia.samoa.js",
+        "seatId": "seat.polynesia-micronesia.samoa",
+        "entryYear": 1800,
+        "seatName": null,
+        "entryPeriod": "E9"
       },
       {
         "file": "seat.polynesia-micronesia.tonga.js",
-        "seatId": "seat.polynesia-micronesia.tonga"
+        "seatId": "seat.polynesia-micronesia.tonga",
+        "entryYear": 1000,
+        "seatName": null,
+        "entryPeriod": "E5"
       },
       {
         "file": "seat.south-asia.british-india.js",
-        "seatId": "seat.south-asia.british-india"
+        "seatId": "seat.south-asia.british-india",
+        "entryYear": 1757,
+        "seatName": null,
+        "entryPeriod": "E8"
       },
       {
         "file": "seat.south-asia.chola.js",
-        "seatId": "seat.south-asia.chola"
+        "seatId": "seat.south-asia.chola",
+        "entryYear": 850,
+        "seatName": null,
+        "entryPeriod": "E4"
       },
       {
         "file": "seat.south-asia.delhi-sultanate.js",
-        "seatId": "seat.south-asia.delhi-sultanate"
+        "seatId": "seat.south-asia.delhi-sultanate",
+        "entryYear": 1206,
+        "seatName": null,
+        "entryPeriod": "E4"
       },
       {
         "file": "seat.south-asia.gupta.js",
-        "seatId": "seat.south-asia.gupta"
+        "seatId": "seat.south-asia.gupta",
+        "entryYear": 320,
+        "seatName": null,
+        "entryPeriod": "E2"
       },
       {
         "file": "seat.south-asia.harappa.js",
-        "seatId": "seat.south-asia.harappa"
+        "seatId": "seat.south-asia.harappa",
+        "entryYear": -2600,
+        "seatName": null,
+        "entryPeriod": "E1"
       },
       {
         "file": "seat.south-asia.maratha.js",
-        "seatId": "seat.south-asia.maratha"
+        "seatId": "seat.south-asia.maratha",
+        "entryYear": 1674,
+        "seatName": null,
+        "entryPeriod": "E7"
       },
       {
         "file": "seat.south-asia.mughal.js",
-        "seatId": "seat.south-asia.mughal"
+        "seatId": "seat.south-asia.mughal",
+        "entryYear": 1526,
+        "seatName": null,
+        "entryPeriod": "E7"
       },
       {
         "file": "seat.south-asia.mysore.js",
-        "seatId": "seat.south-asia.mysore"
+        "seatId": "seat.south-asia.mysore",
+        "entryYear": 1761,
+        "seatName": null,
+        "entryPeriod": "E8"
       },
       {
         "file": "seat.south-asia.vedic-states-maurya.js",
-        "seatId": "seat.south-asia.vedic-states-maurya"
+        "seatId": "seat.south-asia.vedic-states-maurya",
+        "entryYear": -600,
+        "seatName": null,
+        "entryPeriod": "E2"
       },
       {
         "file": "seat.south-asia.vijayanagara.js",
-        "seatId": "seat.south-asia.vijayanagara"
+        "seatId": "seat.south-asia.vijayanagara",
+        "entryYear": 1336,
+        "seatName": null,
+        "entryPeriod": "E4"
       },
       {
         "file": "seat.southeast-asia.angkor.js",
-        "seatId": "seat.southeast-asia.angkor"
+        "seatId": "seat.southeast-asia.angkor",
+        "entryYear": 802,
+        "seatName": null,
+        "entryPeriod": "E4"
       },
       {
         "file": "seat.southeast-asia.ayutthaya.js",
-        "seatId": "seat.southeast-asia.ayutthaya"
+        "seatId": "seat.southeast-asia.ayutthaya",
+        "entryYear": 1351,
+        "seatName": null,
+        "entryPeriod": "E4"
       },
       {
         "file": "seat.southeast-asia.champa.js",
-        "seatId": "seat.southeast-asia.champa"
+        "seatId": "seat.southeast-asia.champa",
+        "entryYear": 192,
+        "seatName": null,
+        "entryPeriod": "E2"
       },
       {
         "file": "seat.southeast-asia.dai-viet.js",
-        "seatId": "seat.southeast-asia.dai-viet"
+        "seatId": "seat.southeast-asia.dai-viet",
+        "entryYear": 1010,
+        "seatName": null,
+        "entryPeriod": "E4"
       },
       {
         "file": "seat.southeast-asia.dutch-east-indies.js",
-        "seatId": "seat.southeast-asia.dutch-east-indies"
+        "seatId": "seat.southeast-asia.dutch-east-indies",
+        "entryYear": 1602,
+        "seatName": null,
+        "entryPeriod": "E7"
       },
       {
         "file": "seat.southeast-asia.malacca.js",
-        "seatId": "seat.southeast-asia.malacca"
+        "seatId": "seat.southeast-asia.malacca",
+        "entryYear": 1400,
+        "seatName": null,
+        "entryPeriod": "E4"
       },
       {
         "file": "seat.southeast-asia.maritime-srivijaya-majapahit.js",
-        "seatId": "seat.southeast-asia.maritime-srivijaya-majapahit"
+        "seatId": "seat.southeast-asia.maritime-srivijaya-majapahit",
+        "entryYear": 700,
+        "seatName": null,
+        "entryPeriod": "E4"
+      },
+      {
+        "file": "seat.southeast-asia.pagan-konbaung.js",
+        "seatId": "seat.southeast-asia.pagan-konbaung",
+        "entryYear": 1044,
+        "seatName": null,
+        "entryPeriod": "E5"
       },
       {
         "file": "seat.southeast-asia.spanish-philippines.js",
-        "seatId": "seat.southeast-asia.spanish-philippines"
+        "seatId": "seat.southeast-asia.spanish-philippines",
+        "entryYear": 1565,
+        "seatName": null,
+        "entryPeriod": "E7"
       },
       {
         "file": "seat.sub-saharan-africa.asante.js",
-        "seatId": "seat.sub-saharan-africa.asante"
+        "seatId": "seat.sub-saharan-africa.asante",
+        "entryYear": 1700,
+        "seatName": null,
+        "entryPeriod": "E7"
       },
       {
         "file": "seat.sub-saharan-africa.benin.js",
-        "seatId": "seat.sub-saharan-africa.benin"
+        "seatId": "seat.sub-saharan-africa.benin",
+        "entryYear": 1440,
+        "seatName": null,
+        "entryPeriod": "E4"
       },
       {
         "file": "seat.sub-saharan-africa.cape-colony.js",
-        "seatId": "seat.sub-saharan-africa.cape-colony"
+        "seatId": "seat.sub-saharan-africa.cape-colony",
+        "entryYear": 1652,
+        "seatName": null,
+        "entryPeriod": "E7"
+      },
+      {
+        "file": "seat.sub-saharan-africa.dahomey.js",
+        "seatId": "seat.sub-saharan-africa.dahomey",
+        "entryYear": 1600,
+        "seatName": null,
+        "entryPeriod": "E7"
       },
       {
         "file": "seat.sub-saharan-africa.ethiopia.js",
-        "seatId": "seat.sub-saharan-africa.ethiopia"
+        "seatId": "seat.sub-saharan-africa.ethiopia",
+        "entryYear": 1270,
+        "seatName": null,
+        "entryPeriod": "E4"
       },
       {
         "file": "seat.sub-saharan-africa.great-zimbabwe.js",
-        "seatId": "seat.sub-saharan-africa.great-zimbabwe"
+        "seatId": "seat.sub-saharan-africa.great-zimbabwe",
+        "entryYear": 1050,
+        "seatName": null,
+        "entryPeriod": "E4"
       },
       {
         "file": "seat.sub-saharan-africa.kanem-bornu.js",
-        "seatId": "seat.sub-saharan-africa.kanem-bornu"
+        "seatId": "seat.sub-saharan-africa.kanem-bornu",
+        "entryYear": 800,
+        "seatName": null,
+        "entryPeriod": "E4"
       },
       {
         "file": "seat.sub-saharan-africa.kongo.js",
-        "seatId": "seat.sub-saharan-africa.kongo"
+        "seatId": "seat.sub-saharan-africa.kongo",
+        "entryYear": 1390,
+        "seatName": null,
+        "entryPeriod": "E4"
       },
       {
         "file": "seat.sub-saharan-africa.kush-aksum.js",
-        "seatId": "seat.sub-saharan-africa.kush-aksum"
+        "seatId": "seat.sub-saharan-africa.kush-aksum",
+        "entryYear": -800,
+        "seatName": null,
+        "entryPeriod": "E2"
       },
       {
         "file": "seat.sub-saharan-africa.mali-songhai.js",
-        "seatId": "seat.sub-saharan-africa.mali-songhai"
+        "seatId": "seat.sub-saharan-africa.mali-songhai",
+        "entryYear": 1235,
+        "seatName": null,
+        "entryPeriod": "E6"
+      },
+      {
+        "file": "seat.sub-saharan-africa.sokoto.js",
+        "seatId": "seat.sub-saharan-africa.sokoto",
+        "entryYear": 1804,
+        "seatName": null,
+        "entryPeriod": "E8"
       },
       {
         "file": "seat.sub-saharan-africa.swahili-city-states.js",
-        "seatId": "seat.sub-saharan-africa.swahili-city-states"
+        "seatId": "seat.sub-saharan-africa.swahili-city-states",
+        "entryYear": 950,
+        "seatName": null,
+        "entryPeriod": "E4"
       },
       {
         "file": "seat.sub-saharan-africa.zulu.js",
-        "seatId": "seat.sub-saharan-africa.zulu"
+        "seatId": "seat.sub-saharan-africa.zulu",
+        "entryYear": 1816,
+        "seatName": null,
+        "entryPeriod": "E9"
       },
       {
         "file": "seat.west-asia-north-africa.ancient-egypt.js",
-        "seatId": "seat.west-asia-north-africa.ancient-egypt"
+        "seatId": "seat.west-asia-north-africa.ancient-egypt",
+        "entryYear": -3000,
+        "seatName": null,
+        "entryPeriod": "E1"
       },
       {
         "file": "seat.west-asia-north-africa.hittite.js",
-        "seatId": "seat.west-asia-north-africa.hittite"
+        "seatId": "seat.west-asia-north-africa.hittite",
+        "entryYear": -1650,
+        "seatName": null,
+        "entryPeriod": "E1"
       },
       {
         "file": "seat.west-asia-north-africa.iranian-empire.js",
-        "seatId": "seat.west-asia-north-africa.iranian-empire"
+        "seatId": "seat.west-asia-north-africa.iranian-empire",
+        "entryYear": -550,
+        "seatName": null,
+        "entryPeriod": "E3"
       },
       {
         "file": "seat.west-asia-north-africa.mamluk.js",
-        "seatId": "seat.west-asia-north-africa.mamluk"
+        "seatId": "seat.west-asia-north-africa.mamluk",
+        "entryYear": 1250,
+        "seatName": null,
+        "entryPeriod": "E6"
       },
       {
         "file": "seat.west-asia-north-africa.mesopotamia.js",
-        "seatId": "seat.west-asia-north-africa.mesopotamia"
+        "seatId": "seat.west-asia-north-africa.mesopotamia",
+        "entryYear": -3200,
+        "seatName": null,
+        "entryPeriod": "E1"
       },
       {
         "file": "seat.west-asia-north-africa.morocco.js",
-        "seatId": "seat.west-asia-north-africa.morocco"
+        "seatId": "seat.west-asia-north-africa.morocco",
+        "entryYear": 1070,
+        "seatName": null,
+        "entryPeriod": "E4"
+      },
+      {
+        "file": "seat.west-asia-north-africa.muhammad-ali-egypt.js",
+        "seatId": "seat.west-asia-north-africa.muhammad-ali-egypt",
+        "entryYear": 1805,
+        "seatName": null,
+        "entryPeriod": "E8"
       },
       {
         "file": "seat.west-asia-north-africa.ottoman.js",
-        "seatId": "seat.west-asia-north-africa.ottoman"
+        "seatId": "seat.west-asia-north-africa.ottoman",
+        "entryYear": 1299,
+        "seatName": null,
+        "entryPeriod": "E6"
       },
       {
         "file": "seat.west-asia-north-africa.safavid-qajar.js",
-        "seatId": "seat.west-asia-north-africa.safavid-qajar"
+        "seatId": "seat.west-asia-north-africa.safavid-qajar",
+        "entryYear": 1501,
+        "seatName": null,
+        "entryPeriod": "E7"
+      },
+      {
+        "file": "seat.west-asia-north-africa.seleucid-ptolemaic.js",
+        "seatId": "seat.west-asia-north-africa.seleucid-ptolemaic",
+        "entryYear": -305,
+        "seatName": null,
+        "entryPeriod": "E2"
       },
       {
         "file": "seat.west-asia-north-africa.seljuk.js",
-        "seatId": "seat.west-asia-north-africa.seljuk"
+        "seatId": "seat.west-asia-north-africa.seljuk",
+        "entryYear": 1037,
+        "seatName": null,
+        "entryPeriod": "E4"
       },
       {
         "file": "seat.west-asia-north-africa.umayyad-abbasid.js",
-        "seatId": "seat.west-asia-north-africa.umayyad-abbasid"
+        "seatId": "seat.west-asia-north-africa.umayyad-abbasid",
+        "entryYear": 750,
+        "seatName": null,
+        "entryPeriod": "E4"
       }
     ],
     "skipped": [],
@@ -454,10 +895,31 @@
   },
   "ext20": {
     "independent": true,
-    "note": "20 世纪扩展（EXT20 · 1914–2000）独立清单：不混入主盘 canonical 100/120 计数；W7 种子席 / 规划 20 席；未落盘/未通过者不列假卡",
-    "seedExpected": 6,
+    "note": "20 世纪扩展（EXT20 · 1914–2000）独立清单：不混入主盘 canonical 120 计数；W8 种子 20/20（规划 20 席、0 预留）、10 节点、5 条 20c 继任边；未落盘/未通过者不列假卡",
+    "seedExpected": 20,
     "planned": 20,
     "present": [
+      {
+        "file": "seat.20c.andes-south-america.brazil-1964.js",
+        "seatId": "seat.20c.andes-south-america.brazil-1964",
+        "seatName": "巴西 1964",
+        "entryYear": 1964,
+        "entryPeriod": "X1964"
+      },
+      {
+        "file": "seat.20c.east-asia-core.china-reform-1978.js",
+        "seatId": "seat.20c.east-asia-core.china-reform-1978",
+        "seatName": "中国 1978",
+        "entryYear": 1978,
+        "entryPeriod": "X1978"
+      },
+      {
+        "file": "seat.20c.east-asia-core.china-republic-1911.js",
+        "seatId": "seat.20c.east-asia-core.china-republic-1911",
+        "seatName": "中国 1911",
+        "entryYear": 1911,
+        "entryPeriod": "X1911"
+      },
       {
         "file": "seat.20c.east-asia-core.japan-1945.js",
         "seatId": "seat.20c.east-asia-core.japan-1945",
@@ -466,11 +928,116 @@
         "entryPeriod": "X1945"
       },
       {
+        "file": "seat.20c.east-asia-core.prc-1949.js",
+        "seatId": "seat.20c.east-asia-core.prc-1949",
+        "seatName": "中国 1949",
+        "entryYear": 1949,
+        "entryPeriod": "X1949"
+      },
+      {
         "file": "seat.20c.europe-mediterranean.german-empire-1914.js",
         "seatId": "seat.20c.europe-mediterranean.german-empire-1914",
         "seatName": "德意志帝国 1914",
         "entryYear": 1914,
         "entryPeriod": "X1914"
+      },
+      {
+        "file": "seat.20c.europe-mediterranean.italy-1922.js",
+        "seatId": "seat.20c.europe-mediterranean.italy-1922",
+        "seatName": "意大利 1922",
+        "entryYear": 1922,
+        "entryPeriod": "X1922"
+      },
+      {
+        "file": "seat.20c.europe-mediterranean.russian-revolution-1917.js",
+        "seatId": "seat.20c.europe-mediterranean.russian-revolution-1917",
+        "seatName": "俄国 1917",
+        "entryYear": 1917,
+        "entryPeriod": "X1917"
+      },
+      {
+        "file": "seat.20c.europe-mediterranean.soviet-1985.js",
+        "seatId": "seat.20c.europe-mediterranean.soviet-1985",
+        "seatName": "苏联 1985",
+        "entryYear": 1985,
+        "entryPeriod": "X1985"
+      },
+      {
+        "file": "seat.20c.europe-mediterranean.weimar-1919.js",
+        "seatId": "seat.20c.europe-mediterranean.weimar-1919",
+        "seatName": "魏玛德国 1919",
+        "entryYear": 1919,
+        "entryPeriod": "X1919"
+      },
+      {
+        "file": "seat.20c.mesoamerica.cuba-1959.js",
+        "seatId": "seat.20c.mesoamerica.cuba-1959",
+        "seatName": "古巴 1959",
+        "entryYear": 1959,
+        "entryPeriod": "X1959"
+      },
+      {
+        "file": "seat.20c.north-america.usa-1933.js",
+        "seatId": "seat.20c.north-america.usa-1933",
+        "seatName": "美国 1933",
+        "entryYear": 1933,
+        "entryPeriod": "X1933"
+      },
+      {
+        "file": "seat.20c.south-asia.india-1947.js",
+        "seatId": "seat.20c.south-asia.india-1947",
+        "seatName": "印度/分治 1947",
+        "entryYear": 1947,
+        "entryPeriod": "X1947"
+      },
+      {
+        "file": "seat.20c.south-asia.india-colonial-1919.js",
+        "seatId": "seat.20c.south-asia.india-colonial-1919",
+        "seatName": "印度 1919",
+        "entryYear": 1919,
+        "entryPeriod": "X1919"
+      },
+      {
+        "file": "seat.20c.southeast-asia.drv-1954.js",
+        "seatId": "seat.20c.southeast-asia.drv-1954",
+        "seatName": "越南民主共和国 1954",
+        "entryYear": 1954,
+        "entryPeriod": "X1954"
+      },
+      {
+        "file": "seat.20c.sub-saharan-africa.ghana-1957.js",
+        "seatId": "seat.20c.sub-saharan-africa.ghana-1957",
+        "seatName": "加纳 1957",
+        "entryYear": 1957,
+        "entryPeriod": "X1957"
+      },
+      {
+        "file": "seat.20c.sub-saharan-africa.nigeria-1960.js",
+        "seatId": "seat.20c.sub-saharan-africa.nigeria-1960",
+        "seatName": "尼日利亚 1960",
+        "entryYear": 1960,
+        "entryPeriod": "X1960"
+      },
+      {
+        "file": "seat.20c.sub-saharan-africa.south-africa-1994.js",
+        "seatId": "seat.20c.sub-saharan-africa.south-africa-1994",
+        "seatName": "南非 1994",
+        "entryYear": 1994,
+        "entryPeriod": "X1994"
+      },
+      {
+        "file": "seat.20c.west-asia-north-africa.egypt-1952.js",
+        "seatId": "seat.20c.west-asia-north-africa.egypt-1952",
+        "seatName": "埃及 1952",
+        "entryYear": 1952,
+        "entryPeriod": "X1952"
+      },
+      {
+        "file": "seat.20c.west-asia-north-africa.iran-1979.js",
+        "seatId": "seat.20c.west-asia-north-africa.iran-1979",
+        "seatName": "伊朗 1979",
+        "entryYear": 1979,
+        "entryPeriod": "X1979"
       }
     ],
     "skipped": [],
@@ -577,12 +1144,33 @@
       "seat.20c.sub-saharan-africa.ghana-1957",
       "seat.20c.east-asia-core.japan-1945",
       "seat.20c.east-asia-core.prc-1949",
-      "seat.20c.south-asia.india-1947"
+      "seat.20c.south-asia.india-1947",
+      "seat.20c.europe-mediterranean.russian-revolution-1917",
+      "seat.20c.europe-mediterranean.weimar-1919",
+      "seat.20c.europe-mediterranean.italy-1922",
+      "seat.20c.europe-mediterranean.soviet-1985",
+      "seat.20c.mesoamerica.cuba-1959",
+      "seat.20c.andes-south-america.brazil-1964",
+      "seat.20c.east-asia-core.china-republic-1911",
+      "seat.20c.east-asia-core.china-reform-1978",
+      "seat.20c.south-asia.india-colonial-1919",
+      "seat.20c.southeast-asia.drv-1954",
+      "seat.20c.west-asia-north-africa.egypt-1952",
+      "seat.20c.west-asia-north-africa.iran-1979",
+      "seat.20c.sub-saharan-africa.nigeria-1960",
+      "seat.20c.sub-saharan-africa.south-africa-1994"
     ],
     "nodeIds": [
       "node.20c.july-crisis-1914",
       "node.20c.ww2-end-1945",
-      "node.20c.partition-1947"
+      "node.20c.partition-1947",
+      "node.20c.russian-revolution-1917",
+      "node.20c.versailles-1919",
+      "node.20c.great-depression-1929",
+      "node.20c.udhr-1948",
+      "node.20c.1968",
+      "node.20c.oil-crisis-1973",
+      "node.20c.1989-91"
     ],
     "nodeSpecs": [
       {
@@ -602,10 +1190,777 @@
         "year": 1947,
         "title": "1947 分治",
         "seatId": "seat.20c.south-asia.india-1947"
+      },
+      {
+        "id": "node.20c.russian-revolution-1917",
+        "year": 1917,
+        "title": "1917 俄国革命",
+        "seatId": "seat.20c.europe-mediterranean.russian-revolution-1917"
+      },
+      {
+        "id": "node.20c.versailles-1919",
+        "year": 1919,
+        "title": "1919 凡尔赛",
+        "seatId": "seat.20c.europe-mediterranean.weimar-1919"
+      },
+      {
+        "id": "node.20c.great-depression-1929",
+        "year": 1929,
+        "title": "1929–33 大萧条",
+        "seatId": "seat.20c.europe-mediterranean.italy-1922"
+      },
+      {
+        "id": "node.20c.udhr-1948",
+        "year": 1948,
+        "title": "1948 世界人权宣言",
+        "seatId": "seat.20c.south-asia.india-colonial-1919"
+      },
+      {
+        "id": "node.20c.1968",
+        "year": 1968,
+        "title": "1968 全球抗议/越南战争转折",
+        "seatId": "seat.20c.southeast-asia.drv-1954"
+      },
+      {
+        "id": "node.20c.oil-crisis-1973",
+        "year": 1973,
+        "title": "1973 石油危机",
+        "seatId": "seat.20c.sub-saharan-africa.nigeria-1960"
+      },
+      {
+        "id": "node.20c.1989-91",
+        "year": 1989,
+        "title": "1989–91 东欧变化/苏联解体",
+        "seatId": "seat.20c.europe-mediterranean.soviet-1985"
       }
     ],
     "eventIds": [],
+    "successorEdges": [
+      {
+        "edgeId": "EXT-SUC-01",
+        "id": "EXT-SUC-01",
+        "fromSeatId": "seat.20c.europe-mediterranean.german-empire-1914",
+        "toSeatId": "seat.20c.europe-mediterranean.weimar-1919",
+        "year": 1919,
+        "entryYear": 1919,
+        "certainty": "conditional",
+        "evidenceStatus": "interpretive",
+        "conditions": [
+          "一战战败与军事崩溃",
+          "1918 十一月革命/威廉二世退位",
+          "国民议会与魏玛宪法选择"
+        ],
+        "note": "德意志帝国 1914 → 魏玛 1919：条件性继任（战败—革命—制宪）；非“必然魏玛”，也不含纳粹 1933 已到。"
+      },
+      {
+        "edgeId": "EXT-SUC-02",
+        "id": "EXT-SUC-02",
+        "fromSeatId": "seat.20c.east-asia-core.china-republic-1911",
+        "toSeatId": "seat.20c.east-asia-core.prc-1949",
+        "year": 1949,
+        "entryYear": 1949,
+        "certainty": "conditional",
+        "evidenceStatus": "interpretive",
+        "conditions": [
+          "共和实验受挫—军阀/内战/外患",
+          "抗日战争与战后秩序重组",
+          "1949 年政权更替（非 1911 直接法律继承）"
+        ],
+        "note": "中国 1911 共和 → 1949 中华人民共和国：长期/条件性继任（跨 38 年），不是 1911 的直接继承；1911 席内不写 1949 已到。"
+      },
+      {
+        "edgeId": "EXT-SUC-03",
+        "id": "EXT-SUC-03",
+        "fromSeatId": "seat.20c.east-asia-core.prc-1949",
+        "toSeatId": "seat.20c.east-asia-core.china-reform-1978",
+        "year": 1978,
+        "entryYear": 1978,
+        "certainty": "conditional",
+        "evidenceStatus": "interpretive",
+        "conditions": [
+          "文革后秩序调整与党内路线争论",
+          "1978 十一届三中全会与改革开放转向"
+        ],
+        "note": "中国 1949 → 1978 改革开放：同一政权内的路线/阶段继任（条件性）；1949 席内不写 1958/1966/1978 已发生。"
+      },
+      {
+        "edgeId": "EXT-SUC-04",
+        "id": "EXT-SUC-04",
+        "fromSeatId": "seat.20c.south-asia.india-colonial-1919",
+        "toSeatId": "seat.20c.south-asia.india-1947",
+        "year": 1947,
+        "entryYear": 1947,
+        "certainty": "conditional",
+        "evidenceStatus": "interpretive",
+        "conditions": [
+          "反殖民运动与二战后的帝国重整",
+          "1947 蒙巴顿方案/印巴分治与独立"
+        ],
+        "note": "英属印度 1919 → 印度/分治 1947：条件性继任（殖民统治结束—分治—独立）；不写 1947 前“已独立”。"
+      },
+      {
+        "edgeId": "EXT-SUC-05",
+        "id": "EXT-SUC-05",
+        "fromSeatId": "seat.20c.europe-mediterranean.russian-revolution-1917",
+        "toSeatId": "seat.20c.europe-mediterranean.soviet-1985",
+        "year": 1985,
+        "entryYear": 1985,
+        "certainty": "conditional",
+        "evidenceStatus": "interpretive",
+        "conditions": [
+          "苏俄—苏联的国家建构与长期制度演化",
+          "1985 戈尔巴乔夫改革起点（长期继任/条件性）"
+        ],
+        "note": "俄国革命 1917 → 苏联 1985：长期/条件性继任（同一国家谱系的不同阶段，跨 68 年）；1917 席内不写苏联/斯大林/冷战已定；1985 席内不写 1989/1991 已发生。"
+      }
+    ],
+    "successorEdgeCount": 5,
     "generatedModule": "src/ui/ext20-packs.generated.js"
+  },
+  "variants": {
+    "independent": true,
+    "note": "W10 多年入口变体（独立清单，不混入 canonical 120 base 席位包 / 20c 20 席计数）：30 个多入口席的 canonical 入局年（base 年 + 变体年）；未落盘/未通过校验的变体年不列按钮、只给事实句",
+    "seats": 30,
+    "expected": 36,
+    "present": 28,
+    "presentKeys": [
+      "seat.east-asia-core.shang-zhou@-1046",
+      "seat.east-asia-core.tang-song@618",
+      "seat.east-asia-core.ming-qing@1644",
+      "seat.northeast-asia.yamato-ritsuryo-heian@710",
+      "seat.southeast-asia.maritime-srivijaya-majapahit@1293",
+      "seat.southeast-asia.dutch-east-indies@1800",
+      "seat.west-asia-north-africa.mesopotamia@-1792",
+      "seat.west-asia-north-africa.mesopotamia@-934",
+      "seat.west-asia-north-africa.iranian-empire@224",
+      "seat.west-asia-north-africa.umayyad-abbasid@661",
+      "seat.west-asia-north-africa.ottoman@1453",
+      "seat.west-asia-north-africa.ottoman@1789",
+      "seat.west-asia-north-africa.safavid-qajar@1789",
+      "seat.europe-mediterranean.rome@-27",
+      "seat.europe-mediterranean.byzantium@476",
+      "seat.europe-mediterranean.england-britain@1215",
+      "seat.europe-mediterranean.england-britain@1688",
+      "seat.europe-mediterranean.france@1661",
+      "seat.europe-mediterranean.france@1789",
+      "seat.europe-mediterranean.frankish-carolingian@800",
+      "seat.sub-saharan-africa.kush-aksum@1",
+      "seat.sub-saharan-africa.mali-songhai@1464",
+      "seat.sub-saharan-africa.cape-colony@1806",
+      "seat.north-america.british-north-america-usa@1776",
+      "seat.north-america.british-north-america-usa@1789",
+      "seat.andes-south-america.brazil@1822",
+      "seat.australia-melanesia.australia-colony@1830",
+      "seat.polynesia-micronesia.hawaii@1795"
+    ],
+    "skipped": [
+      {
+        "file": "seat.europe-mediterranean.russia@1547.js",
+        "seatId": "seat.europe-mediterranean.russia",
+        "reason": "变体校验/加载未通过（invalid；E-STRUCT-005: 不符合任一允许形状（string | array））"
+      },
+      {
+        "file": "seat.europe-mediterranean.russia@1700.js",
+        "seatId": "seat.europe-mediterranean.russia",
+        "reason": "变体校验/加载未通过（invalid；E-STRUCT-005: 不符合任一允许形状（string | array））"
+      },
+      {
+        "file": "seat.europe-mediterranean.prussia-germany@1713.js",
+        "seatId": "seat.europe-mediterranean.prussia-germany",
+        "reason": "变体校验/加载未通过（invalid；E-STRUCT-005: 不符合任一允许形状（string | array））"
+      }
+    ],
+    "yearsBySeat": {
+      "seat.east-asia-core.shang-zhou": [
+        {
+          "year": -1250,
+          "label": "约前1250（商）",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": -1046,
+          "label": "前1046（周）",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.east-asia-core.shang-zhou@-1046.js"
+        }
+      ],
+      "seat.east-asia-core.tang-song": [
+        {
+          "year": 618,
+          "label": "618（唐）",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.east-asia-core.tang-song@618.js"
+        },
+        {
+          "year": 960,
+          "label": "960（宋）",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        }
+      ],
+      "seat.east-asia-core.ming-qing": [
+        {
+          "year": 1368,
+          "label": "1368（明）",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": 1644,
+          "label": "1644（清）",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.east-asia-core.ming-qing@1644.js"
+        }
+      ],
+      "seat.northeast-asia.yamato-ritsuryo-heian": [
+        {
+          "year": 538,
+          "label": "538（飞鸟）",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": 710,
+          "label": "710（律令）",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.northeast-asia.yamato-ritsuryo-heian@710.js"
+        }
+      ],
+      "seat.inner-asia.xiongnu-turks": [
+        {
+          "year": -209,
+          "label": "前209（匈奴）",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": 552,
+          "label": "552（突厥）",
+          "kind": "variant",
+          "playable": false,
+          "pending": true,
+          "file": null
+        }
+      ],
+      "seat.inner-asia.liao-jin": [
+        {
+          "year": 907,
+          "label": "907（辽）",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": 1115,
+          "label": "1115（金）",
+          "kind": "variant",
+          "playable": false,
+          "pending": true,
+          "file": null
+        }
+      ],
+      "seat.south-asia.vedic-states-maurya": [
+        {
+          "year": -600,
+          "label": "前600（列国/沙门）",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": -322,
+          "label": "前322（孔雀）",
+          "kind": "variant",
+          "playable": false,
+          "pending": true,
+          "file": null
+        }
+      ],
+      "seat.south-asia.british-india": [
+        {
+          "year": 1757,
+          "label": "1757（普拉西）",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": 1858,
+          "label": "1858（王冠）",
+          "kind": "variant",
+          "playable": false,
+          "pending": true,
+          "file": null
+        }
+      ],
+      "seat.southeast-asia.maritime-srivijaya-majapahit": [
+        {
+          "year": 700,
+          "label": "约7世纪（室利佛逝）",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": 1293,
+          "label": "1293（满者伯夷）",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.southeast-asia.maritime-srivijaya-majapahit@1293.js"
+        }
+      ],
+      "seat.southeast-asia.dutch-east-indies": [
+        {
+          "year": 1602,
+          "label": "1602（VOC）",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": 1800,
+          "label": "1800（荷属）",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.southeast-asia.dutch-east-indies@1800.js"
+        }
+      ],
+      "seat.southeast-asia.pagan-konbaung": [
+        {
+          "year": 1044,
+          "label": "1044（蒲甘）",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": 1752,
+          "label": "1752（贡榜）",
+          "kind": "variant",
+          "playable": false,
+          "pending": true,
+          "file": null
+        }
+      ],
+      "seat.west-asia-north-africa.mesopotamia": [
+        {
+          "year": -3200,
+          "label": "约前3200（苏美尔）",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": -1792,
+          "label": "前1792（汉谟拉比）",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.west-asia-north-africa.mesopotamia@-1792.js"
+        },
+        {
+          "year": -934,
+          "label": "前934（亚述）",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.west-asia-north-africa.mesopotamia@-934.js"
+        }
+      ],
+      "seat.west-asia-north-africa.iranian-empire": [
+        {
+          "year": -550,
+          "label": "前550（阿契美尼德）",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": 224,
+          "label": "224（萨珊）",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.west-asia-north-africa.iranian-empire@224.js"
+        }
+      ],
+      "seat.west-asia-north-africa.umayyad-abbasid": [
+        {
+          "year": 661,
+          "label": "661（倭马亚）",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.west-asia-north-africa.umayyad-abbasid@661.js"
+        },
+        {
+          "year": 750,
+          "label": "750（阿拔斯）",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        }
+      ],
+      "seat.west-asia-north-africa.ottoman": [
+        {
+          "year": 1299,
+          "label": "1299",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": 1453,
+          "label": "1453",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.west-asia-north-africa.ottoman@1453.js"
+        },
+        {
+          "year": 1789,
+          "label": "1789",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.west-asia-north-africa.ottoman@1789.js"
+        }
+      ],
+      "seat.west-asia-north-africa.safavid-qajar": [
+        {
+          "year": 1501,
+          "label": "1501（萨法维）",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": 1789,
+          "label": "1789（恺加）",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.west-asia-north-africa.safavid-qajar@1789.js"
+        }
+      ],
+      "seat.europe-mediterranean.rome": [
+        {
+          "year": -509,
+          "label": "前509（共和）",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": -27,
+          "label": "前27（帝国）",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.europe-mediterranean.rome@-27.js"
+        }
+      ],
+      "seat.europe-mediterranean.byzantium": [
+        {
+          "year": 330,
+          "label": "330",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": 476,
+          "label": "476",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.europe-mediterranean.byzantium@476.js"
+        }
+      ],
+      "seat.europe-mediterranean.england-britain": [
+        {
+          "year": 1066,
+          "label": "1066",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": 1215,
+          "label": "1215（大宪章）",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.europe-mediterranean.england-britain@1215.js"
+        },
+        {
+          "year": 1688,
+          "label": "1688（光荣革命）",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.europe-mediterranean.england-britain@1688.js"
+        }
+      ],
+      "seat.europe-mediterranean.france": [
+        {
+          "year": 987,
+          "label": "987（卡佩）",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": 1661,
+          "label": "1661（绝对君主）",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.europe-mediterranean.france@1661.js"
+        },
+        {
+          "year": 1789,
+          "label": "1789（革命）",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.europe-mediterranean.france@1789.js"
+        }
+      ],
+      "seat.europe-mediterranean.russia": [
+        {
+          "year": 882,
+          "label": "882（基辅罗斯）",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": 1547,
+          "label": "1547（莫斯科沙皇）",
+          "kind": "variant",
+          "playable": false,
+          "pending": true,
+          "file": null
+        },
+        {
+          "year": 1700,
+          "label": "1700（彼得改革）",
+          "kind": "variant",
+          "playable": false,
+          "pending": true,
+          "file": null
+        }
+      ],
+      "seat.europe-mediterranean.prussia-germany": [
+        {
+          "year": 1713,
+          "label": "1713（普鲁士）",
+          "kind": "variant",
+          "playable": false,
+          "pending": true,
+          "file": null
+        },
+        {
+          "year": 1871,
+          "label": "1871（德意志帝国）",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        }
+      ],
+      "seat.europe-mediterranean.frankish-carolingian": [
+        {
+          "year": 481,
+          "label": "481（法兰克）",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": 800,
+          "label": "800（加洛林）",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.europe-mediterranean.frankish-carolingian@800.js"
+        }
+      ],
+      "seat.sub-saharan-africa.kush-aksum": [
+        {
+          "year": -800,
+          "label": "约前800（库施）",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": 1,
+          "label": "1世纪（阿克苏姆）",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.sub-saharan-africa.kush-aksum@1.js"
+        }
+      ],
+      "seat.sub-saharan-africa.mali-songhai": [
+        {
+          "year": 1235,
+          "label": "1235（马里）",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": 1464,
+          "label": "1464（桑海）",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.sub-saharan-africa.mali-songhai@1464.js"
+        }
+      ],
+      "seat.sub-saharan-africa.cape-colony": [
+        {
+          "year": 1652,
+          "label": "1652（VOC）",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": 1806,
+          "label": "1806（英属）",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.sub-saharan-africa.cape-colony@1806.js"
+        }
+      ],
+      "seat.north-america.british-north-america-usa": [
+        {
+          "year": 1607,
+          "label": "1607（詹姆斯敦）",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": 1776,
+          "label": "1776（独立）",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.north-america.british-north-america-usa@1776.js"
+        },
+        {
+          "year": 1789,
+          "label": "1789（联邦宪法）",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.north-america.british-north-america-usa@1789.js"
+        }
+      ],
+      "seat.andes-south-america.brazil": [
+        {
+          "year": 1500,
+          "label": "1500（葡属）",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": 1822,
+          "label": "1822（帝国）",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.andes-south-america.brazil@1822.js"
+        }
+      ],
+      "seat.australia-melanesia.australia-colony": [
+        {
+          "year": 1788,
+          "label": "1788",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": 1830,
+          "label": "约1830（牧业扩张）",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.australia-melanesia.australia-colony@1830.js"
+        }
+      ],
+      "seat.polynesia-micronesia.hawaii": [
+        {
+          "year": 1600,
+          "label": "约1600",
+          "kind": "base",
+          "playable": true,
+          "pending": false,
+          "file": null
+        },
+        {
+          "year": 1795,
+          "label": "1795（卡美哈梅哈统一）",
+          "kind": "variant",
+          "playable": true,
+          "pending": false,
+          "file": "seat.polynesia-micronesia.hawaii@1795.js"
+        }
+      ]
+    },
+    "generatedModule": "src/ui/variants.generated.js"
   },
   "canonicalCounts": {
     "seats": 120,

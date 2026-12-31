@@ -436,6 +436,8 @@ const seat = obj(
     violence_grade: str(),
     sources_note: str(),
     contested: anyF(),
+    // W10：多年入局年变体可选的带年标注名（如“唐（618）”“罗马（前27）”；不改 canonical seat 名；base 席不写）
+    name: str(),
     notes: str(),
   },
   [

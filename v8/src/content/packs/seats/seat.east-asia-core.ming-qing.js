@@ -119,9 +119,9 @@ export const SEAT_PACK = {
       { era: 'B4—B5（17—19世纪）', candidate_ref: 'current.mingqing.kaozheng', note: '考据—经世致用（明清之际—清）：候选；条件 fact.mingqing.kaozheng=false/silver-reform=false（1368入场不生成）；顾炎武/黄宗羲/王夫之/乾嘉考据/经世/晚清。' },
     ],
     sources: [
-      { label: '《明史》（清张廷玉等修）；《明太祖实录》', type: 'primary', note: '明朝正史/实录；制度/人物/重典/卫所/田制/对外；清/明史臣立场。' },
-      { label: '《大明律》；《御制大诰》（1385）；《明会典》', type: 'primary', note: '明律/大诰/典章；皇帝/官僚视角；重典/连坐/皇权。' },
-      { label: '《清史稿》；《清实录》；《清会典》', type: 'primary', note: '清朝正史/实录/典章；八旗/藩部/摊丁入亩/晚清；清/民国史臣立场。' },
+      { label: '《明史》（清张廷玉等修）；《明太祖实录》', type: 'primary', note: '明朝正史/实录；制度/人物/重典/卫所/田制/对外；清/明史臣立场。；成书/年代待考；W11 书目补全' },
+      { label: '《大明律》；《御制大诰》（1385）；《明会典》', type: 'primary', note: '明律/大诰/典章；皇帝/官僚视角；重典/连坐/皇权。；成书/年代待考；W11 书目补全' },
+      { label: '《清史稿》；《清实录》；《清会典》', type: 'primary', note: '清朝正史/实录/典章；八旗/藩部/摊丁入亩/晚清；清/民国史臣立场。；成书/年代待考；W11 书目补全' },
       { label: 'Frederick W. Mote, Imperial China 900–1800 (Harvard University Press, 1999)', type: 'secondary', note: '明/清通史；制度/社会/文化/对外。' },
       { label: 'Timothy Brook, The Confusions of Pleasure: Commerce and Culture in Ming China (University of California Press, 1998)', type: 'secondary', note: '明代商业/消费/社会/文化；明中后期。' },
       { label: 'Richard von Glahn, The Economic History of China (Cambridge University Press, 2016)', type: 'secondary', note: '明清经济/白银/财政/市场；反对“停滞/资本主义萌芽”目的论。' },

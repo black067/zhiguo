@@ -39,6 +39,7 @@ import { CoreError } from '../errors.js';
 import { createGame, validateState } from '../state.js';
 import { advanceYear, advancePeriod } from '../tick.js';
 import { getRegisteredCanonical, normalizeCanonical } from '../canonical.js';
+import { isExtensionSeatId, getRegisteredExtension, normalizeExtension, extensionFromBundle, ensureExtension, loadExtensionContentForSeat } from '../extension.js';
 import { getContentLoader } from './content.js';
 import { ensureRules } from './config.js';
 import { listAvailablePolicyProposals, takePolicyProposal } from './decisions.js';
@@ -283,21 +284,36 @@ export function aiDecide(state, options = {}) {
  */
 async function resolveSpecContent(spec, canon) {
   const c = spec ? spec.content : undefined;
+  const is20c = !!(spec && isExtensionSeatId(spec.seatId));
+  // 20c 扩展席：扩展 loader / 扩展元数据（不是 canonical seatById）
+  const extSeat = (() => {
+    if (!is20c) return null;
+    try {
+      let ext = spec.extension !== undefined ? spec.extension : getRegisteredExtension('20c');
+      if (ext && !(ext.seatById && ext.entryPeriods)) ext = normalizeExtension(ext);
+      if (ext && ext.seatById && ext.seatById[spec.seatId]) return ext.seatById[spec.seatId];
+    } catch {
+      /* ignore */
+    }
+    return null;
+  })();
   if (c && typeof c === 'object' && !Array.isArray(c) || Array.isArray(c)) {
     return { content: c, reason: null };
   }
   if (c && typeof c === 'object' && typeof c.then === 'function') {
     try {
       const r = await c;
-      return r ? { content: r, reason: null } : { content: null, reason: 'content_not_loaded' };
+      if (!r) return { content: null, reason: 'content_not_loaded' };
+      if (r.ok === false) return { content: null, reason: `loader_${r.status ?? r.reason ?? 'unavailable'}` };
+      return { content: r.bundle && typeof r.bundle === 'object' ? r.bundle : r, reason: null };
     } catch (e) {
       return { content: null, reason: 'loader_error' };
     }
   }
   if (typeof c === 'function') {
     try {
-      const seat = canon && canon.seatById ? canon.seatById[spec.seatId] ?? null : null;
-      const r = await c({ seatId: spec.seatId, entryYear: spec.entryYear ?? (seat ? seat.entryYear : undefined), seat });
+      const seat = extSeat ?? (canon && canon.seatById ? canon.seatById[spec.seatId] ?? null : null);
+      const r = await c({ seatId: spec.seatId, entryYear: spec.entryYear ?? (seat && typeof seat.entryYear === 'number' ? seat.entryYear : undefined), seat, ...(is20c ? { extension: '20c', centuryExtension: true } : {}) });
       if (!r) return { content: null, reason: 'loader_unavailable' };
       if (r.ok === false) return { content: null, reason: `loader_${r.status ?? 'unavailable'}` };
       return { content: r.bundle && typeof r.bundle === 'object' ? r.bundle : r, reason: null };
@@ -307,6 +323,42 @@ async function resolveSpecContent(spec, canon) {
   }
   if (c === 'auto' || c === true || c === undefined || c === null) {
     if (c === undefined || c === null) return { content: null, reason: 'no_content_provided' };
+    if (is20c) {
+      // 20c：ensureExtension('20c') + 扩展 loader（loadExtensionContentForSeat）；为空可回退通用 contentLoader（若调用方注册了能处理 20c 的通用 loader）
+      let ext = spec.extension !== undefined ? spec.extension : getRegisteredExtension('20c');
+      if (!ext) {
+        try {
+          ext = await ensureExtension('20c');
+        } catch (e) {
+          return { content: null, reason: e instanceof CoreError && e.code === 'E_EXTENSION_UNAVAILABLE' ? 'extension_unavailable' : 'extension_not_loaded' };
+        }
+      }
+      try {
+        if (ext && !(ext.seatById && ext.entryPeriods)) ext = normalizeExtension(ext);
+      } catch {
+        return { content: null, reason: 'extension_invalid' };
+      }
+      const year = spec.entryYear ?? (ext && ext.seatById && ext.seatById[spec.seatId] ? ext.seatById[spec.seatId].entryYear : undefined);
+      try {
+        const loaded = await loadExtensionContentForSeat(spec.seatId, year, ext);
+        if (loaded && loaded.bundle !== null && loaded.bundle !== undefined) {
+          if (loaded.bundle.ok === false) return { content: null, reason: `loader_${loaded.bundle.status ?? loaded.bundle.reason ?? 'unavailable'}` };
+          return { content: loaded.bundle, reason: null };
+        }
+      } catch {
+        /* 回退通用 loader */
+      }
+      const generic = getContentLoader();
+      if (typeof generic !== 'function') return { content: null, reason: 'loader_unavailable' };
+      try {
+        const r = await generic({ seatId: spec.seatId, entryYear: year, seat: ext && ext.seatById ? ext.seatById[spec.seatId] ?? null : null });
+        if (!r) return { content: null, reason: 'loader_unavailable' };
+        if (r.ok === false) return { content: null, reason: `loader_${r.status ?? 'unavailable'}` };
+        return { content: r.bundle && typeof r.bundle === 'object' ? r.bundle : r, reason: null };
+      } catch {
+        return { content: null, reason: 'loader_error' };
+      }
+    }
     const loader = getContentLoader();
     if (typeof loader !== 'function') return { content: null, reason: 'content_loader_absent' };
     try {
@@ -329,7 +381,28 @@ async function resolveSpecContent(spec, canon) {
 function makeAiEntry(spec, ctx) {
   const seatId = typeof spec.seatId === 'string' ? spec.seatId : typeof spec.id === 'string' && !spec.id.startsWith('ai:') ? spec.id : null;
   const canon = ctx.canonical;
-  const seat = seatId && canon && canon.seatById ? canon.seatById[seatId] ?? null : null;
+  const is20c = !!(seatId && isExtensionSeatId(seatId));
+  // 20c：席位元数据来自 spec.extension / 已注册扩展 / content.seat 窥视
+  let ext = null;
+  if (is20c) {
+    try {
+      let raw = spec.extension !== undefined ? spec.extension : getRegisteredExtension('20c');
+      if (raw) ext = raw.seatById && raw.entryPeriods ? raw : normalizeExtension(raw);
+      if ((!ext || !ext.seatById[seatId]) && spec.content && typeof spec.content === 'object' && !Array.isArray(spec.content)) {
+        const peek = extensionFromBundle(spec.content, seatId, '20c');
+        if (peek) {
+          const bExt = normalizeExtension(peek);
+          if (!ext) ext = bExt;
+          else if (bExt.seatById[seatId]) {
+            ext = { ...ext, seats: [...ext.seats, bExt.seatById[seatId]], seatById: { ...ext.seatById, [seatId]: bExt.seatById[seatId] } };
+          }
+        }
+      }
+    } catch {
+      ext = null;
+    }
+  }
+  const seat = is20c ? (ext && ext.seatById ? ext.seatById[seatId] ?? null : null) : seatId && canon && canon.seatById ? canon.seatById[seatId] ?? null : null;
   const entry = {
     id: spec.id ?? (seatId ? `ai:${seatId}` : `ai:${ctx.index}`),
     role: 'ai',
@@ -342,9 +415,10 @@ function makeAiEntry(spec, ctx) {
     aiLog: [],
     lastDecision: null,
     lastStepYear: null,
+    ...(is20c ? { extension: '20c', centuryExtension: true } : {}),
   };
   if (!seat) {
-    entry.reason = 'seat_not_in_canonical';
+    entry.reason = is20c ? 'seat_not_in_extension' : 'seat_not_in_canonical';
     return entry;
   }
   const content = spec.content;
@@ -355,7 +429,15 @@ function makeAiEntry(spec, ctx) {
   }
   let state;
   try {
-    state = createGame({ seatId, entryYear: entry.entryYear, worldMode: ctx.worldMode, seed: spec.seed ?? ctx.seed, canonical: ctx.canonical ?? undefined, content });
+    state = createGame({
+      seatId,
+      entryYear: entry.entryYear,
+      worldMode: ctx.worldMode,
+      seed: spec.seed ?? ctx.seed,
+      canonical: ctx.canonical ?? undefined,
+      content,
+      ...(is20c ? { centuryExtension: true, extension: ext ?? undefined } : {}),
+    });
   } catch (e) {
     if (e instanceof CoreError) {
       entry.reason = `state_init_failed:${e.code}`;
@@ -372,6 +454,12 @@ function makeAiEntry(spec, ctx) {
   entry.state = state;
   entry.entryYear = state.entryYear;
   entry.seatName = state.seat && state.seat.name ? state.seat.name : entry.seatName;
+  if (is20c) {
+    entry.extension = '20c';
+    entry.centuryExtension = true;
+    entry.entryPeriod = state.entryPeriod ?? null;
+    entry.terminalYear = state.world && typeof state.world.terminalYear === 'number' ? state.world.terminalYear : null;
+  }
   return entry;
 }
 
@@ -388,7 +476,30 @@ function makePlayerState(player, ctx) {
   }
   const seed = player.seed ?? ctx.seed;
   const wm = player.worldMode ?? ctx.worldMode;
-  const state = createGame({ seatId: player.seatId, entryYear: player.entryYear, worldMode: wm, seed, canonical: ctx.canonical ?? undefined, content: content ?? undefined });
+  const is20cPlayer = isExtensionSeatId(player.seatId);
+  let extPlayer = null;
+  if (is20cPlayer) {
+    try {
+      let raw = player.extension !== undefined ? player.extension : getRegisteredExtension('20c');
+      if (raw) extPlayer = raw.seatById && raw.entryPeriods ? raw : normalizeExtension(raw);
+      if ((!extPlayer || !extPlayer.seatById[player.seatId]) && content && typeof content === 'object' && !Array.isArray(content)) {
+        const peek = extensionFromBundle(content, player.seatId, '20c');
+        if (peek) extPlayer = normalizeExtension(peek);
+      }
+    } catch {
+      extPlayer = null;
+    }
+  }
+  const state = createGame({
+    seatId: player.seatId,
+    entryYear: player.entryYear,
+    worldMode: wm,
+    seed,
+    canonical: ctx.canonical ?? undefined,
+    content: content ?? undefined,
+    ...(player.centuryExtension !== undefined ? { centuryExtension: player.centuryExtension } : {}),
+    ...(is20cPlayer && extPlayer ? { extension: extPlayer } : {}),
+  });
   if (player.requireContent === true && (!state.meta || !state.meta.content)) {
     throw new CoreError('E_CONTENT_INVALID', 'player.requireContent=true 但内容未初始化');
   }

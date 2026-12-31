@@ -10,6 +10,8 @@ import { getChosenMode, setChosenMode } from '../session.js';
 import { enterSeat } from '../enter-game.js';
 import { renderSeatPackCard } from '../state-views.js';
 import { getSeatPackFor } from '../seat-adapter.js';
+import { entryYearsInfo, ENTRY_VARIANT_NOTE } from '../entry-years.js';
+import { yearShortLabel } from '../variant-store.js';
 
 function modeById(id) {
   return model.worldModes.find((m) => m.id === id) || null;
@@ -70,7 +72,20 @@ export function renderCard({ seatId }) {
   const yearOptions = seat.entryOptions?.length
     ? seat.entryOptions
     : (Number.isFinite(seat.entryYear) ? [{ year: seat.entryYear, label: seat.entryYearLabel || formatYear(seat.entryYear, { approx: true }) }] : []);
-  let chosenYear = Number.isFinite(seat.entryYear) ? seat.entryYear : (yearOptions[0]?.year ?? null);
+  const entryInfo = entryYearsInfo(seat);
+  // W10：可玩入口年 = base 包年 + 已落盘且校验通过的变体年；未落盘/未通过校验的变体年不列按钮、只给事实句（不造假）。
+  const isYearPlayable = (y) => {
+    if (entryInfo.multi) return entryInfo.playableYears.includes(Number(y));
+    return true;
+  };
+  const isVariantYearOpt = (y) => {
+    const p = (entryInfo.playable || []).find((x) => Number(x.year) === Number(y));
+    return p ? p.kind === 'variant' : false;
+  };
+  const playableOpts = yearOptions.filter((o) => isYearPlayable(o.year));
+  const firstPlayableYear = playableOpts.length ? playableOpts[0].year : (Number.isFinite(seat.entryYear) ? seat.entryYear : (yearOptions[0]?.year ?? null));
+  // 默认入局年：canonical entryYear 若可玩则用它（W10：tang-song 618 / umayyad 661 / prussia 1713 默认年由变体补齐 → 默认可加载）；否则回退第一个可玩年（不造假）。
+  let chosenYear = (Number.isFinite(seat.entryYear) && isYearPlayable(seat.entryYear)) ? seat.entryYear : firstPlayableYear;
   const preferredMode = (card.worldMode && modeById(card.worldMode)) ? card.worldMode
     : (modeById(getChosenMode()) ? getChosenMode() : null)
       ?? (modeById(model.defaultWorldMode) ? model.defaultWorldMode : null)
@@ -85,18 +100,25 @@ export function renderCard({ seatId }) {
   const yearRowEl = h('div', { class: 'seg-row', role: 'group', 'aria-label': '入局年' });
   function renderYearRow() {
     yearRowEl.replaceChildren();
-    if (yearOptions.length <= 1) {
-      yearRowEl.append(h('span', { class: 'static-value' }, yearOptions[0]?.label || (Number.isFinite(chosenYear) ? formatYear(chosenYear, { approx: true }) : '入局年待 W1')));
+    if (playableOpts.length <= 1) {
+      const one = playableOpts[0] || yearOptions[0] || null;
+      yearRowEl.append(h('span', { class: 'static-value' }, (one && one.label) || (Number.isFinite(chosenYear) ? formatYear(chosenYear, { approx: true }) : '入局年待 W1')));
       return;
     }
-    for (const opt of yearOptions) {
+    for (const opt of playableOpts) {
       const active = opt.year === chosenYear;
+      const optLabel = opt.label || formatYear(opt.year, { approx: true });
+      const isVariant = isVariantYearOpt(opt.year);
       yearRowEl.append(h('button', {
         type: 'button',
         class: `seg ${active ? 'is-active' : ''}`.trim(),
         'aria-pressed': active ? 'true' : 'false',
+        'data-entry-year': String(opt.year),
+        'data-variant': isVariant ? '1' : '0',
+        'data-playable': '1',
+        'data-kind': isVariant ? 'variant' : 'base',
         onClick: () => { chosenYear = opt.year; renderYearRow(); paintPackSlot(); },
-      }, opt.label || formatYear(opt.year, { approx: true })));
+      }, isVariant ? `${optLabel} · ${ENTRY_VARIANT_NOTE}` : optLabel));
     }
   }
   renderYearRow();
@@ -111,8 +133,12 @@ export function renderCard({ seatId }) {
     if (packUi.legacyEl) packUi.legacyEl.hidden = Boolean(pack);
     if (packUi.fineEl) {
       packUi.fineEl.textContent = pack
-        ? 'W2 试点席位包已载入：以上真实 seat / dossier / objects 概要来自 packs/seats 试点包（内容层原文）；下方旧 W0 结构占位已隐藏。W2 只覆盖部分试点席位，不是完整游戏。'
-        : 'W0/W1 工程地基：当前席位/入局年没有 W2 席位包；以上为 canonical 已落盘字段与诚实占位（标 W2 缺口），进入后保持真实时钟 + W1 规则空阶段。';
+        ? (pack.isVariant
+          ? `多年入口变体席位包已载入（入局年 ${yearShortLabel(chosenYear)}）：以上真实 seat / dossier / objects 概要来自 W10 变体包（packs/variants；独立清单，不混入 canonical 120 base / 20c 20 席计数）；下方旧 W0 结构占位已隐藏。变体从该入局年独立开局，不是 base 席位的“下一关”。`
+          : 'W2 试点席位包已载入：以上真实 seat / dossier / objects 概要来自 packs/seats 试点包（内容层原文）；下方旧 W0 结构占位已隐藏。W2 只覆盖部分试点席位，不是完整游戏。')
+        : (isYearPlayable(chosenYear)
+          ? 'W0/W1 工程地基：当前席位/入局年没有 W2 席位包；以上为 canonical 已落盘字段与诚实占位（标 W2 缺口），进入后保持真实时钟 + W1 规则空阶段。'
+          : '该入局年变体尚未落盘/未通过校验：不提供内容、不造假（不列该年按钮；只给事实句）。请选择上方可玩入口年。');
     }
     if (typeof packUi.evidencePaint === 'function') packUi.evidencePaint();
   }
@@ -173,7 +199,7 @@ export function renderCard({ seatId }) {
     if (!result.ok && result.error && result.error.code === 'E_ENTRY_YEAR_MISMATCH' && year !== seat.entryYear) {
       enterBtn.disabled = false;
       enterBtn.textContent = '进入此席';
-      showError('内核没有接受这个入局年', `${result.error.reason}${result.error.code ? `（${result.error.code}）` : ''}。可以改用该席的基准入局年重试，或回到年代画卷另选一席。`, () => handleEnter(seat.entryYear));
+      showError('内核没有接受这个入局年', `${result.error.reason}${result.error.code ? `（${result.error.code}）` : ''}。可以改用该席的第一个可玩入口年重试，或回到年代画卷另选一席。`, () => handleEnter(firstPlayableYear));
       return;
     }
     if (!result.ok && result.usedContent) {
@@ -190,13 +216,15 @@ export function renderCard({ seatId }) {
 
   sideEl.append(section('进入此席', { level: 3 },
     h('div', { class: 'enter-field' }, h('span', { class: 'enter-label' }, '入局年'), yearRowEl,
-      yearOptions.length > 1 ? fine('同一席位有多个入局年，每个入局年是不同的初始处境。') : null),
+      playableOpts.length > 1 ? fine(entryInfo.multi ? '每个可玩入口年各有真实席位包内容（base 席位包年 + 已落盘变体年）；所选年即开局年（各自独立处境，不是先后关卡）；未落盘/未通过校验的变体年不列按钮、只给事实句。' : '同一席位有多个入局年，每个入局年是不同的初始处境。') : null),
     h('div', { class: 'enter-field' }, h('span', { class: 'enter-label' }, '世界模式'), modeRowEl, modeDescEl),
     h('div', { class: 'enter-actions' }, enterBtn),
     errorEl,
     enterNote,
     fine('进入后：局面 / 资料 / 回应。该席/该入局年有 W2 试点席位包时，载入真实 seat/dossier/objects 并显示真实 state 账目与规则 tick；无包时保持 W1 规则空阶段 + W0 结构占位。W2 仍不是完整游戏。'),
   ));
+  // W9：canonical 多年入口事实句（只读事实；不提供“多年变体可玩”的假入口/假内容）
+  if (entryInfo.multi) sideEl.append(h('p', { class: 'entry-years-fact', 'data-seat': seat.id, 'data-primary-year': String(entryInfo.primary), 'data-playable-years': entryInfo.playableYears.join(',') }, entryInfo.text));
 
   // ---- 证据与出处（有 W2 席位包时用真实 dossier 字段；否则 canonical + W1/W2 占位；随入局年切换重绘） ----
   const sourcesEl = card.sources?.length ? card.sources : seat.evidenceRefs;
@@ -212,7 +240,7 @@ export function renderCard({ seatId }) {
       const srcs = Array.isArray(dossier.sources) ? dossier.sources : [];
       const cm = dossier.composite_mark && typeof dossier.composite_mark === 'object' ? dossier.composite_mark : null;
       const markBits = [dossier.real_name_status, cm && (cm.mark || cm.type || cm.kind)].filter(Boolean).join(' · ');
-      evidenceSlotEl.replaceChildren(section('证据与出处（W2 席位包 · dossier）', { level: 3 },
+      evidenceSlotEl.replaceChildren(section(pack && pack.isVariant ? '证据与出处（多年入口变体 · dossier）' : '证据与出处（W2 席位包 · dossier）', { level: 3 },
         h('div', { 'data-ui-scan': 'skip' },
           kvList([
             { k: '证据标注', v: markBits || null, pendingText: '档案未写' },
@@ -225,7 +253,7 @@ export function renderCard({ seatId }) {
           ev.length ? h('details', { class: 'seat-pack-details' }, h('summary', null, `证据（${ev.length}）`), h('ul', { class: 'plain spaced' }, ev.slice(0, 6).map((e) => h('li', null, itemText(e))))) : null,
           dis.length ? h('details', { class: 'seat-pack-details' }, h('summary', null, `争议（${dis.length}）`), h('ul', { class: 'plain spaced' }, dis.slice(0, 6).map((d) => h('li', null, itemText(d))))) : null,
         ),
-        fine('以上来自该席 W2 试点席位包的 dossier 字段（内容层原文）；未写字段显示“档案未写”，不编造。'),
+        fine(pack && pack.isVariant ? '以上来自该席多年入口变体包（packs/variants）的 dossier 字段（内容层原文；入局年以变体年为起点）；未写字段显示“档案未写”，不编造。' : '以上来自该席 W2 试点席位包的 dossier 字段（内容层原文）；未写字段显示“档案未写”，不编造。'),
       ));
       return;
     }

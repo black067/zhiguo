@@ -169,7 +169,7 @@ export const SEAT_PACK = {
       },
       {
         "label": "Kevin Terraciano, The Mixtecs of Colonial Oaxaca: Ñudzahui History, Sixteenth Through Eighteenth Centuries (Stanford: Stanford University Pr…",
-        "note": "米斯特克（Ñudzahui）原住民历史/贡赋/贵族/语言/抄本；非纳瓦中心视角。"
+        "note": "米斯特克（Ñudzahui）原住民历史/贡赋/贵族/语言/抄本；非纳瓦中心视角。；成书/年代待考；W11 书目补全"
       },
       {
         "label": "Hernán Cortés, Segunda carta de relación (1520/1521), in Letters from Mexico, trans. Anthony Pagden (New Haven: Yale University Press, 1986)",
@@ -2874,7 +2874,7 @@ export const SEAT_PACK = {
         ],
         "magnitude": {
           "basis": "贡赋/劳役/恩科米恩达/改宗/十一税/玉米/可可/棉布/盐/鱼/羽毛/黑曜石/金/银/土地/矿权见征服者编年（科尔特斯 1521）/纳瓦特尔语抄本/贡赋册/王室档案…",
-          "note": "不写固定数值；估计/有争议（W6 待核）。"
+          "note": "不写固定数值；估计/有争议（W9 校准口径）。"
         },
         "distribution": "按西班牙王室/征服者/恩科米恩达/殖民者/随军教士/特拉斯卡拉等同盟贵族/原住民贵族（部分）与原住民村社/头人/农民/妇女/儿童/贡赋承担者/奴隶不同：前者获得恩科米恩达/贡赋/劳役/土地/矿权/十一税/传教/保护/地位（部分）；后者承担贡赋/劳役/改宗/十一税/债务/奴隶…",
         "text_concise": "西班牙王室/征服者/恩科米恩达/随军教士/原住民贵族（部分）的恩科米恩达/贡赋/劳役/改宗/十一税/债务/奴隶代价压在原住民村社/农民/妇女/儿童/贡赋承担者/奴隶身上；原住民村社/农民/妇女/儿童/奴隶承担贡赋/劳役/改宗/疫病/流离。",
@@ -3066,7 +3066,7 @@ export const SEAT_PACK = {
         "value": 100,
         "unit": "比索",
         "year": 1521,
-        "basis": "W6 模拟初始量（1521 新西班牙/特诺奇提特兰陷落/恩科米恩达/贡赋/玉米/可可/棉布/劳役/十一税收入池示意；无可靠统一统计，非史实数字，W6 待核）",
+        "basis": "W6 模拟初始量（1521 新西班牙/特诺奇提特兰陷落/恩科米恩达/贡赋/玉米/可可/棉布/劳役/十一税收入池示意；无可靠统一统计，非史实数字，W9 校准口径）",
         "note": "仅作 settlement/flow/条款模拟的领域量；不代表真实财政/GDP。"
       },
       {
@@ -3075,7 +3075,7 @@ export const SEAT_PACK = {
         "value": 0,
         "unit": "份",
         "year": 1521,
-        "basis": "1521 恩科米恩达/委托监护/分配/贡赋/劳役/保护/改宗（示意；初值 0=未分配；W6 示意，W6 待核）",
+        "basis": "1521 恩科米恩达/委托监护/分配/贡赋/劳役/保护/改宗（示意；初值 0=未分配；W6 示意，W9 校准口径）",
         "note": "恩科米恩达/条款 flow 目标；2 份/年为示意。"
       },
       {
@@ -3084,7 +3084,7 @@ export const SEAT_PACK = {
         "value": 0,
         "unit": "人",
         "year": 1521,
-        "basis": "1521 随军教士/托钵修会（1524 后方济各会等）/洗礼/教理/圣堂/学校/传教（示意；初值 0=未传教；W6 示意，W6 待核）",
+        "basis": "1521 随军教士/托钵修会（1524 后方济各会等）/洗礼/教理/圣堂/学校/传教（示意；初值 0=未传教；W6 示意，W9 校准口径）",
         "note": "policy.new-spain.mission_doctrine 的 flow 目标；300 人/年为示意。"
       },
       {

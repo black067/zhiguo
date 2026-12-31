@@ -145,7 +145,7 @@ export const SEAT_PACK = {
     ],
     sources: [
       { label: '五世达赖喇嘛洛桑嘉措（1617—1682）自传/全集（藏文）', type: 'primary', note: '1642甘丹颇章/固始汗/和硕特/格鲁派/达赖/第巴/寺院/僧团/寺产/差巴/蒙古/清（后）；达赖/格鲁派视角。' },
-      { label: '《清实录》（世祖/圣祖/世宗/高宗朝）、《清史稿》、《卫藏通志》', type: 'primary', note: '1652/1653册封/1717准噶尔/1720驱准/1727驻藏大臣/1751善后章程/1793金瓶掣签；清/汉文/官方视角。' },
+      { label: '《清实录》（世祖/圣祖/世宗/高宗朝）、《清史稿》、《卫藏通志》', type: 'primary', note: '1652/1653册封/1717准噶尔/1720驱准/1727驻藏大臣/1751善后章程/1793金瓶掣签；清/汉文/官方视角。；成书/年代待考；W11 书目补全' },
       { label: 'Tsepon W. D. Shakabpa, Tibet: A Political History (Yale University Press, 1967)', type: 'secondary', note: '西藏政治史/甘丹颇章/格鲁派/达赖/第巴/和硕特/清；藏/流亡/西藏视角。' },
       { label: 'Sam van Schaik, Tibet: A History (Yale University Press, 2011)', type: 'secondary', note: '西藏通史/格鲁派/达赖/甘丹颇章/蒙古/清；通史概括。' },
       { label: 'Gray Tuttle & Kurtis R. Schaeffer (eds.), The Tibetan History Reader (Columbia University Press, 2013); Kurtis R. Schaeffer, Matthew T. Kapstein & Gray Tuttle (eds.), Sources of Tibetan Tradition (Columbia University Press, 2013)', type: 'secondary', note: '西藏史/格鲁派/达赖/第巴/寺产/差巴/蒙古/清；文献选译/研究。' },

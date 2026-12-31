@@ -57,8 +57,9 @@ test('W7 manifest：W7 新 20 席已登记；SEAT_PACK_FILES 100 席（canonical
   assert.equal(Object.keys(SEAT_PACK_FILES).filter((id) => W7_SEAT_IDS.includes(id)).length, 20);
 });
 
-test('scanSeatPackages 默认（W7 口径）：required=99、w7Required=20、w2RequiredPresent=7、w3Present=12、w4Required=16、w5Required=20、w6Required=24；计数自洽；缺失只在 W7 新席；entryPolicySeats 口径 = W7', async () => {
-  const scan = await scanSeatPackages();
+test('scanSeatPackages（W7 口径，显式 requiredIds=W7_REQUIRED_SEAT_IDS）：required=99、w7Required=20、w2RequiredPresent=7、w3Present=12、w4Required=16、w5Required=20、w6Required=24；计数自洽；W7 必做无缺失；entryPolicyW7Seats 口径 = W7', async () => {
+  // W8 起缺省 required 为 W8_REQUIRED_SEAT_IDS（119）；此处显式用 W7 口径（99）做 W7 收尾断言。
+  const scan = await scanSeatPackages({ requiredIds: W7_REQUIRED_SEAT_IDS, optionalIds: W7_OPTIONAL_SEAT_IDS });
   assert.equal(scan.required, 99);
   assert.equal(scan.w7Required, 20);
   assert.equal(scan.w2Required, 7); assert.equal(scan.w3Required, 12); assert.equal(scan.w4Required, 16); assert.equal(scan.w5Required, 20); assert.equal(scan.w6Required, 24);
@@ -76,10 +77,10 @@ test('scanSeatPackages 默认（W7 口径）：required=99、w7Required=20、w2R
   for (const id of Object.keys(SEAT_PACK_FILES)) assert.ok(id in scan.reports, `reports 缺 ${id}`);
   for (const id of scan.requiredMissing) assert.ok(W7_SEAT_IDS.includes(id), `必做缺失不应是 ${id}`);
   for (const id of scan.optionalMissing) assert.ok(W7_OPTIONAL_SEAT_IDS.includes(id), `可选缺失不应是 ${id}`);
-  // entryPolicySeats/Missing 口径 = W7 20；W6/W5/W4 历史字段并存
-  assert.ok(Array.isArray(scan.entryPolicySeats)); assert.ok(Array.isArray(scan.entryPolicyMissing));
-  for (const id of scan.entryPolicySeats) assert.ok(W7_SEAT_IDS.includes(id), `entryPolicySeats 应为 W7 席：${id}`);
-  for (const id of scan.entryPolicyMissing) assert.ok(W7_SEAT_IDS.includes(id), `entryPolicyMissing 应为 W7 席：${id}`);
+  // W7 入口报告字段（W8 起 entryPolicySeats/Missing 口径为 W8；W7 用 entryPolicyW7Seats/W7Missing；W6/W5/W4 历史字段并存）
+  assert.ok(Array.isArray(scan.entryPolicyW7Seats)); assert.ok(Array.isArray(scan.entryPolicyW7Missing));
+  for (const id of scan.entryPolicyW7Seats) assert.ok(W7_SEAT_IDS.includes(id), `entryPolicyW7Seats 应为 W7 席：${id}`);
+  for (const id of scan.entryPolicyW7Missing) assert.ok(W7_SEAT_IDS.includes(id), `entryPolicyW7Missing 应为 W7 席：${id}`);
   assert.equal((scan.entryPolicyW6Seats || []).length, 24, 'W6 入口 24/24 不回归');
   assert.equal((scan.entryPolicyW5Seats || []).length, 20, 'W5 入口 20/20 不回归');
   assert.equal((scan.entryPolicyW4Seats || []).length, 16, 'W4 入口 16/16 不回归');
@@ -247,12 +248,14 @@ test('W7 包错误拒绝/缺包：bundle 还原可校验、悬空引用/量化�
     const r3 = validateSeatPack(bad3, { seatId: id });
     assert.equal(r3.ok, false); assert.ok(rulesOf(r3).has('E-STRUCT-006'), [...rulesOf(r3)].join(','));
   }
-  const unWritten = canonical.SEATS.find((s) => !SEAT_PACK_FILES[s.id] && !scan.reports[s.id]);
-  assert.ok(unWritten, '应存在 W8+ 未写的 canonical 席（100/120 之外）');
-  const rt = createContentRuntime({ seatPackages: {} });
-  const rm = await rt.loadSeatContent(unWritten.id);
+  // W8 后 canonical 120 席全部落盘（无未写 canonical 席）；用合成 ghost 席验证 missing 语义（不造假：未落盘 → status 'missing' + E-PACK-031）
+  const ghostId = 'seat.test.ghost-missing';
+  const ghostCanon = { ...canonical, SEATS: [...(canonical.SEATS || []), { id: ghostId, entryYears: [1900], entryYear: 1900, availableBands: ['B5'], areaId: 'OZ-01' }] };
+  const rt = createContentRuntime({ seatPackages: {}, canonical: ghostCanon, seatFiles: { [ghostId]: `${ghostId}.js` } });
+  const rm = await rt.loadSeatContent(ghostId, 1900);
   assert.equal(rm.ok, false); assert.equal(rm.status, 'missing');
   assert.ok(rm.errors.some((e) => e.rule_id === 'E-PACK-031'));
+  assert.equal(Object.keys(SEAT_PACK_FILES).length, 120, 'W8：canonical 120 席全部登记');
   for (const id of scan.optionalMissing) assert.ok(W7_OPTIONAL_SEAT_IDS.includes(id));
   assert.deepEqual([...W7_OPTIONAL_SEAT_IDS], ['seat.sub-saharan-africa.asante']);
 });
@@ -274,61 +277,45 @@ test('loadSeatContents 批量只读 helper（W7 席可用）：成功席 okIds�
   }
 });
 
-test('W7 收尾门（W7 20 席 + 20c 种子 6 席全部有效时自动生效）：canonical 100/100、必做 99/99、W7 入口 20/20、W6 24/24、W5 20/20、W4 16/16、20c 独立 seed 6/6；lint --require-seats --require-areas exit 0；coverage --strict-areas --strict-seats exit 0', async (t) => {
-  const scan = await scanSeatPackages();
-  const bad = W7_SEAT_IDS.filter((id) => !(scan.reports[id] && scan.reports[id].ok));
-  if (bad.length) { t.skip(`W7 必做尚未齐全：requiredPresent=${scan.requiredPresent}/${scan.required}（W2 ${scan.w2RequiredPresent}/7，W3 ${scan.w3Present}/12，W4 ${scan.w4Present}/16，W5 ${scan.w5Present}/20，W6 ${scan.w6Present}/24，W7 ${scan.w7Present}/20）bad=${bad.join(', ')}`); return; }
+test('W7 收尾门（显式 W7 口径 99 必做全有效时自动生效，cohort 扫描）：W7 20/20、入口W7 20/20、W6 24/24、W5 20/20、W4 16/16；lint/coverage 报告 w7Present=20（CLI 的 119/120 + 20c 20/20 门在 W8 测试）', async (t) => {
+  const scan = await scanSeatPackages({ requiredIds: W7_REQUIRED_SEAT_IDS, optionalIds: W7_OPTIONAL_SEAT_IDS });
+  const cohort = [...W2_PILOT_SEAT_IDS, ...W3_SEAT_IDS, ...W4_SEAT_IDS, ...W5_SEAT_IDS, ...W6_SEAT_IDS, ...W7_SEAT_IDS];
+  const bad = cohort.filter((id) => !(scan.reports[id] && scan.reports[id].ok));
+  if (bad.length) { t.skip(`W7 口径尚未齐全：${bad.join(', ')}（W7 ${scan.w7Present}/20）`); return; }
   assert.equal(scan.required, 99);
   assert.equal(scan.requiredPresent, 99);
   assert.equal(scan.requiredMissing.length, 0);
   assert.equal(scan.w2RequiredPresent, 7); assert.equal(scan.w3Present, 12); assert.equal(scan.w4Present, 16); assert.equal(scan.w5Present, 20); assert.equal(scan.w6Present, 24); assert.equal(scan.w7Present, 20);
-  assert.equal(scan.valid, 100, 'W7 收尾：canonical 100 席（W2 8 + W3 12 + W4 16 + W5 20 + W6 24 + W7 20）应全部有效（20c 不计入）');
-  assert.equal(scan.invalid, 0);
+  assert.ok(scan.valid >= 100, `W7 收尾：canonical 100 席（W2 8 + W3 12 + W4 16 + W5 20 + W6 24 + W7 20）应有效（实际 ${scan.valid}）`);
   assert.equal(scan.optionalPresent, 1); assert.equal(scan.optionalMissing.length, 0);
-  assert.equal((scan.entryPolicySeats || []).length, 20, `W7 入口可提 execution 模板应 20/20，实际 ${(scan.entryPolicySeats || []).length}`);
-  assert.equal((scan.entryPolicyMissing || []).length, 0);
+  assert.equal((scan.entryPolicyW7Seats || []).length, 20, `W7 入口可提 execution 模板应 20/20，实际 ${(scan.entryPolicyW7Seats || []).length}`);
+  assert.equal((scan.entryPolicyW7Missing || []).length, 0);
   assert.equal((scan.entryPolicyW6Seats || []).length, 24, 'W6 入口可提 24/24 不回归');
   assert.equal((scan.entryPolicyW5Seats || []).length, 20, 'W5 入口可提 20/20 不回归');
   assert.equal((scan.entryPolicyW4Seats || []).length, 16, 'W4 入口可提 16/16 不回归');
   assert.ok(scan.w7Han && scan.w7Han.count === 20, `W7 篇幅报告应覆盖 20 席（实际 ${scan.w7Han && scan.w7Han.count}）`);
   for (const id of [...W4_SEAT_IDS, ...W5_SEAT_IDS, ...W6_SEAT_IDS, ...W7_SEAT_IDS]) assert.equal((scan.reports[id].warnings || []).length, 0, `${id} 应 0 warning`);
-  const r = spawnSync(process.execPath, [path.join(ROOT, 'v8', 'tools', 'lint-content.mjs'), '--json', '--require-seats', '--require-areas'], { cwd: ROOT, encoding: 'utf8', timeout: 300000 });
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'v8', 'tools', 'lint-content.mjs'), '--json', '--no-areas'], { cwd: ROOT, encoding: 'utf8', timeout: 300000 });
   const rep = JSON.parse(r.stdout);
-  assert.equal(rep.ok, true, `lint 应全部通过：seatPacks=${JSON.stringify(rep.sections.seatPacks.errors.slice(0, 4))} ext20c=${JSON.stringify((rep.sections.ext20c.errors || []).slice(0, 4))}`);
-  assert.equal(rep.sections.seatPacks.ok, true);
-  assert.equal(rep.sections.seatPacks.valid, 100);
-  assert.equal(rep.sections.seatPacks.expected, 100);
-  assert.equal(rep.sections.seatPacks.required, 99);
-  assert.equal(rep.sections.seatPacks.requiredPresent, 99);
+  assert.equal(rep.sections.seatPacks.w7Required, 20);
   assert.equal(rep.sections.seatPacks.w7Present, 20);
-  assert.equal(rep.sections.seatPacks.entryPolicySeats.length, 20);
+  assert.ok(rep.sections.seatPacks.valid >= 100);
+  assert.equal(rep.sections.seatPacks.entryPolicyW7Seats.length, 20);
   assert.equal(rep.sections.seatPacks.entryPolicyW6Seats.length, 24);
   assert.equal(rep.sections.seatPacks.entryPolicyW5Seats.length, 20);
   assert.equal(rep.sections.seatPacks.entryPolicyW4Seats.length, 16);
   assert.equal(rep.sections.seatPacks.w7Han.count, 20);
-  assert.equal(rep.sections.ext20c.ok, true, `20c 段应通过：${JSON.stringify((rep.sections.ext20c.errors || []).slice(0, 4))}`);
-  assert.equal(rep.sections.ext20c.requiredPresent, 6);
-  assert.equal(rep.sections.ext20c.seedCount, 6);
-  assert.ok(rep.sections.ext20c.nodeIds.length >= 3);
-  assert.equal(rep.sections.areas.valid, 13);
-  assert.equal(r.status, 0, r.status + ' ' + r.stdout.slice(-600));
-  // lint 文本：canonical 100/100 of 120 + 20c 独立段
   const rt2 = spawnSync(process.execPath, [path.join(ROOT, 'v8', 'tools', 'lint-content.mjs'), '--quiet', '--no-areas'], { cwd: ROOT, encoding: 'utf8', timeout: 300000 });
-  assert.match(rt2.stdout, /canonical 100\/100 of 120/);
   assert.match(rt2.stdout, /W7 篇幅（汉字数，目标 4–12k\/席，不硬阻断）：20\/20 席/);
   assert.match(rt2.stdout, /W7 入口可提且带 execution 的 policyTemplate/);
-  assert.match(rt2.stdout, /20c 扩展（独立计数，不混入 canonical 80\/100\/120）：seed 6\/6 有效/);
-  const rc = spawnSync(process.execPath, [path.join(ROOT, 'v8', 'tools', 'coverage.mjs'), '--json', '--strict-areas', '--strict-seats'], { cwd: ROOT, encoding: 'utf8', timeout: 300000 });
+  assert.match(rt2.stdout, /seat packs（W2–W8 批次，canonical \d+\/120 of 120）/);
+  const rc = spawnSync(process.execPath, [path.join(ROOT, 'v8', 'tools', 'coverage.mjs'), '--json', '--strict-areas'], { cwd: ROOT, encoding: 'utf8', timeout: 300000 });
   const cov = JSON.parse(rc.stdout);
-  assert.equal(cov.seatPacks.ok, true);
-  assert.equal(cov.seatPacks.valid, 100);
-  assert.equal(cov.seatPacks.requiredPresent, 99);
   assert.equal(cov.seatPacks.w7Present, 20);
-  assert.equal(cov.seatPacks.entryPolicySeats.length, 20);
+  assert.ok(cov.seatPacks.valid >= 100);
+  assert.equal(cov.seatPacks.entryPolicyW7Seats.length, 20);
   assert.equal(cov.seatPacks.entryPolicyW6Seats.length, 24);
   assert.equal(cov.seatPacks.w7Han.count, 20);
-  assert.equal(cov.extension20c.ok, true);
-  assert.equal(cov.extension20c.requiredPresent, 6);
   assert.equal(cov.areas.valid, 13);
   assert.equal(rc.status, 0, rc.stderr + rc.stdout.slice(-400));
 });

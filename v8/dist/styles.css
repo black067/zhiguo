@@ -705,6 +705,44 @@ ul, ol { margin: 0; }
 .ext20-other-periods { margin-top: 10px; font-size: 12.6px; color: var(--ink-2); }
 .ext20-other-periods summary { cursor: pointer; }
 .ext20-other-list { margin: 6px 0 0; font-size: 12.4px; line-height: 1.7; }
+/* W8：20c AI 世界事实行（候选/支持状态） */
+.aiworld-ext20-scope { margin: 4px 0 8px; font-size: 12.8px; color: var(--ink-2); line-height: 1.65; }
+
+/* ---------- W9：怎么玩（执国）· 首访提示 · 终局流程 · 多年入口事实 ---------- */
+.firstvisit-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin: 0 0 14px; padding: 10px 13px; border: 1px solid var(--accent-line); border-radius: 10px; background: var(--accent-soft); }
+.firstvisit-text { margin: 0; font-size: 13px; color: var(--ink-2); line-height: 1.65; flex: 1 1 420px; min-width: 0; }
+.firstvisit-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.howto-panel { margin: 0 0 14px; border-color: var(--accent-line); }
+.howto-steps { margin: 0; padding: 0 0 0 2px; list-style: none; display: grid; gap: 9px; }
+.howto-step { border: 1px solid var(--line); border-radius: 9px; background: var(--bg-elev); padding: 8px 11px; }
+.howto-step-title { margin: 0 0 3px; font-size: 13.8px; font-weight: 650; }
+.howto-step-text { margin: 0; font-size: 12.9px; color: var(--ink-2); line-height: 1.7; }
+.howto-facts { margin-top: 10px; display: grid; gap: 6px; }
+.howto-fact { margin: 0; font-size: 12.6px; color: var(--ink-2); line-height: 1.7; }
+.howto-fact-ext20 { padding: 7px 10px; border-left: 3px solid var(--accent-line); background: var(--bg-elev); border-radius: 0 8px 8px 0; }
+.terminal-panel { margin: 0 0 14px; border-color: var(--accent-strong); background: var(--bg-elev); }
+.terminal-fact { margin: 0 0 8px; font-size: 13px; color: var(--ink); line-height: 1.7; }
+.terminal-ending { margin: 0 0 10px; font-size: 12.8px; color: var(--ink-2); line-height: 1.7; padding: 7px 10px; border-radius: 8px; background: var(--bg); border: 1px dashed var(--line); }
+.terminal-ending-declared { border-style: solid; }
+.terminal-history { margin-top: 6px; }
+.terminal-history-scope { margin: 4px 0 8px; }
+.terminal-history-dims { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px; }
+.terminal-dim { border: 1px solid var(--line); border-radius: 9px; background: var(--bg); padding: 8px 10px; min-width: 0; }
+.terminal-dim-title { margin: 0 0 3px; font-size: 13px; font-weight: 650; }
+.terminal-dim-text { margin: 0; font-size: 12.4px; color: var(--ink-2); line-height: 1.65; overflow-wrap: anywhere; }
+.terminal-history-note { margin-top: 7px; }
+.terminal-links { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 10px; }
+.terminal-links-label { font-size: 12.4px; color: var(--muted); }
+.terminal-label-fact { margin: 0 0 10px; padding: 7px 11px; border: 1px dashed var(--line); border-radius: 8px; font-size: 12.6px; color: var(--ink-2); line-height: 1.65; background: var(--bg-elev); }
+.entry-years-fact { margin: 8px 0 0; padding: 8px 10px; border-left: 3px solid var(--accent-line); background: var(--accent-soft); border-radius: 0 8px 8px 0; font-size: 12.6px; color: var(--ink-2); line-height: 1.7; }
+.entry-years-fact-overview { margin: 0 0 12px; }
+.terminal-fact-line { margin: 0 0 8px; padding: 7px 10px; border: 1px solid var(--accent-line); border-radius: 8px; font-size: 12.6px; color: var(--ink-2); line-height: 1.65; background: var(--bg-elev); }
+.terminal-advance-fact { margin: 6px 0 0; padding: 6px 9px; border: 1px solid var(--accent-line); border-radius: 8px; font-size: 12.6px; color: var(--ink-2); line-height: 1.65; background: var(--bg-elev); }
+/* ---------- W10：多年入口变体（入局年选择 / 变体标识 / 可玩入口年列表） ---------- */
+.top-variant-tag { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--accent-line); background: var(--accent-soft); color: var(--accent-strong); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.variant-badge { font-weight: 650; }
+.seat-playable-years { margin: 3px 0 0; font-size: 12px; color: var(--ink-2); line-height: 1.6; }
+.card-view .seg-row { flex-wrap: wrap; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }

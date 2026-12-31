@@ -147,6 +147,8 @@ export function listAvailablePolicyProposals(state) {
 export function takePolicyProposal(state, params = {}) {
   ensureRules(state);
   if (state.ending && state.ending.declared === true) return { ok: false, status: 'not_available', reason: 'seat_ended' };
+  // W9：终年（status==='terminal'）后玩家动作被拒（时间轴终点；退席/声明结局/继任仍可用）
+  if (state.status === 'terminal') return { ok: false, status: 'not_available', reason: 'terminal_year', year: state.currentYear ?? null };
   const templates = state.policyTemplates && typeof state.policyTemplates === 'object' ? state.policyTemplates : {};
   const ref =
     typeof params.templateRef === 'string'

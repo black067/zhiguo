@@ -109,7 +109,7 @@ export const SEAT_PACK = {
     ],
     sources: [
       { label: '《太平天国文书汇编》（中华书局）/《天朝田亩制度》（1853后）/《资政新篇》（后）/《贼情汇纂》', type: 'primary', note: '太平天国文书/诏令/田亩制度/乡官/圣库/女营；清方《贼情汇纂》立场敌视；数字/细节有争议。' },
-      { label: '《清史稿》/曾国藩/李鸿章/清方奏折/《贼情汇纂》', type: 'primary', note: '清廷/咸丰/绿营/八旗/团练/湘军/淮军（后）/1864天京陷落（后）；清方/官方/士大夫视角；对太平天国/农民/女营有立场与敌视。' },
+      { label: '《清史稿》/曾国藩/李鸿章/清方奏折/《贼情汇纂》', type: 'primary', note: '清廷/咸丰/绿营/八旗/团练/湘军/淮军（后）/1864天京陷落（后）；清方/官方/士大夫视角；对太平天国/农民/女营有立场与敌视。；成书/年代待考；W11 书目补全' },
       { label: '简又文《太平天国全史》（1962）/罗尔纲《太平天国史》（1975）/Jonathan Spence, God\u2019s Chinese Son (1996)/Thomas Reilly, The Taiping Heavenly Kingdom (2004)/T. L. Lindley, Ti-ping Tien-kwoh (1866)', type: 'secondary', note: '金田起义/团营/东乡称天王/圣库/女营/太平军/《天朝田亩制度》/天京事变/1864；研究视角/评价争议。' },
       { label: 'Franz Michael, The Taiping Rebellion: History and Documents (1971)/Pamela Kyle Crossley, The Wobbling Pivot (1999)/刘晨等太平天国新研究', type: 'secondary', note: '太平天国/清廷/团练/湘军/地方/女营/农民/流民/战争/评价争议。' },
     ],

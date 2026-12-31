@@ -5,6 +5,7 @@
 import { engineApi } from './engine-adapter.js';
 import { model } from './data-adapter.js';
 import { seatPackIds, getSeatPack, packEntryYears, packEntryYearOf, buildSeatContentBundle } from './seat-adapter.js';
+import { ext20PresentSeatIds, getExt20Pack, ext20SeatMeta, isExt20SeatId, ensureExt20Registered } from './ext20-adapter.js';
 
 /** 引擎 W4/W5 世界接口可用性。 */
 export function aiWorldApiInfo() {
@@ -19,7 +20,43 @@ export function aiWorldApiInfo() {
     aiDecide: typeof api.aiDecide === 'function',
     aiScoreAvailableProposals: typeof api.aiScoreAvailableProposals === 'function',
     heuristic: typeof api.AI_HEURISTIC_VERSION === 'string' ? api.AI_HEURISTIC_VERSION : null,
+    ext20AiSupported: probeExt20AiSupport().ok,
   };
+}
+
+// ---------------------------------------------------------------------------
+// W8：20c 扩展 AI 席（EXT20 · 终年 2000）——内核 W8 initializeWorld 支持 `ai:[{seatId:'seat.20c…', entryYear, content:<bundle>}]`。
+// 能力探测：用首个已落盘 20c bundle 真实 initializeWorld 一个只有 1 个 20c AI 政体的小世界，检查 status==='active' 且 extension==='20c'；
+// 缓存结果。内核未就绪 → 不把 20c 列作 AI 候选、不造假（事实句由面板显示）。
+// ---------------------------------------------------------------------------
+let ext20AiProbeCache = null;
+export function probeExt20AiSupport() {
+  if (ext20AiProbeCache) return ext20AiProbeCache;
+  const api = engineApi();
+  if (typeof api.initializeWorld !== 'function') { ext20AiProbeCache = { ok: false, reason: 'initialize_world_unavailable' }; return ext20AiProbeCache; }
+  const ids = ext20PresentSeatIds();
+  if (!ids.length) { ext20AiProbeCache = { ok: false, reason: 'no_ext20_content' }; return ext20AiProbeCache; }
+  const sid = ids[0]; const pack = getExt20Pack(sid); const meta = ext20SeatMeta(sid) || {};
+  if (!pack || !pack.bundle) { ext20AiProbeCache = { ok: false, reason: 'no_ext20_content' }; return ext20AiProbeCache; }
+  ensureExt20Registered();
+  try {
+    const w = api.initializeWorld({ ai: [{ seatId: sid, entryYear: Number.isFinite(Number(meta.entryYear)) ? Number(meta.entryYear) : undefined, content: JSON.parse(JSON.stringify(pack.bundle)) }], seed: 20261231, worldMode: 'historical_mixed' });
+    const p = w && Array.isArray(w.polities) ? w.polities[0] : null;
+    const ok = Boolean(p && p.status === 'active' && p.extension === '20c');
+    ext20AiProbeCache = { ok, reason: ok ? null : `probe_${p ? (p.reason || p.status) : 'no_polity'}`, seatId: sid };
+  } catch (e) {
+    ext20AiProbeCache = { ok: false, reason: 'probe_error', code: e && e.code ? String(e.code) : null, message: String(e && e.message ? e.message : e) };
+  }
+  return ext20AiProbeCache;
+}
+
+/** 20c 扩展 AI 候选（仅已落盘且有真实内容 bundle 的 20c 席；需内核 20c AI 探测通过）。 */
+export function ext20AiSeatCandidates() {
+  if (!probeExt20AiSupport().ok) return [];
+  return ext20PresentSeatIds().map((id) => {
+    const meta = ext20SeatMeta(id) || {};
+    return { seatId: String(id), name: String(meta.name || id), entryYear: Number.isFinite(Number(meta.entryYear)) ? Number(meta.entryYear) : null, preferred: false, extension: '20c', entryPeriod: meta.entryPeriod || null, terminalYear: 2000 };
+  });
 }
 
 /** 自动挑选 AI 政体时的偏好顺序（输入含 execution 可行模板的席；真正的采纳仍由引擎启发式决定）。 */
@@ -56,14 +93,17 @@ export function aiSeatCandidates(playerSeatId) {
   const ordered = [];
   for (const id of AI_PREFERRED) if (set.has(id)) { ordered.push(id); set.delete(id); }
   for (const id of packed) if (set.has(id)) { ordered.push(id); set.delete(id); }
-  return ordered.map((id) => {
+  const mainCands = ordered.map((id) => {
     const pack = getSeatPack(id);
     const canon = model.seatById ? model.seatById.get(String(id)) : null;
     const years = pack ? packEntryYears(pack) : [];
     const ey = years.length ? years[0] : (canon && Number.isFinite(canon.entryYear) ? canon.entryYear : null);
     const nm = (pack && pack.seat && (pack.seat.name || pack.seat.local_name)) || (canon && canon.name) || id;
-    return { seatId: id, name: String(nm), entryYear: ey, preferred: AI_PREFERRED.includes(id) };
+    return { seatId: id, name: String(nm), entryYear: ey, preferred: AI_PREFERRED.includes(id), extension: null };
   });
+  // W8：20c 扩展 AI 席追加在候选末尾（默认自动 3 席仍取主盘偏好席；20c 席可显式勾选；内核未就绪时为空）。
+  const extCands = ext20AiSeatCandidates().filter((c) => String(c.seatId) !== player);
+  return [...mainCands, ...extCands];
 }
 
 /** 自动挑选：默认 3 个有内容 AI 政体（永不包含玩家自己席）。 */
@@ -101,6 +141,18 @@ export async function initAiWorldSafe(opts = {}) {
   if (typeof api.ensureCanonical === 'function') { try { await api.ensureCanonical(); } catch { /* 由 engine 报错 */ } }
   const specs = [];
   for (const sid of ids) {
+    if (isExt20SeatId(sid)) {
+      // W8：20c 扩展 AI 席——content 由构建内嵌 bundle 直接提供（单文件离线，不依赖动态 import manifest/loader）。
+      const extPack = getExt20Pack(sid);
+      if (!extPack || !extPack.bundle) { specs.push({ seatId: sid }); continue; } // 无内容 → 引擎标 no_content，不造假
+      const extMeta = ext20SeatMeta(sid) || {};
+      // 注意：spec.extension 不能传字符串 '20c'（引擎把它当扩展描述对象）；留空 → 引擎用已注册扩展（ensureExt20Registered）或窥视 content.seat。
+      const spec = { seatId: sid };
+      if (Number.isFinite(Number(extMeta.entryYear))) spec.entryYear = Number(extMeta.entryYear);
+      try { spec.content = JSON.parse(JSON.stringify(extPack.bundle)); } catch { specs.push({ seatId: sid }); continue; }
+      specs.push(spec);
+      continue;
+    }
     const pack = getSeatPack(sid);
     if (!pack) { specs.push({ seatId: sid }); continue; } // 无内容 → 由引擎标 no_content，不造假
     const ey = packEntryYearOf(pack);
@@ -110,12 +162,13 @@ export async function initAiWorldSafe(opts = {}) {
     if (content) spec.content = content;
     specs.push(spec);
   }
+  if (ids.some((sid) => isExt20SeatId(sid))) ensureExt20Registered();
   try {
     const world = api.initializeWorld({ player, ai: specs, seed: opts.seed !== undefined ? opts.seed : (player.seed ?? undefined), worldMode: opts.worldMode !== undefined ? opts.worldMode : (player.worldMode ?? undefined) });
     if (!world || typeof world !== 'object') { out.reason = 'invalid_engine_return'; out.source = 'error'; return out; }
     out.ok = true;
     out.world = world;
-    out.ai = (world.polities || []).map((p) => ({ seatId: p.seatId, seatName: p.seatName, status: p.status, reason: p.reason || null, entryYear: p.entryYear ?? null }));
+    out.ai = (world.polities || []).map((p) => ({ seatId: p.seatId, seatName: p.seatName, status: p.status, reason: p.reason || null, entryYear: p.entryYear ?? null, extension: p.extension || null, entryPeriod: p.entryPeriod || null, terminalYear: p.terminalYear ?? null }));
     return out;
   } catch (e) {
     out.source = 'error';
