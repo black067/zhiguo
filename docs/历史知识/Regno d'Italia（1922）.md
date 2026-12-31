@@ -1,0 +1,1043 @@
+# Regno d'Italia（1922）
+
+> 历史知识档案。已剥离旧游戏的结构包装、账号式引用与数值机制字段；保留历史叙述、制度、人物、思潮、事件、数据与来源。
+
+## 权力格局
+- **forums**: 国王维托里奥·埃马努埃莱三世/内阁/参议院/众议院；国家法西斯党（PNF）/黑衫军/行动队/法西斯工会；自由党/人民党（PPI）/社会党（PSI）/共产党（PCdI）/总工会（CGdL）；工业家联合会（Confindustria）/银行/农业地主/教会/报刊
+- **vetoes**: 国王/军方/王家卫队—授权或撤销组阁；自由党/保守派/教会—议会与地方支持（条件性）；工业家/地主—资金/土地/工厂秩序；工人/农民/社会党/工会—罢工/抵制（条件性）；梵蒂冈/地方网络；妇女无选举权（1922）
+- **ruling_coalition**: 墨索里尼—PNF/黑衫军—首相（1922.10 国王授权）；国王/军方/自由党/保守派—议会容忍（条件性）；工业家/地主/教会—资助与默许（条件性）
+
+## 时代处境
+- **who_rules**: 国王任命墨索里尼组阁（1922.10）；PNF 仅 35 席/535 席，施压与黑衫军动员先于授权；自由党/军方/保守派容忍；工人/农民/社会党受挫但未消失。
+- **promise**: PNF 许诺秩序/民族复兴/反罢工/强国家；国王与自由党求稳定与反左；工业家求工厂秩序；农民要土地；工人要工资/结社。
+- **who_waits_for_failure**: 社会党/共产党/工会等待政府暴露妥协；自由党/军方等待墨索里尼失去控制；法西斯强硬派等待彻底夺权。
+- **debts**: 一战退伍/债务/通胀；战争伤亡与土地承诺；工人占领工厂后的工资/工时；南方地主与农民冲突
+- **bottlenecks**: 议会多数脆弱/国王可撤授权；黑衫军与行动队的地方暴力不受中央完全控制；工业家/地主与工人的罢工/工资冲突；财政/通胀/退伍安置
+- **undercurrents**: 反议会/民族扩张情绪；工人占领工厂与工会壮大；南方土地运动；天主教/地方网络与自由党旧秩序
+- **paths**: 议会容纳—渐进集权；授权后立即一党化；与保守派/教会妥协；左翼罢工反击
+- **horizon**: 1922—1926：授权/紧急权力/选举法（1923 Acerbo，条件性）—1924 马泰奥蒂事件（条件性）；1929 大萧条为后续；1945/完整极权国家不来。
+- **visibility**: Gazzetta Ufficiale/国会记录/法西斯报刊/社会党与工会报刊/外国外交与观察者；工人/农民/妇女/南方多经研究重构。
+- **composite_note**: 罗马进军/国王授权/PNF/工会/工业家/地主主干据档案与报刊；黑衫军与行动队地方行动、暴力程度与内部派别多为复合；登记数为估算。
+- **evidence**（1 项）
+
+## 1922.10 罗马进军/国王授权墨索里尼组阁
+- **statement**: 1922.10 罗马进军/国王授权墨索里尼组阁
+- **evidence_status**: attested
+- **source_refs**: Gazzetta Ufficiale 1922；Atti parlamentari 1922
+- **disputes**（1 项）
+
+## “进军”规模与国王/军方角色争议；PNF 议会基础薄弱与群众支持度并写。
+- **note**: “进军”规模与国王/军方角色争议；PNF 议会基础薄弱与群众支持度并写。
+
+## 史料性质（真实/复合）
+- **type**: composite
+- **reason**: 主干事件有据；地方暴力与派系为复合
+- **attested_part**: 罗马进军/授权/PNF/工业家/工会
+- **composite_part**: 黑衫军地方行动/派系数/支持度估算
+- **source_confidence**: medium
+- **sensitivity**: 政治暴力/镇压/歧视默认简略可切、不设“无”；不奖惩苦难、不设总分/善良分/统一胜利/排名。
+- **violence_grade**: moderate
+
+## 名称
+- **endonym**: Regno d'Italia
+- **exonyms**: Kingdom of Italy；意大利王国
+- **period**: 1861—1946（1922 起始）
+
+## 史料性质（真实/复合）
+- **type**: composite
+- **reason**: 主干有据；派系与支持度为复合
+- **attested_part**: 国王/议会/PNF/工业家/工会
+- **composite_part**: 黑衫军行动/地方派系/支持度估算
+- **real_name_status**: attested
+- **composite_provenance**: 王国王朝/议会/政党/工会为真实名称；行动队/黑衫军地方组织为复合。
+- **basis**: earth-historical
+- **fictionalization_note**: 不虚构领袖/政党；不把地方暴力细节作为玩法；不写民族本质。
+- **internal_differences**: PNF 内激进派/妥协派/地方头目分歧；工业家/地主/教会诉求不一；工人/农民/社会党/共产党/工会路线分歧
+- **conflicts**: 议会/国王与法西斯强化的张力；工人/农民与工厂主/地主的冲突；南方土地运动/退伍兵
+- **currents_by_era**（3 项）
+
+## 各时代思潮
+- **era**: EXT20/X1922（起始）
+- **note**: 法西斯民族主义：入口条件为真。
+
+## 各时代思潮
+- **era**: EXT20/X1922（起始）
+- **note**: 自由宪政：入口条件为真。
+
+## 各时代思潮
+- **era**: EXT20/X1922（起始）
+- **note**: 工人社会变革：入口条件为真。
+- **sources**（5 项）
+
+## Gazzetta Ufficiale del Regno d'Italia (1922)
+- **label**: Gazzetta Ufficiale del Regno d'Italia (1922)
+- **type**: primary
+- **note**: 法令/任命/选举法
+
+## Atti Parlamentari (1922)
+- **label**: Atti Parlamentari (1922)
+- **type**: primary
+- **note**: 议会记录
+
+## De Felice 1966
+- **label**: De Felice 1966
+- **type**: secondary
+- **note**: 法西斯运动研究
+
+## Lyttelton 1973
+- **label**: Lyttelton 1973
+- **type**: secondary
+- **note**: 自由国家与法西斯
+
+## Salvemini 1922
+- **label**: Salvemini 1922
+- **type**: primary
+- **note**: 同时代观察
+- **evidence**（1 项）
+
+## 1922.10 罗马进军/国王授权墨索里尼
+- **statement**: 1922.10 罗马进军/国王授权墨索里尼
+- **evidence_status**: attested
+- **source_refs**: Gazzetta Ufficiale 1922；Atti Parlamentari 1922
+- **disputes**（1 项）
+
+## 国王/军方为何授权、进军规模及群众支持度争议。
+- **note**: 国王/军方为何授权、进军规模及群众支持度争议。
+- **source_confidence**: medium
+- **recorded_by**（1 项）
+
+## 记载者
+- **who**: 档案/报刊/外国观察者与研究者
+- **perspective**: 混合：官方/自由派/法西斯/左翼/外国观察
+- **silences**（1 项）
+
+## 沉默与缺席
+- **who**: 工人/农民/妇女/南方贫民
+- **what**: 自述与生活经验少见于官方档案
+- **why**: 识字/审查/记录者立场
+- **evidence_status**: inferred
+- **recorded_by**: 研究者
+- **perspective**: 地方与下层经验需重构
+- **silences_note**: 官方档案/报刊/研究者重构为主，下层自述少。
+- **must_not_collapse**: 意大利社会非单一：PNF/自由党/教会/工业家/地主/工人/农民/妇女各有能动性；1922 授权≠完整极权国家已建成；不写“意大利人天性法西斯/无能”
+- **key_debates**: 授权是妥协还是自主选择；暴力对政治动员的作用与限度；1922 与 1925 后一党化的连续性
+- **sensitivity_notes**: 暴力/镇压只作背景与条件、默认简略可切；不设总分/善良分/统一胜利/排名
+- **avoid_list**: 必然法西斯；意大利人天性/无能；1945/完整极权国家已建成；单一行动者
+
+## 墨索里尼/国家法西斯党（PNF）/黑衫军
+- **name**: 墨索里尼/国家法西斯党（PNF）/黑衫军
+- **archetype**: ruling_coalition
+
+### position
+- **identity**: 首相/党魁/黑衫军
+- **org**: PNF/Fasci di combattimento
+- **resources**: 黑衫军/行动队动员；1922.10 后首相与内政/警务资源；《意大利人民报》；工业家/地主资助（条件性）
+
+### organization
+- **type**: party/militia
+- **reach**: 全国/地方小队
+- **note**: 地方头目自主性强（ras）
+- **channels**: 报刊/集会/黑衫军游行；内阁/警务/地方行政
+- **exit_options**: 与国王/保守派妥协；被议会/军方抛弃（条件性）
+- **venues**: 众议院/奎里纳尔宫/罗马/米兰
+- **demands**: 秩序/反罢工/强国家；领土与民族扩张；大选与选举法改革
+- **red_lines**: 反对议会/国王罢免（条件性）；反对左翼政府
+- **posture**: 主动集权/同时妥协
+- **alliances**: 工业家/地主/保守派/国王/军方（条件性）
+- **rivals**: 社会党/共产党/总工会/自由党/人民党
+- **evidence**（1 项）
+
+### ev.italy.mussolini
+- **statement**: 1922 组阁与党内/地方头目关系
+- **evidence_status**: attested
+- **source_refs**: Gazzetta Ufficiale 1922；De Felice 1966
+
+## 国王/自由党/参议院/军方/官僚
+- **name**: 国王/自由党/参议院/军方/官僚
+- **archetype**: intermediary_executor
+
+### position
+- **identity**: 旧宪制精英
+- **org**: 王权/参议院/王家卫队
+- **resources**: 任免首相/解散众议院
+
+### organization
+- **type**: monarchy/army/bureaucracy
+- **reach**: 中央—地方
+- **channels**: 国王/内阁/参议院/军方；选举/地方长官
+- **exit_options**: 另组内阁/军管（条件性）
+- **venues**: 奎里纳尔宫/参议院/众议院
+- **demands**: 秩序/反左/宪制延续（条件性）
+- **red_lines**: 国王权威/军方忠诚；私有财产/教会（条件性）
+- **posture**: 容忍法西斯以压左翼（条件性）
+- **alliances**: 法西斯/工业家/教会（条件性）
+- **rivals**: 社会党/共产党/总工会/激进派
+- **evidence**（1 项）
+
+### ev.italy.crown
+- **statement**: 国王授权/军方态度
+- **evidence_status**: attested
+- **source_refs**: Atti Parlamentari 1922；Lyttelton 1973
+
+## 工人/农民/退伍兵/社会党/总工会/妇女
+- **name**: 工人/农民/退伍兵/社会党/总工会/妇女
+- **archetype**: subordinated_excluded
+
+### position
+- **identity**: 工厂工人/佃农/小农/退伍兵/妇女
+- **org**: PSI/PCdI/CGdL/人民党/合作社
+- **resources**: 工会/罢工/合作社/选票；地方网络
+
+### organization
+- **type**: unions/parties/cooperatives
+- **reach**: 城市工厂/农业区/南方
+- **channels**: 罢工/占领工厂/集会/报刊；议会/地方选举
+- **exit_options**: 妥协/沉默/移民/抗议（条件性）
+- **venues**: 工厂/工会会所/市政府/罗马
+- **demands**: 工资/工时/结社；土地/减租；反黑衫军暴力
+- **red_lines**: 工会/罢工权（条件性）；土地/工资底线（条件性）
+- **posture**: 抵抗与分裂并存
+- **alliances**: 社会党/共产党/总工会/人民党（条件性）
+- **rivals**: 法西斯/工业家/地主
+- **evidence**（1 项）
+
+### ev.italy.workers
+- **statement**: 罢工/占领工厂/农民运动与遭镇压
+- **evidence_status**: attested
+- **source_refs**: Salvemini 1922；Tasca 1938
+
+## 工业家联合会/银行/农业地主/教会
+- **name**: 工业家联合会/银行/农业地主/教会
+- **archetype**: producer
+
+### position
+- **identity**: 工厂主/地主/教会
+- **org**: Confindustria/银行/地主协会/天主教网络
+- **resources**: 工厂/土地/资本/信贷/教会网络
+
+### organization
+- **type**: trade associations/church
+- **reach**: 北方工业/波河平原/南方
+- **channels**: 资助/报刊/议会/地方秩序
+- **exit_options**: 与左翼谈判（条件性）
+- **venues**: 工厂/庄园/工业家联合会/梵蒂冈
+- **demands**: 工厂秩序/反罢工/低工资/土地产权
+- **red_lines**: 私有财产/管理权；反暴力秩序（条件性）
+- **posture**: 资助法西斯以压工人（条件性）
+- **alliances**: 法西斯/保守派/国王（条件性）
+- **rivals**: 总工会/社会党/共产党/农民运动
+- **evidence**（1 项）
+
+### ev.italy.industry
+- **statement**: 工业家资助法西斯与工厂冲突
+- **evidence_status**: attested
+- **source_refs**: De Felice 1966；Salvemini 1922
+- **relations**（2 项）
+
+## 妥协与授权
+- **sector**: 政治/国家权力
+- **type**: 妥协与授权
+
+### fields
+- **possession_control**: 国王/议会仍掌任免/立法（条件性）
+- **labor_coercion_consent**: 黑衫军施压换取容忍
+- **surplus_extraction**: 税收/预算
+- **exchange_credit_redistribution**: 工业/军费订单
+- **membership_exit**: 党内/议会退场（条件性）
+- **legitimation_opposition**: 反议会动员/选举合法性
+- **terms**: 国王授权组阁；议会容忍（条件性）；政策交换：秩序/经济
+
+### predominance
+- **status**: 过渡期/不稳定
+- **basis**: PNF 仅 35 席；靠施压与国王授权
+
+### coexistence
+- **mode**: 相互支撑
+- **reversal_paths**: 国王/军方转回自由派（条件性）；党内激进化
+- **recent_changes**: 1922.10 罗马进军/授权
+
+### settlement
+- **register**: public_order
+
+#### rates
+- **extraction**: 2
+- **incentive**: 2
+- **coercion**: 4
+- **note**: 授权与秩序维护以镇压工人换取（条件性）。
+- **sources**（1 项）
+
+### Atti Parlamentari 1922
+- **label**: Atti Parlamentari 1922
+- **note**: 议会记录
+
+## 广主—工人/农民
+- **sector**: 劳动/土地/强制
+- **type**: 广主—工人/农民
+
+### fields
+- **possession_control**: 工厂/土地归工厂主/地主
+- **labor_coercion_consent**: 工资/工时/暴力威胁/契约（条件性）
+- **surplus_extraction**: 地租/利润
+- **exchange_credit_redistribution**: 工资/信贷/救济
+- **membership_exit**: 迁移/移民/解雇
+- **legitimation_opposition**: 罢工/工会/地方抗议
+- **terms**: 工资/工时；地租/分成；黑衫军行动队（条件性）
+
+### predominance
+- **status**: 工厂主/地主占优；工人反制
+- **basis**: 财产/国家容忍/黑衫军
+
+### coexistence
+- **mode**: 条件性支撑
+- **reversal_paths**: 总罢工/土地运动（条件性）；政府调解
+- **recent_changes**: 1920 占领工厂后工会增强（背景）；1922 黑衫军行动增多
+- **sources**（2 项）
+
+### Salvemini 1922
+- **label**: Salvemini 1922
+- **note**: 同时代观察
+
+### Tasca 1938
+- **label**: Tasca 1938
+- **note**: 工会/法西斯
+- **institutions**（1 项）
+
+## 1848 宪法秩序与 1922 授权
+- **type**: 宪制/代表机构
+- **carrier**: 国王/内阁/参议院/众议院
+- **rules**: 国王任免首相/解散众议院；议会立法/预算；1923 选举法（条件性）
+- **resources**: 王权/行政/军警
+- **evidence**（1 项）
+
+### ev.italy.statuto
+- **statement**: 1848 宪法秩序与 1922 授权
+- **evidence_status**: attested
+- **source_refs**: Atti Parlamentari 1922；Lyttelton 1973
+
+### lifecycle
+- **capture**（1 项）
+
+#### capture
+- **who_benefits**: 法西斯/政府
+- **who_bears**: 议会/左翼/少数派
+- **evidence**: 1923 选举法/紧急权力
+- **consequence**: 议会边缘化（条件性）
+- **co_optation**（1 项）
+
+#### co_optation
+- **who_benefits**: 保守派/工业家
+- **who_bears**: 工人/农民
+- **evidence**: 授权组阁
+- **consequence**: 旧精英与新政权共存
+- **reinterpretation**（1 项）
+
+#### reinterpretation
+- **who_benefits**: PNF
+- **who_bears**: 议会/政党
+- **evidence**: 法西斯报刊
+- **consequence**: 宪制被重新解释
+- **corruption**（1 项）
+
+#### corruption
+- **who_benefits**: 地方头目/资助者
+- **who_bears**: 选民/反对派
+- **evidence**: 地方报告
+- **consequence**: 选举/地方秩序受侵蚀
+- **venues**（1 项）
+
+## 罗马/奎里纳尔宫/众议院
+- **name**: 罗马/奎里纳尔宫/众议院
+- **who_enters**: 国王/首相/内阁/议员；政党/工会/报刊（旁听/请愿，条件性）
+- **procedure**: 国王任免与磋商；议会辩论/信任投票；内阁法令（条件性）
+- **veto_points**: 国王/军方；参议院/众议院；教皇/教会（条件性）
+- **scope**: 全国宪制与政策
+
+### records_leakage
+- **records**: 国会/官方公报记录
+- **leakage**: 报刊/泄露/回忆录（条件性）
+- **evidence**（1 项）
+
+### ev.italy.rome
+- **statement**: 罗马政治中心
+- **evidence_status**: attested
+- **source_refs**: Atti Parlamentari 1922
+- **traditions**（2 项）
+
+## Statuto Albertino
+- **local_name**: Statuto Albertino
+- **category**: law
+
+### provenance
+- **period**: 1848—1922
+- **year_start**: 1848
+- **year_end**: 1922
+
+### texts
+- **oral**: 议会辩论/宪制惯例
+- **written**: Statuto Albertino (1848)
+- **symbols**: 王冠/议会/三色旗
+- **carriers**: 国王/议会/自由党/报刊/学校
+- **status**: 在行但受挑战
+- **reinterpretation_evidence**: 1922 授权/紧急权力（条件性）
+- **sources**（1 项）
+
+### Statuto Albertino 1848
+- **label**: Statuto Albertino 1848
+- **note**: 宪法文本
+- **misreadings**: 把宪制视为稳定不变
+
+### reachability
+- **rarity**: common
+- **basis**: 官方/教育/报刊
+
+## Nazionalismo e sindacalismo di guerra
+- **local_name**: Nazionalismo e sindacalismo di guerra
+- **category**: philosophy
+
+### provenance
+- **period**: 1900s—1922
+- **year_start**: 1900
+- **year_end**: 1922
+
+### texts
+- **oral**: 集会/演说/战时宣传
+- **written**: 《意大利人民报》/未来主义/民族主义刊物
+- **symbols**: 束棒/黑衫/国旗
+- **carriers**: 退伍兵/学生/小资产阶级/前线者
+- **status**: 增长/分裂
+- **reinterpretation_evidence**: 1919 阜姆/1922 罗马进军（条件性）
+- **sources**（2 项）
+
+### Il Popolo d'Italia 1919—1922
+- **label**: Il Popolo d'Italia 1919—1922
+- **note**: 报刊
+
+### Gentile 1922
+- **label**: Gentile 1922
+- **note**: 同时代阐释
+- **misreadings**: 等同纳粹/德意志法西斯（后出）
+
+### reachability
+- **rarity**: common
+- **basis**: 报刊/退伍兵/学生
+- **currents**（3 项）
+
+## 工业家/地主/保守派/国王/军方（条件性）
+
+### context
+- **era**: EXT20
+- **year**: 1922
+- **carriers**: PNF/黑衫军/退伍兵/学生/小资产阶级
+- **local_name**: Fascismo nazionale
+- **gloss**: 法西斯民族主义：以强国家/秩序/民族复兴取代议会妥协，反罢工/反左翼；1922 以施压与授权入阁。
+
+### claims
+- **authority**: 强国家/领袖/国王授权（条件性）
+- **obligation**: 服从国家/民族（条件性）
+- **wealth_labor**: 生产秩序/反罢工/低工资（条件性）
+- **family_gender**: 传统家庭/妇女母性角色
+- **sacred_ritual**: 国家祭典/战争纪念
+- **membership**: 党员/黑衫军/民族共同体
+
+### derived_from
+- **text_refs**: 《意大利人民报》
+- **carriers**: PNF/黑衫军/退伍兵/学生/小资产阶级
+- **organizations**: PNF/行动队/法西斯工会
+- **channels**: 报刊/集会/游行/暴力行动（条件性）
+- **patrons**: 工业家/地主/部分军方（条件性）
+- **actions**: 反罢工/行动队袭击（条件性）；争取议会席位/与保守派妥协；选举法改革（条件性）
+- **texts_slogans**: A noi!；Credere, obbedire, combattere；Eja, eja, alalà!
+
+### stance_to
+- **relation**: 支持议会妥协（条件性）/推动强制
+- **goal**: 支持强国家/秩序
+- **allies**（1 项）
+
+### 工业家/地主/保守派/国王/军方（条件性）
+- **name**: 工业家/地主/保守派/国王/军方（条件性）
+- **opponents**（1 项）
+
+### 社会党/共产党/总工会/人民党
+- **name**: 社会党/共产党/总工会/人民党
+- **repression**（1 项）
+
+### repression
+- **note**: 黑衫军/行动队暴力（条件性、简略可切）
+- **co_optation**（1 项）
+
+### co_optation
+- **note**: 与国王/保守派/工业家交换（条件性）
+- **factions**（1 项）
+
+### 激进派/妥协派/地方头目
+- **name**: 激进派/妥协派/地方头目
+- **recent_evidence**: 1922.10 罗马进军/授权；1922 反罢工行动
+- **status**: active
+- **sources**（2 项）
+
+### Il Popolo d'Italia 1922
+- **label**: Il Popolo d'Italia 1922
+- **note**: 法西斯报刊
+
+### De Felice 1966
+- **label**: De Felice 1966
+- **note**: 研究
+
+### reachability
+- **rarity**: common
+- **basis**: 报刊/集会/退伍兵网络
+
+## 法西斯/工业家/教会（条件性）
+
+### context
+- **era**: EXT20
+- **year**: 1922
+- **carriers**: 自由党/国王/参议院/军方/报刊
+- **local_name**: Liberalismo costituzionale
+- **gloss**: 自由宪政：以国王/议会/宪制与秩序反左，容忍法西斯以维持旧秩序（条件性）。
+
+### claims
+- **authority**: 国王/议会/宪制
+- **obligation**: 法治/财产/秩序
+- **wealth_labor**: 自由市场/工业利益/反罢工（条件性）
+- **family_gender**: 家庭/女性从属（条件性）
+- **sacred_ritual**: 教会/传统（条件性）
+- **membership**: 公民/有产者/纳税者（有限）
+
+### derived_from
+- **text_refs**: Statuto Albertino；议会记录
+- **carriers**: 自由党/国王/参议院/军方/报刊
+- **organizations**: 自由党/保守派/工业家联合会
+- **channels**: 议会/内阁/报刊/地方长官
+- **patrons**: 工业家/地主/银行
+- **actions**: 容忍法西斯以压左翼；维持秩序/财政
+- **texts_slogans**: Ordine e libertà；Difesa dello Stato
+
+### stance_to
+- **relation**: 维持议会妥协（条件性）
+- **goal**: 秩序/反左
+- **allies**（1 项）
+
+### 法西斯/工业家/教会（条件性）
+- **name**: 法西斯/工业家/教会（条件性）
+- **opponents**（1 项）
+
+### 社会党/共产党/总工会
+- **name**: 社会党/共产党/总工会
+- **repression**（1 项）
+
+### repression
+- **note**: 警力/军警镇压罢工（条件性）
+- **co_optation**（1 项）
+
+### co_optation
+- **note**: 与法西斯交换授权（条件性）
+- **factions**（1 项）
+
+### 保守派/进步自由派
+- **name**: 保守派/进步自由派
+- **recent_evidence**: 1922 国王授权；议会容忍
+- **status**: active
+- **sources**（2 项）
+
+### Atti Parlamentari 1922
+- **label**: Atti Parlamentari 1922
+- **note**: 议会记录
+
+### Lyttelton 1973
+- **label**: Lyttelton 1973
+- **note**: 研究
+
+### reachability
+- **rarity**: common
+- **basis**: 议会/报刊/教育
+
+## 社会党/共产党/总工会/人民党（条件性）
+
+### context
+- **era**: EXT20
+- **year**: 1922
+- **carriers**: 工人/农民/社会党/共产党/总工会/合作社
+- **local_name**: Socialismo operaio
+- **gloss**: 工人社会变革：以工会/罢工/土地与议会行动争取工资/工时/土地，反法西斯暴力。
+
+### claims
+- **authority**: 工人委员会/工会/议会
+- **obligation**: 团结/反暴力
+- **wealth_labor**: 工资/工时/土地/合作社
+- **family_gender**: 妇女劳动/家庭（条件性）
+- **sacred_ritual**: 世俗/反教权（条件性）
+- **membership**: 工人/农民/工会成员
+
+### derived_from
+- **text_refs**: Avanti!；工会报刊
+- **carriers**: 工人/农民/社会党/共产党/总工会/合作社
+- **organizations**: PSI/PCdI/CGdL
+- **channels**: 罢工/集会/报刊/议会/地方
+- **patrons**: 合作社/工会会费/工人小额捐助
+- **actions**: 罢工/占领工厂（背景）；反法西斯行动（条件性）
+- **texts_slogans**: Avanti!；Terra e libertà
+
+### stance_to
+- **relation**: 反对议会妥协/抵抗
+- **goal**: 工资/土地/反暴力
+- **policy**: 反对紧急权力
+- **allies**（1 项）
+
+### 社会党/共产党/总工会/人民党（条件性）
+- **name**: 社会党/共产党/总工会/人民党（条件性）
+- **opponents**（1 项）
+
+### 法西斯/工业家/地主
+- **name**: 法西斯/工业家/地主
+- **repression**（1 项）
+
+### repression
+- **note**: 遭黑衫军/行动队与警力镇压（条件性、简略可切）
+- **co_optation**（1 项）
+
+### co_optation
+- **note**: 部分工会被吸纳（条件性）
+- **factions**（1 项）
+
+### 改良派/最高纲领派/共产党/工会
+- **name**: 改良派/最高纲领派/共产党/工会
+- **recent_evidence**: 1922 罢工与遭镇压；工会/罢工权受威胁
+- **status**: active
+- **sources**（2 项）
+
+### Avanti! 1922
+- **label**: Avanti! 1922
+- **note**: 社会党报刊
+
+### Tasca 1938
+- **label**: Tasca 1938
+- **note**: 研究
+
+### reachability
+- **rarity**: common
+- **basis**: 工会/工厂/报刊
+- **programs**（2 项）
+
+## Stato fascista
+- **emic_name**: Stato fascista
+- **gloss**: 法西斯国家：以强国家/秩序/民族复兴取代议会妥协，反罢工、扩权；1922 靠授权而非议会多数。
+- **diagnosis**: 议会妥协/罢工/左翼被视作国家衰败；需强国家/民族统一。
+- **claims**: 强国家/秩序；反罢工/工会改造；民族扩张/领土
+- **goals**（1 项）
+
+### goals
+- **claim**: 稳定政府/扩大权力
+- **note**: 先求议会容忍与国王授权
+- **means**（1 项）
+
+### means
+- **means**: 紧急权力/选举法/行动队施压（条件性）
+- **note**: 强制与妥协并存
+- **timetable**: 1922 组阁—1923 选举法（条件性）—1924 事件（条件性）
+- **supporters**: PNF/黑衫军/退伍兵/小资产阶级
+- **bearers**: 党员/行动队/地方小队
+- **organizations**: PNF/行动队/法西斯工会
+- **patrons**: 工业家/地主（条件性）
+- **beneficiaries**: 工业家/地主/小资产阶级/党官僚（条件性）
+- **burden_bearers**: 工人/农民/左翼/妇女/少数派
+- **opponents**: 社会党/共产党/总工会/人民党
+- **rivals**: 自由党/保守派/军方
+
+### ev.italy.program
+- **statement**: PNF 纲领/组阁
+- **evidence_status**: attested
+- **source_refs**: Il Popolo d'Italia 1922；De Felice 1966
+- **status**: organized
+
+### provenance
+- **period**: 1919—1922
+- **year_start**: 1919
+- **year_end**: 1922
+
+## Difesa dello Stato liberale
+- **emic_name**: Difesa dello Stato liberale
+- **gloss**: 捍卫自由国家：以秩序/反左与既有宪制为名，容忍法西斯组阁换取稳定。
+- **diagnosis**: 议会内斗/罢工被视作宪制危机；需秩序/反左。
+- **claims**: 宪制延续（条件性）；秩序/反左；财产/市场/工业利益
+- **goals**（1 项）
+
+### goals
+- **claim**: 以有限改革/压制稳定秩序
+- **note**: 容忍法西斯以保守方式维护旧秩序
+- **means**（1 项）
+
+### means
+- **means**: 国王授权/议会容忍/警力
+- **note**: 条件性、非稳定
+- **timetable**: 1922 授权—1923 选举法（条件性）
+- **supporters**: 国王/自由党/参议院/军方/工业家
+- **bearers**: 王权/军方/官僚
+- **organizations**: 自由党/保守派/工业家联合会
+- **patrons**: 工业家/银行/地主
+- **beneficiaries**: 工业家/地主/有产者/旧精英（条件性）
+- **burden_bearers**: 工人/农民/左翼/妇女
+- **opponents**: 社会党/共产党/总工会
+- **rivals**: 法西斯激进派/人民党/共产党
+
+### ev.italy.liberal
+- **statement**: 自由党/国王容忍法西斯
+- **evidence_status**: attested
+- **source_refs**: Atti Parlamentari 1922；Lyttelton 1973
+- **status**: organized
+
+### provenance
+- **period**: 1919—1922
+- **year_start**: 1919
+- **year_end**: 1922
+- **goalClusters**（1 项）
+
+## 以国家权威与秩序重建取代议会妥协，恢复生产秩序并推进民族/领土要求。
+- **claims**（1 项）
+
+### claims
+- **statement**: 以国家权威与秩序重建取代议会妥协，恢复生产秩序并推进民族/领土要求。
+
+#### genealogy
+- **coalition_interests**: 工业家/地主求工厂秩序与低工资；国王/自由党求反左稳定；PNF 求权力与扩张
+- **dependencies**: 国王授权/议会容忍；工业家/地主资助
+- **external_pressures**: 战后领土/赔款/民族问题；协约国/国际体系
+- **historical_commitments**: 宪制/私有财产/教会
+- **path_dependencies**: 罗马进军/授权
+- **supporters**: PNF/黑衫军/退伍兵；工业家/地主；国王/自由党/军方（条件性）
+- **payers**: 工人/农民/纳税人；左翼/妇女/少数派
+- **opponents**: 社会党/共产党/总工会；自由派/教会（条件性）
+- **promise**: 秩序/生产/民族复兴；以妥协换取稳定（条件性）。
+- **criteria**（2 项）
+
+#### criteria
+- **criterion**: 政府稳定与议会容忍
+- **evidence**: 内阁/议会记录
+
+#### criteria
+- **criterion**: 劳工秩序
+- **evidence**: 内政/工会报告
+- **horizon**: 1922—1926
+- **tensions**: 强制与议会容忍的张力；工业家/地主利益与农民土地要求；党内激进派与妥协派
+- **reinterpretation_options**（1 项）
+
+#### reinterpretation_options
+- **option**: 转向一党化（条件性）
+- **note**: 1924 后
+- **deviation_cost**: 若失去国王/保守派/工业家支持则政府易倒；若过度镇压则社会冲突加剧（条件性）。
+- **evidence**（1 项）
+
+#### ev.italy.goal
+- **statement**: PNF/自由党/工业家的秩序/复兴话语
+- **evidence_status**: attested
+- **source_refs**: Il Popolo d'Italia 1922；Atti Parlamentari 1922
+- **policyTemplates**（3 项）
+
+## Statuto Albertino（1848 宪制秩序）
+- **domain**: foreign
+- **name**: Statuto Albertino（1848 宪制秩序）
+- **vetoes**: 国王/军方（条件性）
+- **clauses**: 国王任免首相；议会立法/预算；宪制在行（受挑战）
+
+### payments
+- **who_pays**: 纳税人
+- **who_benefits**: 有产者/工业家/地主（条件性）
+- **unaccounted**: 工人/农民/妇女/南方
+- **delays**（1 项）
+
+### delays
+- **years**: 0
+- **note**: 既存秩序
+- **distortion_directions**: 被紧急权力/选举法侵蚀（条件性）
+- **if_no_action**: 旧宪制继续但权威流失（条件性）。
+- **reversibility**: 条件性可逆
+- **variants**: 议会容忍/国王主导
+- **cross_context_examples**（1 项）
+
+### cross_context_examples
+- **context**: 自由意大利/1922
+- **outcome**: 宪制受挑战
+- **outcome_class**: conditional
+- **sources**: Lyttelton 1973
+
+### Statuto Albertino 1848
+- **label**: Statuto Albertino 1848
+- **note**: 宪法文本
+
+### Atti Parlamentari 1922
+- **label**: Atti Parlamentari 1922
+- **note**: 议会记录
+
+## Legge dei pieni poteri（紧急行政授权）
+- **domain**: foreign
+- **name**: Legge dei pieni poteri（紧急行政授权）
+- **vetoes**: 国王/参议院/议会（条件性）
+- **clauses**: 紧急行政授权/反罢工；扩编黑衫军/法西斯工会（条件性）；选举法改革（条件性）
+
+### payments
+- **who_pays**: 工人/农民/纳税人
+- **who_benefits**: PNF/工业家/地主（条件性）
+- **unaccounted**: 左翼/妇女/少数派/南方
+- **delays**（1 项）
+
+### delays
+- **years**: 0
+- **note**: 授权后即可推行
+- **distortion_directions**: 地方头目/行动队自行扩张（条件性）；与国王/保守派摩擦
+- **if_no_action**: 仅按旧宪制执政，PNF 议会基础薄弱（条件性）。
+- **reversibility**: 条件性可逆（靠国王/军方）
+- **variants**: 议会授权/国王主导
+- **cross_context_examples**（1 项）
+
+### cross_context_examples
+- **context**: 意大利1922—1923
+- **outcome**: 紧急权力/反罢工
+- **outcome_class**: contested
+- **sources**: De Felice 1966
+
+### Gazzetta Ufficiale 1922
+- **label**: Gazzetta Ufficiale 1922
+- **note**: 法令
+
+### Lyttelton 1973
+- **label**: Lyttelton 1973
+- **note**: 研究
+
+## Accordi economici nazionali（生产秩序与和解）
+- **domain**: labour
+- **name**: Accordi economici nazionali（生产秩序与和解）
+- **vetoes**: 总工会/社会党（条件性）；党内激进派（条件性）
+- **clauses**: 工厂秩序/反罢工；工资/工时协调（条件性）；土地/地租调整（条件性）
+
+### payments
+- **who_pays**: 工人/农民/消费者
+- **who_benefits**: 工业家/地主/有产者（条件性）
+- **unaccounted**: 妇女/农业工人/南方佃农/左翼
+- **delays**（1 项）
+
+### delays
+- **years**: 0
+- **note**: 和解需可行条件
+- **distortion_directions**: 工资压制/地方实施不一（条件性）
+- **if_no_action**: 罢工/工厂冲突继续，资方与法西斯更靠拢（条件性）。
+- **reversibility**: 条件性
+- **variants**: 劳资和解/强制压工资
+- **cross_context_examples**（1 项）
+
+### cross_context_examples
+- **context**: 意大利1922—1926
+- **outcome**: 生产秩序/低工资
+- **outcome_class**: contested
+- **sources**: Tasca 1938；De Felice 1966
+
+### Tasca 1938
+- **label**: Tasca 1938
+- **note**: 工会/法西斯
+
+### De Felice 1966
+- **label**: De Felice 1966
+- **note**: 研究
+- **policies**（1 项）
+
+## 国王—首相授权/议会容忍
+- **type**: 国王—首相授权/议会容忍
+- **terms**: 国王授权组阁；法西斯维持秩序/不触动王权；议会容忍（条件性）。
+- **status**: active
+
+### consequence
+- **note**: 若王权/保守派撤回容忍，则政府易倒（条件性）。
+- **evidence_refs**: Gazzetta Ufficiale 1922；Lyttelton 1973
+- **outcomes**（1 项）
+
+## 墨索里尼/PNF 领导层
+- **who_orders**（1 项）
+
+### 墨索里尼/PNF 领导层
+- **name**: 墨索里尼/PNF 领导层
+- **who_executes**（2 项）
+
+### 黑衫军/行动队/地方头目
+- **name**: 黑衫军/行动队/地方头目
+
+### 国王/军方（授权）
+- **name**: 国王/军方（授权）
+- **who_bears**（3 项）
+
+### 工人/农民/左翼
+- **name**: 工人/农民/左翼
+
+### 妇女/南方贫民/少数派
+- **name**: 妇女/南方贫民/少数派
+
+### 自由党/人民党（条件性）
+- **name**: 自由党/人民党（条件性）
+- **harms**: 罢工被压制/工资受损（条件性）；行动队暴力/地方恐吓（条件性、简略可切）；左翼/工会/报刊受威胁（条件性）
+
+### magnitude
+- **basis**: 授权组阁与街头施压；暴力程度与范围有争议、地方差异大
+- **distribution**: PNF/工业家/地主/保守派条件性得利；工人/农民/左翼/妇女承担代价。
+- **text_concise**: 1922.10 罗马进军/国王授权组阁；PNF 以施压与容忍上位；工人/农民/左翼/妇女承担代价；评价争议。
+- **text_explicit**: 1922.10 黑衫军动员/罗马进军后国王授权墨索里尼组阁；PNF 仅 35 席但获内政/警务与保守派容忍；工业家/地主/旧精英条件性得利；工人/农民/左翼/妇女/南方贫民承担罢工受制、工资受损、行动队暴力与恐吓（条件性、细节简略可切）；评价争议；不是“意大利人天性法西斯/必然极权/单一行动者”。
+- **sources**（2 项）
+
+### Gazzetta Ufficiale 1922
+- **label**: Gazzetta Ufficiale 1922
+- **note**: 任命
+
+### De Felice 1966
+- **label**: De Felice 1966
+- **note**: 研究
+- **contestation**（1 项）
+
+### contestation
+- **note**: “进军”规模/国王角色/群众支持度争议
+
+### memory
+- **note**: 法西斯自称“revolution”；其后反法西斯记忆不同
+
+### accounting
+- **counted**: 内阁/议会席位；工会/罢工数据
+- **uncounted**: 行动队暴力受害者（地方记录不全）；妇女/南方贫民/少数派
+- **facts**（3 项）
+
+## 1922.10 罗马进军/国王授权墨索里尼组阁，PNF 进入政府。
+- **domain**: 政治
+- **aspect**: 合
+- **statement**: 1922.10 罗马进军/国王授权墨索里尼组阁，PNF 进入政府。
+- **evidence**: Gazzetta Ufficiale/Atti Parlamentari
+- **carrier**: PNF/国王/军方
+- **constraint**: PNF 议会席位少；依赖国王/保守派容忍
+
+### trend
+- **direction**: improving
+- **evidence**: 内阁/法令
+- **valid_from**: 1922
+- **valid_to**: 1926
+- **sources**（1 项）
+
+### Gazzetta Ufficiale 1922
+- **label**: Gazzetta Ufficiale 1922
+- **note**: 法令
+
+## 自由意大利宪制：国王/参议院/众议院/自由党在行，受挑战但未废。
+- **domain**: 政治
+- **aspect**: 合
+- **statement**: 自由意大利宪制：国王/参议院/众议院/自由党在行，受挑战但未废。
+- **evidence**: Statuto/议会记录
+- **carrier**: 国王/自由党/军方/参议院
+- **constraint**: 议会多数脆弱/地方暴力
+
+### trend
+- **direction**: worsening
+- **evidence**: 选举法/紧急权力
+- **valid_from**: 1861
+- **valid_to**: 1926
+- **sources**（1 项）
+
+### Statuto Albertino 1848
+- **label**: Statuto Albertino 1848
+- **note**: 宪法
+
+## 工人罢工/占领工厂/工会壮大与农民土地运动并存，遭行动队/警力压制（条件性）。
+- **domain**: 社会
+- **aspect**: 人
+- **statement**: 工人罢工/占领工厂/工会壮大与农民土地运动并存，遭行动队/警力压制（条件性）。
+- **evidence**: Salvemini/Tasca
+- **carrier**: 工人/农民/工会
+- **constraint**: 工资/工时/土地冲突
+
+### trend
+- **direction**: worsening
+- **evidence**: 工会/报刊
+- **valid_from**: 1919
+- **valid_to**: 1926
+- **sources**（1 项）
+
+### Tasca 1938
+- **label**: Tasca 1938
+- **note**: 研究
+- **registers**（4 项）
+
+## 条件性、非固定加成。
+- **register**: public_order
+- **value**: 55
+- **unit**: 指数
+- **year**: 1922
+- **basis**: 秩序/国家控制力估算（复合）
+- **note**: 条件性、非固定加成。
+
+## 估算口径，争议大。
+- **register**: fascist_members
+- **value**: 30
+- **unit**: 万人
+- **year**: 1922
+- **basis**: 党员/黑衫军规模估算
+- **note**: 估算口径，争议大。
+
+## 1929 后受冲击。
+- **register**: industrial_output
+- **value**: 100
+- **unit**: 指数
+- **year**: 1922
+- **basis**: 工业生产指数（1922=100，估算）
+- **note**: 1929 后受冲击。
+
+## 1929 后上升。
+- **register**: unemployment
+- **value**: 10
+- **unit**: 万人
+- **year**: 1922
+- **basis**: 失业估算
+- **note**: 1929 后上升。
+- **events**（1 项）
+
+## 1922 罗马进军与国王授权
+- **name**: 1922 罗马进军与国王授权
+- **summary**: 1922.10：黑衫军向罗马动员/施压；国王维托里奥·埃马努埃莱三世授权墨索里尼组阁；PNF 仅 35 席/535；自由党/军方/工业家容忍；工人/农民/左翼承受代价。
+
+### king-authorizes
+- **label**: 国王授权墨索里尼组阁—PNF 以议会容忍/施压入阁
+
+#### effects
+
+#### effects
+
+#### H
+- **who_orders**: 国王/军方/保守派（授权）
+- **who_executes**: PNF/黑衫军/内阁/地方长官
+- **who_bears**: 工人/农民/左翼；妇女/南方贫民/少数派
+- **harms**: 罢工受制/工资受损（条件性）；行动队暴力/地方恐吓（条件性、简略可切）
+- **text_concise**: 1922.10 国王授权组阁；PNF 以施压入阁；工人/农民/左翼承担代价。
+- **text_explicit**: 国王/军方/保守派授权与容忍后墨索里尼组阁；PNF 扩大内政/警务并压制罢工（条件性）；工业家/地主/旧精英条件性得利；工人/农民/左翼/妇女/南方贫民承担代价（条件性、简略可切）；评价争议；不是“必然极权/单一”。
+- **evidence_refs**: Gazzetta Ufficiale 1922；De Felice 1966
+
+### king-resists
+- **label**: 国王/军方拒绝授权—另组内阁或军管（条件性）
+
+#### effects
+
+#### effects
+
+#### H
+- **who_orders**: 国王/军方/自由党
+- **who_executes**: 军方/警力/自由党内阁
+- **who_bears**: 黑衫军/PNF（条件性）；工人/农民/左翼
+- **harms**: 街头对峙/暴力升级（条件性、简略可切）；政治僵局
+- **text_concise**: 拒绝授权：军管/旧内阁；PNF 受挫但街头冲突/暴力风险上升（条件性）。
+- **text_explicit**: 国王/军方拒绝授权并另组内阁或军管：PNF 受挫、黑衫军与警力对峙风险上升（条件性、简略可切）；工人/农民/左翼仍面临镇压；工业家/地主求秩序；评价争议；不是“注定成功/民主必然胜利”。
+- **evidence_refs**: Atti Parlamentari 1922；Lyttelton 1973
+
+### defaultOutcome
+
+#### effects
+
+#### H
+- **who_orders**: 国王/军方/PNF（延宕）
+- **who_executes**: 警力/黑衫军/地方长官
+- **who_bears**: 工人/农民/左翼；妇女/南方贫民
+- **harms**: 僵局/街头冲突（条件性）；罢工受制/暴力（条件性）
+- **text_concise**: 未决：授权延宕，街头压力/暴力与政府重组继续（条件性）。
+- **text_explicit**: 未决：国王迟疑、黑衫军压力与政府重组继续（条件性、简略可切）；工人/农民/左翼/妇女/南方贫民承担代价；工业家/保守派求秩序；评价争议。
+- **evidence_refs**: De Felice 1966
+- **notes**: 真实事件：入口 trigger =true → 首年 advanceYear 触发 pending；暴力/冲突简略可切、不设“无”；不写“意大利人天性法西斯/无能”。
+- **nodes**（1 项）
