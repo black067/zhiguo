@@ -1,0 +1,166 @@
+/* 查阅：信息首页（四方/典章/职官/国史目录）的版式。由信息架构专项维护。
+   只在本页命名空间（.view-browse 与 .browse-*）内落笔，不改全局 .view / .view-head / .btn 等。
+   纸白、墨黑、1px 线；无圆角、阴影、渐变、动效。
+
+   版式：四组各为一行，组名在左轴（h2），条目共用右侧同一套四列列位——
+     四方 / 天下      （1 项）
+     典章 / 国体 方略 文教 科技 （4 项，占满）
+     职官 / 职制 执务  （2 项）
+     国史 / 国史      （1 项）
+   条目数与性质自己写成了行的长短；右缘 1-4-2-1 自然收成阶梯，不做等重卡片。
+   容器 ≤1000px（含 1024 视口）时条目收为两列，组仍单列；≤640 组名移到条目上方；≤440 单列。
+   页脚「国情」是默认收起的细账，不占主视觉。 */
+
+.view-browse {
+  --browse-axis: 96px;
+  --browse-gap: clamp(20px, 3.2vw, 44px);
+  container-type: inline-size;
+  container-name: browse;
+  max-width: 1120px;
+  min-width: 0;
+}
+
+.view-browse .view-head {
+  margin-bottom: 0;
+  padding-bottom: 12px;
+}
+
+.browse-index {
+  margin: 0;
+}
+
+/* 每个组一行：左轴组名 + 右侧条目格。行间细线建立分组节奏。 */
+.browse-group {
+  display: grid;
+  grid-template-columns: var(--browse-axis) minmax(0, 1fr);
+  align-items: start;
+  margin: 0;
+  padding: 26px 0 30px;
+}
+
+.browse-group + .browse-group {
+  border-top: 1px solid var(--line);
+}
+
+.browse-group-title {
+  margin: 0;
+  padding-top: 12px;
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  line-height: 1.4;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+/* 条目区：左侧一条细线把“组名轴”与“条目列”分开，像账册的边栏线。
+   四列列位由所有组共用，所以国体/方略/文教/科技 与 天下/职制/国史 上下对齐。 */
+.browse-entries {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--browse-gap);
+  row-gap: 24px;
+  margin: 0;
+  padding: 0 0 0 var(--browse-gap);
+  border-left: 1px solid var(--line-soft);
+  list-style: none;
+  min-width: 0;
+}
+
+.browse-entry-cell {
+  min-width: 0;
+}
+
+/* 整块可点：名称 + 一句客观说明，别无其他。按内容收宽，焦点框只围住这一条。 */
+.browse-entry {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 0 4px;
+  appearance: none;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.browse-entry-name {
+  font-family: var(--serif);
+  font-size: 27px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.browse-entry-hint {
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.7;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.browse-entry:hover .browse-entry-name,
+.browse-entry:focus-visible .browse-entry-name {
+  color: var(--accent);
+}
+
+.browse-entry:hover .browse-entry-hint,
+.browse-entry:focus-visible .browse-entry-hint {
+  color: var(--ink);
+}
+
+.browse-entry:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+}
+
+/* ------------------------------------------------------------------ 窄容器 */
+
+/* 容器 ≤1000px（1024 视口带外壳 padding 约 968）：条目收为两列，四组仍单列自上而下。 */
+@container browse (max-width: 1000px) {
+  .browse-group {
+    padding: 22px 0 26px;
+  }
+
+  .browse-entries {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 20px;
+  }
+}
+
+/* 更窄：组名移到条目上方，去掉边栏线与左侧留线。 */
+@container browse (max-width: 640px) {
+  .browse-group {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 14px;
+    padding: 20px 0 24px;
+  }
+
+  .browse-group-title {
+    padding-top: 0;
+  }
+
+  .browse-entries {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+/* 最窄：条目单列，名称与说明仍是一个整体。 */
+@container browse (max-width: 440px) {
+  .browse-entries {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 22px;
+  }
+}

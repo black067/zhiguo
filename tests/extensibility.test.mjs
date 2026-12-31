@@ -6,7 +6,7 @@ import {
 import { conditionsChecklist, registerCondition } from '../src/systems/conditions.js';
 import { createInitialState } from '../src/systems/state.js';
 import { TURN_PIPELINE, registerTurnStep } from '../src/systems/turn.js';
-import { deserializeGame, serializeGame, registerSaveMigration } from '../src/systems/save.js';
+import { deserializeGame, serializeGame, registerSaveMigration, SAVE_VERSION } from '../src/systems/save.js';
 
 test('新增数值效果无需改聚合器', () => {
   registerNumericEffect('__testBonus');
@@ -59,7 +59,10 @@ test('新增存档版本可注册迁移函数', () => {
   const legacy = JSON.parse(serializeGame(game));
   legacy.version = 0;
   const loaded = deserializeGame(JSON.stringify(legacy));
-  assert.equal(loaded.version, 1);
+  // 0 → 1（本测试注册）之后还要接着走 1 → 2 → 3 的内置迁移，链式迁移必须一路升到当前版本。
+  assert.equal(loaded.version, SAVE_VERSION);
   assert.equal(loaded.migratedFromZero, true);
   assert.equal(loaded.turn, 1);
+  assert.deepEqual(loaded.discoveries, { policy: ['governance'], culture: ['c_writing'], tech: ['farming'] });
+  assert.equal('team' in loaded, false, 'v3 不再有 team');
 });

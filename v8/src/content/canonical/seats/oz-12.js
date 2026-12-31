@@ -1,0 +1,8 @@
+// OZ-12 澳大利亚—美拉尼西亚（主名单 1＋同批 2＝3）
+import { makeSeats } from '../_seat.js';
+
+export default makeSeats([
+  { slug: 'aboriginal-australia', name: '澳大利亚原住民', area: 'OZ-12', sr: ['SR-12-01'], entries: [[-10000, '深时—1788（附殖民—现代档案至1992/今）']], ongoing: ['B1', 'B2', 'B3', 'B4', 'B5'], group: 'main', type: 'kinship_stateless', nonState: true, composite: 'composite', compositeProvenance: '复合处境：多语言—民族—地区（Yolŋu、Arrernte、Noongar 等）；"澳大利亚原住民"非单数整体；火耕范围与程度有争议（Dark Emu 辩论）；1788 边疆与 Mabo 后的土地权。', tags: ['kinship', 'dreaming', 'fire_stick_farming', 'land', 'non_state', 'frontier', 'mabo', '1992'], summary: '亲属—梦创（Tjukurpa 等）—火耕—土地—无国家；非单数整体；数万年持续，1788 边疆与 Mabo 后的土地权（可入局 B0 起，在位于 B1–B5；连续路径至殖民—现代）' },
+  { slug: 'lapita-new-guinea', name: '拉皮塔—新几内亚', area: 'OZ-12', sr: ['SR-12-02'], cross: ['OZ-13'], entries: [[-1500, '约前1500（拉皮塔）']], ongoing: ['B2'], group: 'cohort', type: 'chiefdom', nonState: true, composite: 'composite', compositeProvenance: '复合处境：拉皮塔陶器—园艺—猪—近大洋洲—远大洋洲扩张（约前1500–前1000）；Kuk 高地农业（约9000 BP，B0 内容/前史）不并入拉皮塔；非单一政体。', tags: ['lapita', 'horticulture', 'exchange', 'kula_like', 'archaeological_composite', 'cross_area_coverage'], notes: 'Kuk 高地农业作 B0 内容/前史，不并入拉皮塔；seat 主区 OZ-12，crossAreaIds=[OZ-13]（终稿矩阵 ⑬ B1● 由本席承载；区席数仍 ⑫3/⑬6）', summary: '拉皮塔—新几内亚：园艺—猪—拉皮塔陶器—高地交换—贝壳；近—远大洋洲的航海—迁徙起点' },
+  { slug: 'australia-colony', name: '澳大利亚殖民地', area: 'OZ-12', sr: ['SR-12-01'], entries: [[1788, '1788'], [1830, '约1830（牧业扩张）']], group: 'cohort', type: 'colonial_settler', colonial: true, composite: 'none', tags: ['colonial', 'convict', 'wool', 'pastoral', 'frontier_violence', 'self_government', 'white_australia', 'federation_1901'], summary: '流放犯—羊毛—牧业—边疆暴力—自治；白澳与工会；白澳/联邦 1901 为其后史' },
+]);

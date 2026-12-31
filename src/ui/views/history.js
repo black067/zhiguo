@@ -1,4 +1,5 @@
-// 国史：按分类筛选的编年记载，以及存档导出、导入、重开与回到标题。
+// 国史：按分类筛选的编年记载，以及藏在页面末尾“藏”抽屉里的存档事务。
+// 编年按季分组，像一册书：先见最近一季，往季收在「展开更早」里；分类筛选后列出该类全部。
 
 import { h } from '../dom.js';
 import { badge, emptyText, hint, panel, viewHead } from '../parts.js';
@@ -55,7 +56,7 @@ export function importControls(app) {
 export function archiveTools(app) {
   return [
     hint('每次成功动作与结束回合后自动写入本机存档。'),
-    h('div', { class: 'form-row' },
+    h('div', { class: 'form-row annex-save-actions' },
       h('button', {
         class: 'btn', type: 'button', fkey: 'save-export',
         on: { click: () => app.exportSave() },
@@ -72,9 +73,60 @@ export function archiveTools(app) {
   ];
 }
 
+/** 折叠块：打开状态即时记入 store，点内部按钮触发重绘后仍保持展开。 */
+function disclosure(openState, key, options, ...children) {
+  const el = h('details', {
+    class: `annex-details ${options.className || ''}`.trim(),
+    open: Boolean(openState[key]),
+  },
+  h('summary', { class: options.summaryClass || 'annex-chron-summary', text: options.summary }),
+  ...children);
+  const sync = () => { if (el.open) openState[key] = true; else delete openState[key]; };
+  el.addEventListener('toggle', sync);
+  el.addEventListener('click', sync, true);
+  return el;
+}
+
+/** 把新近在前的条目按“季”连续分组。 */
+function groupByDate(list) {
+  const groups = [];
+  for (const entry of list) {
+    const date = entryDate(entry);
+    const last = groups[groups.length - 1];
+    if (last && last.date === date) last.entries.push(entry);
+    else groups.push({ date, entries: [entry] });
+  }
+  return groups;
+}
+
+/** 最近一季与往季。 */
+function splitLatest(groups) {
+  if (!groups.length) return { recent: [], earlier: [] };
+  return { recent: [groups[0]], earlier: groups.slice(1) };
+}
+
+function countEntries(groups) {
+  return groups.reduce((sum, group) => sum + group.entries.length, 0);
+}
+
+function chronicleEntries(entries) {
+  return h('ol', { class: 'chronicle-list annex-chron-entries' }, entries.map((entry) => h('li', { class: 'chronicle-entry' },
+    h('div', { class: 'chronicle-head' },
+      badge(entryCategory(entry), 'quiet'),
+      h('span', { class: 'chronicle-title', text: entry?.title || '—' })),
+    h('p', { class: 'chronicle-text', text: entry?.text || '' }))));
+}
+
+function chronicleGroups(groups) {
+  return h('ol', { class: 'annex-chron-groups' }, groups.map((group) => h('li', { class: 'annex-chron-group' },
+    h('h3', { class: 'chronicle-date annex-chron-date', text: group.date }),
+    chronicleEntries(group.entries))));
+}
+
 export function renderHistory(app) {
   const game = app.game;
   const hu = app.uiGet('history', () => ({ category: '全部' }));
+  if (!hu.earlierOpen || typeof hu.earlierOpen !== 'object') hu.earlierOpen = {};
   const chronicle = Array.isArray(game.chronicle) ? game.chronicle : [];
   const categories = ['全部'];
   for (const entry of chronicle) {
@@ -87,7 +139,7 @@ export function renderHistory(app) {
     : chronicle.filter((entry) => entryCategory(entry) === category).length);
 
   const root = h('div', { class: 'view view-history' });
-  root.append(viewHead('国史', '本局编年记载与存档。'));
+  root.append(viewHead('国史', '本局编年与存档。'));
 
   const tabs = h('div', { class: 'tabs', role: 'group', 'aria-label': '国史分类' },
     categories.map((category, index) => h('button', {
@@ -100,28 +152,46 @@ export function renderHistory(app) {
   root.append(tabs);
 
   const list = [...chronicle].reverse().filter((entry) => active === '全部' || entryCategory(entry) === active);
-  const chronPanel = panel('编年', { extra: h('span', { class: 'panel-note', text: `共 ${list.length} 条（新近在前）` }) });
+  const chronPanel = panel('编年', { extra: h('span', { class: 'panel-note', text: `共 ${list.length} 条（新近在前）` }), className: 'annex-history-panel' });
   if (!list.length) {
     chronPanel.append(emptyText('暂无记载。'));
   } else {
-    chronPanel.append(h('ol', { class: 'chronicle-list' }, list.map((entry) => h('li', { class: 'chronicle-entry' },
-      h('div', { class: 'chronicle-head' },
-        h('span', { class: 'chronicle-date', text: entryDate(entry) }),
-        badge(entryCategory(entry), 'quiet'),
-        h('span', { class: 'chronicle-title', text: entry?.title || '—' })),
-      h('p', { class: 'chronicle-text', text: entry?.text || '' })))));
+    const groups = groupByDate(list);
+    if (active !== '全部') {
+      chronPanel.append(chronicleGroups(groups));
+    } else {
+      const { recent, earlier } = splitLatest(groups);
+      chronPanel.append(chronicleGroups(recent));
+      if (earlier.length) {
+        chronPanel.append(disclosure(hu.earlierOpen, active, {
+          className: 'annex-chron-earlier',
+          summaryClass: 'annex-chron-earlier-summary',
+          summary: `展开更早 · 往季 ${countEntries(earlier)} 条`,
+        }, chronicleGroups(earlier)));
+      }
+    }
   }
   root.append(chronPanel);
 
-  const savePanel = panel('存档');
-  savePanel.append(...archiveTools(app));
-  if (game.phase === 'ended') {
-    savePanel.append(h('div', { class: 'form-row' },
-      h('button', {
-        class: 'btn btn-quiet', type: 'button', fkey: 'history-show-ending',
-        on: { click: () => app.showEnding() },
-      }, '查看终局评定')));
-  }
-  root.append(savePanel);
+  // 存档不是仪表盘：卷末一只“藏”的抽屉，合着只见一行名目，展开才是导出、导入、重开与回标题。
+  const saveDrawer = h('details', {
+    class: 'annex-details annex-save-drawer', open: Boolean(hu.saveOpen),
+  },
+  h('summary', { class: 'annex-save-summary' },
+    h('span', { class: 'annex-save-title', text: '藏 · 存档' }),
+    h('span', { class: 'annex-save-note', text: '导出 · 导入 · 重开 · 回标题' })),
+  h('div', { class: 'annex-save-body' },
+    ...archiveTools(app),
+    game.phase === 'ended'
+      ? h('div', { class: 'form-row' },
+        h('button', {
+          class: 'btn btn-quiet', type: 'button', fkey: 'history-show-ending',
+          on: { click: () => app.showEnding() },
+        }, '查看终局评定'))
+      : null));
+  const syncSave = () => { hu.saveOpen = saveDrawer.open; };
+  saveDrawer.addEventListener('toggle', syncSave);
+  saveDrawer.addEventListener('click', syncSave, true);
+  root.append(saveDrawer);
   return root;
 }

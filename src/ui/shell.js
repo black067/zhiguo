@@ -1,11 +1,14 @@
-// 外壳：标题屏、顶栏、左侧导航、主内容区与终局页。视图在此注册。
+// 外壳：标题屏、顶栏（国体印署 + 议所/查阅切换 + 日期）、查阅目录、主内容区与终局页。视图在此注册。
+// 两界模型：议所（mode='council'，route='court'）只放当下要裁断的事；查阅（mode='browse'）放全部信息页。
 
 import { h } from './dom.js';
 import { emptyText, panel } from './parts.js';
 import { ENDING_SCORE_LABELS, dateText, formName, num, statLabel } from './format.js';
 import { readSave } from '../systems/save.js';
-import { playerCohesion } from '../systems/selectors.js';
-import { getCapacityUsed, getMaxCapacity, getPlayerPolity } from '../systems/effects.js';
+import { getPlayerPolity } from '../systems/effects.js';
+import { unseenPolityForms } from './courtDocs.js';
+import { venueForForm } from './venues.js';
+import { INFO_GROUPS, renderBrowseIndex } from './views/browse.js';
 import { renderCourt } from './views/court.js';
 import { renderWorld } from './views/world.js';
 import { renderIdeasView } from './views/ideas.js';
@@ -15,22 +18,16 @@ import { renderStaff } from './views/staff.js';
 import { renderPolityView } from './views/polity.js';
 import { importControls, renderHistory } from './views/history.js';
 
-export const NAV_ITEMS = [
-  { route: 'court', label: '朝堂' },
-  { route: 'world', label: '天下' },
-  { route: 'policy', label: '方略' },
-  { route: 'tech', label: '科技' },
-  { route: 'culture', label: '文教' },
-  { route: 'office', label: '执务' },
-  { route: 'staff', label: '幕僚' },
-  { route: 'polity', label: '国体' },
-  { route: 'history', label: '国史' },
-];
+const VIEW_LABELS = {
+  court: '议所', browse: '查阅', world: '天下', policy: '方略', tech: '科技', culture: '文教',
+  office: '执务', staff: '职制', polity: '国体', history: '国史',
+};
 
+// 查阅里的信息页。议所（court）不在这里：它由 renderView 按 app.mode 直接交给 renderCourt。
 const VIEWS = {
-  court: renderCourt,
+  browse: renderBrowseIndex,
   world: renderWorld,
-  policy: (app) => renderIdeasView(app, 'policy'),
+  policy: (app) => renderIdeasView(app, app.ui?.lexicon?.tab === 'culture' ? 'culture' : 'policy'),
   tech: renderTechView,
   culture: (app) => renderIdeasView(app, 'culture'),
   office: renderOffice,
@@ -52,55 +49,81 @@ export function renderFlash(app) {
     }, '关闭'));
 }
 
+// ---------------------------------------------------------------------------
+// 顶栏：左=国名·国体（整块一个入口，未阅新制旁浮“议”）/ 中=议所·场所 / 查阅 / 右=日期。
+// 不放六项国势，也不放退朝按钮（退朝在议所页内）。
+
 function renderTopbar(app) {
   const game = app.game;
   const player = getPlayerPolity(game);
-  let cohesion = null;
-  let used = null;
-  let max = null;
-  try { cohesion = playerCohesion(game); } catch { cohesion = null; }
-  try {
-    used = getCapacityUsed(game);
-    max = getMaxCapacity(game);
-  } catch {
-    used = null;
-    max = null;
+  const polityName = player?.name || '—';
+  const form = formName(player?.form);
+  const venue = venueForForm(player?.form);
+  const browsing = app.mode === 'browse';
+  // 有尚未看过的新制时，国体入口旁才浮出一个细朱砂“议”字；点开该新制（或改制）后即消，误入国体页不消。
+  let notice = false;
+  if (app.ui) {
+    try { notice = unseenPolityForms(game, app.ui).length > 0; } catch { notice = false; }
   }
-  const stats = [
-    ['府库', player ? `${num(player.treasury, 1)} 金` : '—'],
-    ['粮秣', player ? `${num(player.grain, 1)} 石` : '—'],
-    ['学识', player ? num(player.knowledge, 1) : '—'],
-    ['合法性', player ? num(player.legitimacy, 1) : '—'],
-    ['凝聚力', cohesion === null ? '—' : num(cohesion, 1)],
-    ['治理容量', used === null ? '—' : `${used} / ${max}`],
-  ];
-  const ended = game.phase !== 'playing';
-  return h('header', { class: 'topbar' },
+  return h('header', { class: 'topbar v3-topbar' },
     h('div', { class: 'topbar-brand' },
-      h('span', { class: 'brand-name', text: player?.name || '—' }),
-      h('span', { class: 'brand-form', text: formName(player?.form) })),
-    h('div', { class: 'topbar-date', text: dateText(game) }),
-    h('dl', { class: 'top-stats', 'aria-label': '国势' }, stats.map(([label, value]) => h('div', { class: 'top-stat' },
-      h('dt', { text: label }),
-      h('dd', { text: value })))),
-    h('div', { class: 'topbar-act' },
       h('button', {
-        class: 'btn btn-primary end-turn', type: 'button', disabled: ended, fkey: 'end-turn',
-        on: { click: () => app.endQuarter() },
-      }, '结束本季')));
+        class: 'topbar-seal', type: 'button', fkey: 'topbar-polity',
+        'aria-label': `国体：${polityName} · ${form}${notice ? '，有新制可议' : ''}，前往查阅·国体`,
+        title: '国体',
+        on: { click: () => app.go('polity') },
+      },
+      h('span', { class: 'brand-name', text: polityName }),
+      h('span', { class: 'brand-form', text: form }),
+      h('span', { class: 'topbar-polity-word', text: '国体' }),
+      notice ? h('span', { class: 'topbar-polity-note', text: '议' }) : null)),
+    h('div', { class: 'topbar-modes', role: 'group', 'aria-label': '界面切换' },
+      h('button', {
+        class: `mode-btn ${browsing ? '' : 'is-active'}`.trim(), type: 'button', fkey: 'mode-council',
+        'aria-pressed': browsing ? 'false' : 'true', 'aria-label': `议政：${venue}`,
+        title: `回议所：${venue}`,
+        on: { click: () => app.go('court') },
+      }, h('span', { class: 'mode-btn-lead', text: '议所 · ' }), h('span', { class: 'mode-btn-label', text: venue })),
+      h('span', { class: 'mode-sep', 'aria-hidden': 'true' }),
+      h('button', {
+        class: `mode-btn ${browsing ? 'is-active' : ''}`.trim(), type: 'button', fkey: 'mode-browse',
+        'aria-pressed': browsing ? 'true' : 'false', 'aria-label': '查阅：信息目录',
+        title: '查阅：信息目录',
+        on: { click: () => app.go('browse') },
+      }, h('span', { class: 'mode-btn-label', text: '查阅' }))),
+    h('div', { class: 'topbar-date', text: dateText(game) }));
 }
 
-function renderNav(app) {
-  return h('nav', { class: 'sidenav', 'aria-label': '主导航' },
-    h('ul', { class: 'nav-list' }, NAV_ITEMS.map((item) => h('li', null,
-      h('button', {
-        class: `nav-btn ${app.route === item.route ? 'is-active' : ''}`.trim(),
-        type: 'button',
-        'aria-current': app.route === item.route ? 'page' : null,
-        fkey: `nav-${item.route}`,
-        on: { click: () => app.go(item.route) },
-      }, item.label)))));
+// ---------------------------------------------------------------------------
+// 查阅左侧目录：四组八项，来自 browse.js 的 INFO_GROUPS（不另抄一份数据）。
+
+function renderInfoNav(app) {
+  const current = app.ui?.infoRoute || null;
+  const homeActive = current === 'browse';
+  return h('nav', { class: 'sidenav v3-sidenav v3-info-nav', 'aria-label': '查阅目录' },
+    h('button', {
+      class: `v3-info-home ${homeActive ? 'is-active' : ''}`.trim(), type: 'button', fkey: 'info-nav-browse',
+      'aria-current': homeActive ? 'page' : null,
+      title: '查阅首页：四组目录',
+      on: { click: () => app.go('browse') },
+    }, '查阅'),
+    h('div', { class: 'v3-info-groups' }, INFO_GROUPS.map((group) => h('div', { class: 'v3-info-group' },
+      h('p', { class: 'v3-info-group-title', text: group.label }),
+      h('ul', { class: 'v3-info-list' }, (group.items || []).map((item) => {
+        const active = current === item.route;
+        return h('li', null,
+          h('button', {
+            class: `v3-info-btn ${active ? 'is-active' : ''}`.trim(), type: 'button',
+            'aria-current': active ? 'page' : null,
+            fkey: `info-nav-${item.route}`,
+            title: item.hint || null,
+            on: { click: () => app.go(item.route) },
+          }, item.label));
+      }))))));
 }
+
+// ---------------------------------------------------------------------------
+// 终局页
 
 function renderEnding(app) {
   const game = app.game;
@@ -137,9 +160,7 @@ function renderEnding(app) {
       on: {
         click: () => {
           if (app.ui) app.ui.endingDismissed = true;
-          app.route = 'history';
-          app.focusMain = true;
-          app.render();
+          app.go('history');
         },
       },
     }, '查看国史'),
@@ -154,28 +175,42 @@ function renderEnding(app) {
   return section;
 }
 
+// ---------------------------------------------------------------------------
+// 主内容区
+
 function renderView(app) {
-  const item = NAV_ITEMS.find((entry) => entry.route === app.route) || NAV_ITEMS[0];
+  const browsing = app.mode === 'browse';
+  const route = browsing ? (VIEWS[app.route] ? app.route : 'browse') : 'court';
   try {
-    return VIEWS[app.route](app);
+    return browsing ? VIEWS[route](app) : renderCourt(app);
   } catch (error) {
     console.error(error);
     return h('div', { class: 'view' },
-      h('header', { class: 'view-head' }, h('h1', { class: 'view-title', text: item.label })),
+      h('header', { class: 'view-head' }, h('h1', { class: 'view-title', text: VIEW_LABELS[route] || '查阅' })),
       panel('页面无法显示', null, emptyText(`此页渲染出错：${error?.message || error}`)));
   }
 }
 
 function renderMain(app) {
   const game = app.game;
-  const main = h('main', { id: 'main', class: 'main', tabindex: '-1' });
+  const browsing = app.mode === 'browse';
+  const index = browsing && app.route === 'browse';
+  const main = h('main', {
+    id: 'main',
+    class: `main v3-main ${browsing ? 'v3-browse-main' : 'v3-council-main'}${index ? ' v3-browse-index-main' : ''}`,
+    tabindex: '-1',
+  });
   const flash = renderFlash(app);
   if (flash) main.append(flash);
+  // 终局页优先于议所与查阅。
   const showEnding = game.phase === 'ended' && game.ending && app.ui && !app.ui.endingDismissed;
   if (showEnding) main.append(renderEnding(app));
   else main.append(renderView(app));
   return main;
 }
+
+// ---------------------------------------------------------------------------
+// 标题屏
 
 function renderTitle(app) {
   let saved = null;
@@ -212,8 +247,15 @@ function renderTitle(app) {
 
 export function renderScreen(app) {
   if (app.screen !== 'game' || !app.game) return renderTitle(app);
+  const browsing = app.mode === 'browse';
   const fragment = document.createDocumentFragment();
   fragment.append(renderTopbar(app));
-  fragment.append(h('div', { class: 'layout' }, renderNav(app), renderMain(app)));
+  if (browsing && app.route !== 'browse') {
+    // 查阅子页：左侧固定信息目录 + 右侧正文。
+    fragment.append(h('div', { class: 'layout v3-layout v3-info-layout' }, renderInfoNav(app), renderMain(app)));
+  } else {
+    // 议所（无侧栏）与查阅首页（首页自带四组目录，不再叠一份侧栏）。
+    fragment.append(renderMain(app));
+  }
   return fragment;
 }

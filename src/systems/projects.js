@@ -48,7 +48,7 @@ function applyFirstCompletionConsequences(game, idea, state, project, report) {
 function completeIdeaProject(game, project, report) {
   const score = projectScore(project);
   project.finalScore = score;
-  const line = (text) => report.line('projects', text);
+  const line = (text, flags) => report.line('projects', text, flags);
   const idea = IDEA_MAP[project.targetId];
   const state = game.ideas[project.targetId];
   const treeName = idea.tree === 'culture' ? '文教' : '方略';
@@ -79,7 +79,7 @@ function completeIdeaProject(game, project, report) {
   const detail = consequences.length ? ` ${consequences.join('；')}。` : '';
   const unlocked = granted.length ? ` 解锁：${granted.join('、')}。` : '';
   addLog(game, '官署', `${idea.name}·${state.status === 'active' ? '在行' : '走样'}`, `${head}${detail}${unlocked}`);
-  line(`${head}${detail}${unlocked}`);
+  line(`${head}${detail}${unlocked}`, { important: true });
   if (state.status === 'astray') {
     const dtext = idea.distortion?.text || idea.distortionText;
     if (dtext) line(`走样之弊：${dtext}`);
@@ -89,7 +89,7 @@ function completeIdeaProject(game, project, report) {
 function completeTechStage(game, project, report) {
   const score = projectScore(project);
   project.finalScore = score;
-  const line = (text) => report.line('projects', text);
+  const line = (text, flags) => report.line('projects', text, flags);
   const tech = project.meta.tech;
   const techId = project.targetId;
   const state = game.techs[techId];
@@ -104,14 +104,14 @@ function completeTechStage(game, project, report) {
     const text = `技术转化完成：《${name}》成为${grade}可用的技术（落实分 ${Math.round(score)}）。`;
     const extra = orgParts.length ? ` 官署派系：${orgParts.join('，')}。` : '';
     addLog(game, '官署', `${name}·技术`, text + extra);
-    line(text + extra);
+    line(text + extra, { important: true });
     if (score < 60) line(`技术走样：${name}虽已可用，却远低于原理所许。`);
   } else {
     const grade = score >= 75 ? '普行' : score >= 60 ? '初行' : '壅滞';
     const text = `技术推广完成：《${name}》${grade}于世（落实分 ${Math.round(score)}）；其完整效用与技术红利开始生效。`;
     const extra = orgParts.length ? ` 官署派系：${orgParts.join('，')}。` : '';
     addLog(game, '官署', `${name}·推广`, text + extra);
-    line(text + extra);
+    line(text + extra, { important: true });
     if (score < 60) line(`推广走样：${name}多停留在工坊与官署，远未成为生民日用。`);
   }
 }
@@ -119,7 +119,7 @@ function completeTechStage(game, project, report) {
 function completeIntegration(game, project, report) {
   const score = projectScore(project);
   project.finalScore = score;
-  const line = (text) => report.line('projects', text);
+  const line = (text, flags) => report.line('projects', text, flags);
   const region = game.regions[project.targetId];
   if (!region) return;
   const before = { belonging: region.belonging, autonomy: region.autonomy, order: region.order };
@@ -144,14 +144,14 @@ function completeIntegration(game, project, report) {
   const text = `设治${score >= 60 ? '有成' : '勉强'}：${region.name} 归附 ${Math.round(before.belonging)}→${Math.round(region.belonging)}、自治 ${Math.round(before.autonomy)}→${Math.round(region.autonomy)}、秩序 ${Math.round(before.order)}→${Math.round(region.order)}（落实分 ${Math.round(score)}）。`;
   const extra = parts.length ? ` 官署派系：${parts.join('，')}。` : '';
   addLog(game, '官署', `${region.name}·设治`, text + extra);
-  line(text + extra);
+  line(text + extra, { important: true });
   if (score < 60) line('设治走样：新附之地的旧豪强改换门庭，编户与清丈多成了空文。');
 }
 
 function completeColony(game, project, report) {
   const score = projectScore(project);
   project.finalScore = score;
-  const line = (text) => report.line('projects', text);
+  const line = (text, flags) => report.line('projects', text, flags);
   const region = game.regions[project.targetId];
   if (!region) return;
   const settlers = project.meta.settlers || region.colony?.popCost || 0.5;
@@ -176,14 +176,14 @@ function completeColony(game, project, report) {
   const parts = applyFactionShifts(game, game.playerId, orgFactionShifts(project.org), 1);
   const text = `拓殖${score >= 60 ? '立定' : '勉强'}：${region.name} 成为${realmName(game)}新土，移入 ${settlers} 万口；归附 ${region.belonging}、秩序 ${region.order}（落实分 ${Math.round(score)}）。${parts.length ? ` 官署派系：${parts.join('，')}。` : ''}`;
   addLog(game, '官署', `${region.name}·拓殖`, text + extra);
-  line(text + extra);
+  line(text + extra, { important: true });
   if (score < 60) line('拓殖走样：新拓之地边民未服，聚落零散，赋役难行。');
 }
 
 function completeReform(game, project, report) {
   const score = projectScore(project);
   project.finalScore = score;
-  const line = (text) => report.line('projects', text);
+  const line = (text, flags) => report.line('projects', text, flags);
   const form = POLITY_FORMS[project.targetId];
   const player = game.polities[game.playerId];
   if (!form) return;
@@ -202,7 +202,7 @@ function completeReform(game, project, report) {
   const text = `改制${score >= 60 ? '告成' : '走样'}：${POLITY_FORMS[oldForm]?.name || oldForm} → ${form.name}（落实分 ${Math.round(score)}）。${parts.length ? ` 派系：${parts.join('，')}。` : ''}${granted.length ? ` 解锁：${granted.join('、')}。` : ''}${score < 60 ? ' 名器已换而实权未移，合法性受损。' : ''}`;
   const extra = orgParts.length ? ` 官署派系：${orgParts.join('，')}。` : '';
   addLog(game, '官署', `改制·${form.name}`, text + extra);
-  line(text + extra);
+  line(text + extra, { important: true });
 }
 
 registerProjectKind('policy', { complete: completeIdeaProject });
@@ -221,6 +221,6 @@ export function completeProject(game, project, report) {
   handler.complete(game, project, report);
   const autoGranted = syncOptionUnlocks(game);
   if (autoGranted.length && report) {
-    report.line('projects', `新制可用：${autoGranted.join('、')}。`);
+    report.line('projects', `新制可用：${autoGranted.join('、')}。`, { important: true });
   }
 }

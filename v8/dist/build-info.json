@@ -1,0 +1,622 @@
+{
+  "builtAt": "2026-12-31T05:43:30.665Z",
+  "tool": "esbuild",
+  "outputs": {
+    "dist/index.html": {
+      "bytes": 17669859,
+      "singleFile": true,
+      "note": "内联 JS+CSS，可离线用浏览器打开"
+    },
+    "dist/dev.js": {
+      "bytes": 18793244,
+      "note": "v8/dev.html 使用；配 dist/styles.css"
+    },
+    "dist/styles.css": {
+      "bytes": 54318
+    }
+  },
+  "sources": {
+    "canonical": "present",
+    "core": "present"
+  },
+  "areaPacks": {
+    "expected": 13,
+    "present": [
+      "OZ-01",
+      "OZ-02",
+      "OZ-03",
+      "OZ-04",
+      "OZ-05",
+      "OZ-06",
+      "OZ-07",
+      "OZ-08",
+      "OZ-09",
+      "OZ-10",
+      "OZ-11",
+      "OZ-12",
+      "OZ-13"
+    ],
+    "missing": [],
+    "skipped": [],
+    "generatedModule": "src/ui/area-packs.generated.js"
+  },
+  "seatPacks": {
+    "batches": "W2 试点 + W3 批次 + W4 批次 + W5 批次 + W6 批次 + W7 批次（主盘 canonical 100/120 口径；不含 20c 扩展）",
+    "w2": "pilot + W3 + W4 + W5 + W6 + W7 seat packs present in this build (main canonical 100/120; 20c extension counted separately in ext20)",
+    "w4": "seat packs present in this build (W2 pilot + W3–W6 batches + W7 batch; writers land packs asynchronously → always check present/skipped)",
+    "w5": "W5: W5_REQUIRED 55 + optional asante = 56 seat packs expected at batch close; check present/skipped/len",
+    "w6": "W6: W6_REQUIRED 79 + optional asante = 80 seat packs expected at batch close; check present/skipped/len",
+    "w7": "W7: W7_REQUIRED 99 + optional asante = 100 main seat packs expected at batch close; 20c extension is NOT counted here (see ext20)",
+    "present": [
+      {
+        "file": "seat.andes-south-america.brazil.js",
+        "seatId": "seat.andes-south-america.brazil"
+      },
+      {
+        "file": "seat.andes-south-america.caral.js",
+        "seatId": "seat.andes-south-america.caral"
+      },
+      {
+        "file": "seat.andes-south-america.inca.js",
+        "seatId": "seat.andes-south-america.inca"
+      },
+      {
+        "file": "seat.andes-south-america.mapuche.js",
+        "seatId": "seat.andes-south-america.mapuche"
+      },
+      {
+        "file": "seat.andes-south-america.spanish-peru.js",
+        "seatId": "seat.andes-south-america.spanish-peru"
+      },
+      {
+        "file": "seat.australia-melanesia.aboriginal-australia.js",
+        "seatId": "seat.australia-melanesia.aboriginal-australia"
+      },
+      {
+        "file": "seat.east-asia-core.late-qing.js",
+        "seatId": "seat.east-asia-core.late-qing"
+      },
+      {
+        "file": "seat.east-asia-core.liangzhu-longshan.js",
+        "seatId": "seat.east-asia-core.liangzhu-longshan"
+      },
+      {
+        "file": "seat.east-asia-core.ming-qing.js",
+        "seatId": "seat.east-asia-core.ming-qing"
+      },
+      {
+        "file": "seat.east-asia-core.qin-han.js",
+        "seatId": "seat.east-asia-core.qin-han"
+      },
+      {
+        "file": "seat.east-asia-core.shang-zhou.js",
+        "seatId": "seat.east-asia-core.shang-zhou"
+      },
+      {
+        "file": "seat.east-asia-core.taiping.js",
+        "seatId": "seat.east-asia-core.taiping"
+      },
+      {
+        "file": "seat.east-asia-core.tang-song.js",
+        "seatId": "seat.east-asia-core.tang-song"
+      },
+      {
+        "file": "seat.east-asia-core.yuan.js",
+        "seatId": "seat.east-asia-core.yuan"
+      },
+      {
+        "file": "seat.europe-mediterranean.byzantium.js",
+        "seatId": "seat.europe-mediterranean.byzantium"
+      },
+      {
+        "file": "seat.europe-mediterranean.carthage.js",
+        "seatId": "seat.europe-mediterranean.carthage"
+      },
+      {
+        "file": "seat.europe-mediterranean.dutch-republic.js",
+        "seatId": "seat.europe-mediterranean.dutch-republic"
+      },
+      {
+        "file": "seat.europe-mediterranean.england-britain.js",
+        "seatId": "seat.europe-mediterranean.england-britain"
+      },
+      {
+        "file": "seat.europe-mediterranean.france.js",
+        "seatId": "seat.europe-mediterranean.france"
+      },
+      {
+        "file": "seat.europe-mediterranean.frankish-carolingian.js",
+        "seatId": "seat.europe-mediterranean.frankish-carolingian"
+      },
+      {
+        "file": "seat.europe-mediterranean.greek-poleis.js",
+        "seatId": "seat.europe-mediterranean.greek-poleis"
+      },
+      {
+        "file": "seat.europe-mediterranean.habsburg-austria.js",
+        "seatId": "seat.europe-mediterranean.habsburg-austria"
+      },
+      {
+        "file": "seat.europe-mediterranean.iberia.js",
+        "seatId": "seat.europe-mediterranean.iberia"
+      },
+      {
+        "file": "seat.europe-mediterranean.minoan-mycenaean.js",
+        "seatId": "seat.europe-mediterranean.minoan-mycenaean"
+      },
+      {
+        "file": "seat.europe-mediterranean.poland-lithuania.js",
+        "seatId": "seat.europe-mediterranean.poland-lithuania"
+      },
+      {
+        "file": "seat.europe-mediterranean.prussia-germany.js",
+        "seatId": "seat.europe-mediterranean.prussia-germany"
+      },
+      {
+        "file": "seat.europe-mediterranean.rome.js",
+        "seatId": "seat.europe-mediterranean.rome"
+      },
+      {
+        "file": "seat.europe-mediterranean.russia.js",
+        "seatId": "seat.europe-mediterranean.russia"
+      },
+      {
+        "file": "seat.europe-mediterranean.venice.js",
+        "seatId": "seat.europe-mediterranean.venice"
+      },
+      {
+        "file": "seat.inner-asia.dzungar-kazakh.js",
+        "seatId": "seat.inner-asia.dzungar-kazakh"
+      },
+      {
+        "file": "seat.inner-asia.ganden-phodrang.js",
+        "seatId": "seat.inner-asia.ganden-phodrang"
+      },
+      {
+        "file": "seat.inner-asia.liao-jin.js",
+        "seatId": "seat.inner-asia.liao-jin"
+      },
+      {
+        "file": "seat.inner-asia.mongol-empire.js",
+        "seatId": "seat.inner-asia.mongol-empire"
+      },
+      {
+        "file": "seat.inner-asia.northern-wei.js",
+        "seatId": "seat.inner-asia.northern-wei"
+      },
+      {
+        "file": "seat.inner-asia.silk-road-oasis.js",
+        "seatId": "seat.inner-asia.silk-road-oasis"
+      },
+      {
+        "file": "seat.inner-asia.tibet.js",
+        "seatId": "seat.inner-asia.tibet"
+      },
+      {
+        "file": "seat.inner-asia.timurid.js",
+        "seatId": "seat.inner-asia.timurid"
+      },
+      {
+        "file": "seat.inner-asia.uyghur.js",
+        "seatId": "seat.inner-asia.uyghur"
+      },
+      {
+        "file": "seat.inner-asia.xiongnu-turks.js",
+        "seatId": "seat.inner-asia.xiongnu-turks"
+      },
+      {
+        "file": "seat.mesoamerica.aztec.js",
+        "seatId": "seat.mesoamerica.aztec"
+      },
+      {
+        "file": "seat.mesoamerica.maya-classic.js",
+        "seatId": "seat.mesoamerica.maya-classic"
+      },
+      {
+        "file": "seat.mesoamerica.mexico-republic.js",
+        "seatId": "seat.mesoamerica.mexico-republic"
+      },
+      {
+        "file": "seat.mesoamerica.new-spain.js",
+        "seatId": "seat.mesoamerica.new-spain"
+      },
+      {
+        "file": "seat.mesoamerica.olmec.js",
+        "seatId": "seat.mesoamerica.olmec"
+      },
+      {
+        "file": "seat.mesoamerica.teotihuacan.js",
+        "seatId": "seat.mesoamerica.teotihuacan"
+      },
+      {
+        "file": "seat.north-america.british-canada.js",
+        "seatId": "seat.north-america.british-canada"
+      },
+      {
+        "file": "seat.north-america.british-north-america-usa.js",
+        "seatId": "seat.north-america.british-north-america-usa"
+      },
+      {
+        "file": "seat.north-america.cahokia.js",
+        "seatId": "seat.north-america.cahokia"
+      },
+      {
+        "file": "seat.north-america.haitian-revolution.js",
+        "seatId": "seat.north-america.haitian-revolution"
+      },
+      {
+        "file": "seat.north-america.iroquois.js",
+        "seatId": "seat.north-america.iroquois"
+      },
+      {
+        "file": "seat.northeast-asia.goryeo.js",
+        "seatId": "seat.northeast-asia.goryeo"
+      },
+      {
+        "file": "seat.northeast-asia.joseon.js",
+        "seatId": "seat.northeast-asia.joseon"
+      },
+      {
+        "file": "seat.northeast-asia.kamakura-muromachi.js",
+        "seatId": "seat.northeast-asia.kamakura-muromachi"
+      },
+      {
+        "file": "seat.northeast-asia.meiji.js",
+        "seatId": "seat.northeast-asia.meiji"
+      },
+      {
+        "file": "seat.northeast-asia.ryukyu.js",
+        "seatId": "seat.northeast-asia.ryukyu"
+      },
+      {
+        "file": "seat.northeast-asia.three-kingdoms-silla.js",
+        "seatId": "seat.northeast-asia.three-kingdoms-silla"
+      },
+      {
+        "file": "seat.northeast-asia.tokugawa.js",
+        "seatId": "seat.northeast-asia.tokugawa"
+      },
+      {
+        "file": "seat.northeast-asia.yamato-ritsuryo-heian.js",
+        "seatId": "seat.northeast-asia.yamato-ritsuryo-heian"
+      },
+      {
+        "file": "seat.polynesia-micronesia.hawaii.js",
+        "seatId": "seat.polynesia-micronesia.hawaii"
+      },
+      {
+        "file": "seat.polynesia-micronesia.maori.js",
+        "seatId": "seat.polynesia-micronesia.maori"
+      },
+      {
+        "file": "seat.polynesia-micronesia.tonga.js",
+        "seatId": "seat.polynesia-micronesia.tonga"
+      },
+      {
+        "file": "seat.south-asia.british-india.js",
+        "seatId": "seat.south-asia.british-india"
+      },
+      {
+        "file": "seat.south-asia.chola.js",
+        "seatId": "seat.south-asia.chola"
+      },
+      {
+        "file": "seat.south-asia.delhi-sultanate.js",
+        "seatId": "seat.south-asia.delhi-sultanate"
+      },
+      {
+        "file": "seat.south-asia.gupta.js",
+        "seatId": "seat.south-asia.gupta"
+      },
+      {
+        "file": "seat.south-asia.harappa.js",
+        "seatId": "seat.south-asia.harappa"
+      },
+      {
+        "file": "seat.south-asia.maratha.js",
+        "seatId": "seat.south-asia.maratha"
+      },
+      {
+        "file": "seat.south-asia.mughal.js",
+        "seatId": "seat.south-asia.mughal"
+      },
+      {
+        "file": "seat.south-asia.mysore.js",
+        "seatId": "seat.south-asia.mysore"
+      },
+      {
+        "file": "seat.south-asia.vedic-states-maurya.js",
+        "seatId": "seat.south-asia.vedic-states-maurya"
+      },
+      {
+        "file": "seat.south-asia.vijayanagara.js",
+        "seatId": "seat.south-asia.vijayanagara"
+      },
+      {
+        "file": "seat.southeast-asia.angkor.js",
+        "seatId": "seat.southeast-asia.angkor"
+      },
+      {
+        "file": "seat.southeast-asia.ayutthaya.js",
+        "seatId": "seat.southeast-asia.ayutthaya"
+      },
+      {
+        "file": "seat.southeast-asia.champa.js",
+        "seatId": "seat.southeast-asia.champa"
+      },
+      {
+        "file": "seat.southeast-asia.dai-viet.js",
+        "seatId": "seat.southeast-asia.dai-viet"
+      },
+      {
+        "file": "seat.southeast-asia.dutch-east-indies.js",
+        "seatId": "seat.southeast-asia.dutch-east-indies"
+      },
+      {
+        "file": "seat.southeast-asia.malacca.js",
+        "seatId": "seat.southeast-asia.malacca"
+      },
+      {
+        "file": "seat.southeast-asia.maritime-srivijaya-majapahit.js",
+        "seatId": "seat.southeast-asia.maritime-srivijaya-majapahit"
+      },
+      {
+        "file": "seat.southeast-asia.spanish-philippines.js",
+        "seatId": "seat.southeast-asia.spanish-philippines"
+      },
+      {
+        "file": "seat.sub-saharan-africa.asante.js",
+        "seatId": "seat.sub-saharan-africa.asante"
+      },
+      {
+        "file": "seat.sub-saharan-africa.benin.js",
+        "seatId": "seat.sub-saharan-africa.benin"
+      },
+      {
+        "file": "seat.sub-saharan-africa.cape-colony.js",
+        "seatId": "seat.sub-saharan-africa.cape-colony"
+      },
+      {
+        "file": "seat.sub-saharan-africa.ethiopia.js",
+        "seatId": "seat.sub-saharan-africa.ethiopia"
+      },
+      {
+        "file": "seat.sub-saharan-africa.great-zimbabwe.js",
+        "seatId": "seat.sub-saharan-africa.great-zimbabwe"
+      },
+      {
+        "file": "seat.sub-saharan-africa.kanem-bornu.js",
+        "seatId": "seat.sub-saharan-africa.kanem-bornu"
+      },
+      {
+        "file": "seat.sub-saharan-africa.kongo.js",
+        "seatId": "seat.sub-saharan-africa.kongo"
+      },
+      {
+        "file": "seat.sub-saharan-africa.kush-aksum.js",
+        "seatId": "seat.sub-saharan-africa.kush-aksum"
+      },
+      {
+        "file": "seat.sub-saharan-africa.mali-songhai.js",
+        "seatId": "seat.sub-saharan-africa.mali-songhai"
+      },
+      {
+        "file": "seat.sub-saharan-africa.swahili-city-states.js",
+        "seatId": "seat.sub-saharan-africa.swahili-city-states"
+      },
+      {
+        "file": "seat.sub-saharan-africa.zulu.js",
+        "seatId": "seat.sub-saharan-africa.zulu"
+      },
+      {
+        "file": "seat.west-asia-north-africa.ancient-egypt.js",
+        "seatId": "seat.west-asia-north-africa.ancient-egypt"
+      },
+      {
+        "file": "seat.west-asia-north-africa.hittite.js",
+        "seatId": "seat.west-asia-north-africa.hittite"
+      },
+      {
+        "file": "seat.west-asia-north-africa.iranian-empire.js",
+        "seatId": "seat.west-asia-north-africa.iranian-empire"
+      },
+      {
+        "file": "seat.west-asia-north-africa.mamluk.js",
+        "seatId": "seat.west-asia-north-africa.mamluk"
+      },
+      {
+        "file": "seat.west-asia-north-africa.mesopotamia.js",
+        "seatId": "seat.west-asia-north-africa.mesopotamia"
+      },
+      {
+        "file": "seat.west-asia-north-africa.morocco.js",
+        "seatId": "seat.west-asia-north-africa.morocco"
+      },
+      {
+        "file": "seat.west-asia-north-africa.ottoman.js",
+        "seatId": "seat.west-asia-north-africa.ottoman"
+      },
+      {
+        "file": "seat.west-asia-north-africa.safavid-qajar.js",
+        "seatId": "seat.west-asia-north-africa.safavid-qajar"
+      },
+      {
+        "file": "seat.west-asia-north-africa.seljuk.js",
+        "seatId": "seat.west-asia-north-africa.seljuk"
+      },
+      {
+        "file": "seat.west-asia-north-africa.umayyad-abbasid.js",
+        "seatId": "seat.west-asia-north-africa.umayyad-abbasid"
+      }
+    ],
+    "skipped": [],
+    "generatedModule": "src/ui/seat-packs.generated.js"
+  },
+  "ext20": {
+    "independent": true,
+    "note": "20 世纪扩展（EXT20 · 1914–2000）独立清单：不混入主盘 canonical 100/120 计数；W7 种子席 / 规划 20 席；未落盘/未通过者不列假卡",
+    "seedExpected": 6,
+    "planned": 20,
+    "present": [
+      {
+        "file": "seat.20c.east-asia-core.japan-1945.js",
+        "seatId": "seat.20c.east-asia-core.japan-1945",
+        "seatName": "日本 1945",
+        "entryYear": 1945,
+        "entryPeriod": "X1945"
+      },
+      {
+        "file": "seat.20c.europe-mediterranean.german-empire-1914.js",
+        "seatId": "seat.20c.europe-mediterranean.german-empire-1914",
+        "seatName": "德意志帝国 1914",
+        "entryYear": 1914,
+        "entryPeriod": "X1914"
+      }
+    ],
+    "skipped": [],
+    "entryPeriods": [
+      {
+        "id": "X1911",
+        "year": 1911,
+        "label": "1911（辛亥革命）"
+      },
+      {
+        "id": "X1914",
+        "year": 1914,
+        "label": "1914（一战爆发/七月危机）"
+      },
+      {
+        "id": "X1917",
+        "year": 1917,
+        "label": "1917（俄国革命）"
+      },
+      {
+        "id": "X1919",
+        "year": 1919,
+        "label": "1919（凡尔赛/魏玛）"
+      },
+      {
+        "id": "X1922",
+        "year": 1922,
+        "label": "1922（意大利法西斯执政）"
+      },
+      {
+        "id": "X1933",
+        "year": 1933,
+        "label": "1933（大萧条后/新政）"
+      },
+      {
+        "id": "X1945",
+        "year": 1945,
+        "label": "1945（二战终战/占领）"
+      },
+      {
+        "id": "X1947",
+        "year": 1947,
+        "label": "1947（印度独立/分治）"
+      },
+      {
+        "id": "X1949",
+        "year": 1949,
+        "label": "1949（中华人民共和国成立）"
+      },
+      {
+        "id": "X1952",
+        "year": 1952,
+        "label": "1952"
+      },
+      {
+        "id": "X1954",
+        "year": 1954,
+        "label": "1954"
+      },
+      {
+        "id": "X1957",
+        "year": 1957,
+        "label": "1957（加纳独立）"
+      },
+      {
+        "id": "X1959",
+        "year": 1959,
+        "label": "1959"
+      },
+      {
+        "id": "X1960",
+        "year": 1960,
+        "label": "1960（非洲独立年）"
+      },
+      {
+        "id": "X1964",
+        "year": 1964,
+        "label": "1964"
+      },
+      {
+        "id": "X1978",
+        "year": 1978,
+        "label": "1978"
+      },
+      {
+        "id": "X1979",
+        "year": 1979,
+        "label": "1979"
+      },
+      {
+        "id": "X1985",
+        "year": 1985,
+        "label": "1985"
+      },
+      {
+        "id": "X1994",
+        "year": 1994,
+        "label": "1994"
+      }
+    ],
+    "seatIds": [
+      "seat.20c.europe-mediterranean.german-empire-1914",
+      "seat.20c.north-america.usa-1933",
+      "seat.20c.sub-saharan-africa.ghana-1957",
+      "seat.20c.east-asia-core.japan-1945",
+      "seat.20c.east-asia-core.prc-1949",
+      "seat.20c.south-asia.india-1947"
+    ],
+    "nodeIds": [
+      "node.20c.july-crisis-1914",
+      "node.20c.ww2-end-1945",
+      "node.20c.partition-1947"
+    ],
+    "nodeSpecs": [
+      {
+        "id": "node.20c.july-crisis-1914",
+        "year": 1914,
+        "title": "1914 七月危机",
+        "seatId": "seat.20c.europe-mediterranean.german-empire-1914"
+      },
+      {
+        "id": "node.20c.ww2-end-1945",
+        "year": 1945,
+        "title": "1945 终战/占领",
+        "seatId": "seat.20c.east-asia-core.japan-1945"
+      },
+      {
+        "id": "node.20c.partition-1947",
+        "year": 1947,
+        "title": "1947 分治",
+        "seatId": "seat.20c.south-asia.india-1947"
+      }
+    ],
+    "eventIds": [],
+    "generatedModule": "src/ui/ext20-packs.generated.js"
+  },
+  "canonicalCounts": {
+    "seats": 120,
+    "areas": 13,
+    "auditRegions": 9,
+    "subregions": 54,
+    "bands": 6,
+    "entryPeriods": 10,
+    "networks": 14,
+    "worldModes": 3,
+    "coverage": 78
+  },
+  "w0": "界面壳（入口/索引/沿大区/局面/资料/回应/六环全谱/看世界/执政盟约）；六环内容与规则、安排单、回应、世界志待 W1+。"
+}

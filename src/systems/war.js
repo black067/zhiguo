@@ -143,7 +143,7 @@ function finishWarWithAim(game, war, terms, regionId, report) {
     text = `${enemyName}社稷并入${realm}，其地尽归版图（${defending ? '反侵略之胜' : '征服之胜'}）；诸国震惧，须以设治安辑新附。`;
   }
   addLog(game, '军事', `${enemy.name}·和议`, text);
-  report.line('world', text);
+  report.line('world', text, { important: true });
 }
 
 /** 结算和谈提议。不满足条件时不改任何状态。 */
@@ -168,7 +168,7 @@ function forcedPeaceLoss(game, war, report) {
     const capitalName = game.regions[player.capitalId]?.name || '都城';
     const text = `${enemy.name}攻破${capitalName}，${realmName(game)}尽失疆土。`;
     addLog(game, '军事', `${realmName(game)}失国`, text);
-    report.line('world', text);
+    report.line('world', text, { important: true });
     return;
   }
   const candidates = owned.filter((r) => r.id !== player.capitalId);
@@ -182,7 +182,7 @@ function forcedPeaceLoss(game, war, report) {
   endWar(game, war, 'defeat', { summary: '战败割地', regionId: ceded.id });
   const text = `战局崩坏：${enemy.name}迫${realmName(game)}割让 ${ceded.name}，举国蒙羞，合法性大损。`;
   addLog(game, '军事', `${enemy.name}·城下之盟`, text);
-  report.line('world', text);
+  report.line('world', text, { important: true });
 }
 
 /**
@@ -238,6 +238,8 @@ export function resolveWars(game, report) {
       `【${enemy.name}战事】${tone}：战果 ${delta >= 0 ? '+' : '−'}${Math.abs(delta)}（累计 ${war.playerScore}）；`
       + `我军减员 ${playerLoss}，对方减员 ${enemyLoss}；疲惫 我 ${Math.round(war.playerExhaustion)} / 彼 ${Math.round(war.enemyExhaustion)}。`
       + `${campaign ? `征伐官署“${campaign.name}”主持战事。` : '未有征伐官署主持，仅以守备应战。'}`,
+      // 每季鏖兵只记常行；单季战果达到 ±20 才算重大战果，进入“本季要略”。
+      { important: Math.abs(delta) >= 20 },
     );
 
     if (war.playerScore <= -95) {

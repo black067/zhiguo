@@ -1,7 +1,7 @@
 // 数值、日期与标签的格式化工具。所有函数对缺失、空值与非法数字返回占位符，不抛错。
 
 import { formatNumber, signed } from '../core/util.js';
-import { KNOWLEDGE_TAGS } from '../content/people.js';
+import { KNOWLEDGE_TAGS } from '../content/tags.js';
 import { POLITY_FORMS } from '../content/polities.js';
 import { PROJECT_TYPES } from '../content/organizations.js';
 import { FACTION_NAMES, FACTION_KEYS } from '../systems/glossary.js';
@@ -23,7 +23,7 @@ export const STAT_LABELS = {
   techsConverted: '技术转化',
   techsDiffused: '技术推广',
   reformsCompleted: '改制告成',
-  missionsCompleted: '幕僚任务完成',
+  missionsCompleted: '差遣完成',
   famineQuarters: '饥荒季度',
 };
 

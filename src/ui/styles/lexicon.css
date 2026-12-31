@@ -1,0 +1,1017 @@
+/* ==========================================================================
+   典籍谱系：方略 / 文教 / 科技 / 国体。由典籍谱系专项维护。
+   只作用于 .lexicon-* 命名空间；不改旧全局类在别处的含义。
+   纸白、墨线、单一朱砂；无圆角、无阴影、无渐变、无动效。
+   ========================================================================== */
+
+.lexicon-view {
+  --lex-detail-w: 400px;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.lexicon-view h2,
+.lexicon-view h3,
+.lexicon-view h4 {
+  text-wrap: balance;
+}
+
+/* ------------------------------------------------------------------ 卷别切换 */
+
+.lexicon-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 26px;
+  margin: -6px 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.lexicon-tab {
+  appearance: none;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: 4px 2px 8px;
+  font-family: var(--serif);
+  font-size: 17px;
+  letter-spacing: 0.22em;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.lexicon-tab:hover {
+  color: var(--ink);
+}
+
+.lexicon-tab.is-active {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+  font-weight: 700;
+}
+
+.lexicon-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------ 案上诸卷（总览） */
+
+.lexicon-body {
+  min-width: 0;
+}
+
+.lexicon-section-title {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--ink);
+  margin: 0 0 16px;
+}
+
+.lexicon-overview {
+  min-width: 0;
+}
+
+.lexicon-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  gap: 14px;
+  align-items: stretch;
+  max-width: 1040px;
+}
+
+.lexicon-chip-slot {
+  display: flex;
+  min-width: 0;
+}
+
+.lexicon-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper-raise);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line);
+  border-radius: 0;
+  padding: 18px 20px 15px;
+  cursor: pointer;
+}
+
+.lexicon-chip:hover {
+  border-color: var(--ink);
+  border-left-color: var(--accent);
+}
+
+.lexicon-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.lexicon-chip-name {
+  font-family: var(--serif);
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  line-height: 1.3;
+}
+
+.lexicon-chip-top {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  min-width: 0;
+}
+
+.lexicon-chip-new {
+  flex: none;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  line-height: 1.6;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  padding: 0 5px;
+}
+
+.lexicon-chip-blurb {
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.lexicon-chip-state {
+  align-self: stretch;
+  margin-top: auto;
+  padding-top: 7px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+/* 书架上那册没有题签的外篇：虚线书脊，未录之卷。只在还有未闻流派时出现。
+   V5 查阅只读：它不是按钮，只述其存在；访求在议所办理。 */
+
+.lexicon-chip-blank {
+  border-style: dashed;
+  border-left: 1px dashed var(--line);
+  background: transparent;
+}
+
+.lexicon-chip-blank .lexicon-chip-name {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.lexicon-chip-unrecorded {
+  flex: none;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  line-height: 1.65;
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+  padding: 0 5px;
+}
+
+.lexicon-chip-blank-line {
+  margin-top: auto;
+  padding-top: 7px;
+  border-top: 1px dashed var(--line-soft);
+  align-self: stretch;
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+.lexicon-chip-blank.is-readonly,
+.lexicon-chip-blank.is-transit {
+  border-color: var(--line);
+  border-left-color: var(--line);
+  cursor: default;
+}
+
+.lexicon-chip-blank.is-transit .lexicon-chip-blurb {
+  margin-top: auto;
+  padding-top: 7px;
+  border-top: 1px dashed var(--line-soft);
+  align-self: stretch;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+/* ------------------------------------------------------------------ 卷内：抬头 */
+
+.lexicon-branch {
+  min-width: 0;
+}
+
+.lexicon-branch-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 0 0 20px;
+}
+
+.lexicon-back {
+  appearance: none;
+  flex: none;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  padding: 2px 0;
+  font-family: var(--sans);
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.lexicon-back:hover {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+.lexicon-back:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.lexicon-branch-titlebox {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  min-width: 0;
+}
+
+.lexicon-branch-name {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.lexicon-branch-blurb {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+/* ------------------------------------------------------------------ 卷内：节点与档案 */
+
+.lexicon-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, var(--lex-detail-w));
+  gap: 28px;
+  align-items: start;
+  min-width: 0;
+}
+
+.lexicon-nodes {
+  min-width: 0;
+}
+
+/* 谱系：根在上，子条缩进在父制之下，以细线相接。 */
+
+.lexicon-genealogy {
+  --lex-step: 26px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.lexicon-branch-line {
+  position: relative;
+  margin-left: calc(var(--lex-depth, 0) * var(--lex-step));
+  padding-bottom: 10px;
+  min-width: 0;
+}
+
+.lexicon-branch-line.is-child {
+  border-left: 1px solid var(--line);
+  padding-left: 14px;
+}
+
+.lexicon-branch-line.is-child::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 17px;
+  width: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.lexicon-branch-line:last-child {
+  padding-bottom: 0;
+}
+
+.lexicon-branch-line .lexicon-node {
+  max-width: 600px;
+}
+
+.lexicon-node {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper-raise);
+  border: 1px solid var(--line);
+  border-left: 3px solid transparent;
+  border-radius: 0;
+  padding: 10px 14px 11px;
+  cursor: pointer;
+}
+
+.lexicon-node:hover {
+  border-color: var(--ink);
+}
+
+.lexicon-node:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.lexicon-node.is-uninvestigated {
+  background: transparent;
+}
+
+.lexicon-node.is-selected,
+.lexicon-node.is-selected:hover {
+  border-color: var(--accent);
+  border-left-color: var(--accent);
+  background: var(--paper-raise);
+}
+
+.lexicon-node.is-selected .lexicon-node-name {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.lexicon-node-lineage {
+  display: block;
+  font-size: 11.5px;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+.lexicon-node-name {
+  font-family: var(--serif);
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  line-height: 1.45;
+}
+
+.lexicon-node-state {
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+}
+
+.lexicon-node-state.is-seal {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 0 5px;
+  border: 1px solid var(--ink);
+  font-size: 10.5px;
+  line-height: 1.7;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+}
+
+.lexicon-node-state.is-seal.is-alert {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.lexicon-node.is-selected .lexicon-node-state {
+  color: var(--accent);
+}
+
+.lexicon-node.is-selected .lexicon-node-state.is-seal {
+  border-color: var(--accent);
+}
+
+.lexicon-node-summary {
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+/* —— 右侧（窄屏为下方）档案 —— */
+
+.lexicon-detail {
+  min-width: 0;
+  position: sticky;
+  top: 82px;
+  align-self: start;
+  max-height: calc(100vh - 104px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  background: var(--paper-raise);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--ink);
+  padding: 18px 22px 22px;
+}
+
+.lexicon-detail.is-empty {
+  border-top-color: var(--line);
+}
+
+.lexicon-detail-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+}
+
+.lexicon-detail-title {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.lexicon-status {
+  flex: none;
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.lexicon-status.is-ink {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.lexicon-status.is-alert {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.lexicon-status.is-quiet {
+  border-color: var(--line);
+  color: var(--ink-soft);
+}
+
+.lexicon-detail-summary {
+  margin: 8px 0 10px;
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--ink);
+  max-width: 56ch;
+}
+
+.lexicon-quiet {
+  margin: 6px 0;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.lexicon-reform-transit {
+  margin: 10px 0 4px;
+  padding: 4px 0 4px 10px;
+  border-left: 2px solid var(--accent);
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink);
+}
+
+.lexicon-reason {
+  margin: 8px 0 4px;
+  padding-left: 10px;
+  border-left: 2px solid var(--line);
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--ink);
+}
+
+/* 页边小注：“此卷尚有未启之页。”与“求遗”，不是空状态，也不是通栏按钮。 */
+
+.lexicon-more {
+  margin: 14px 0 0;
+  padding: 0;
+  border: none;
+  text-align: right;
+  font-family: var(--serif);
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+}
+
+.lexicon-margin-note {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 22px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px dotted var(--line);
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.lexicon-margin-mark {
+  font-family: var(--serif);
+  font-size: 13px;
+  letter-spacing: 0.22em;
+  color: var(--ink-soft);
+}
+
+.lexicon-detail-section {
+  margin-top: 18px;
+  min-width: 0;
+}
+
+.lexicon-detail-subhead {
+  font-family: var(--serif);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  margin: 0 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.lexicon-detail-text {
+  margin: 4px 0;
+  font-size: 13.5px;
+  line-height: 1.8;
+}
+
+.lexicon-list {
+  margin: 4px 0 8px;
+  padding-left: 1.2em;
+  font-size: 13.5px;
+  line-height: 1.8;
+}
+
+.lexicon-list li {
+  margin: 2px 0;
+}
+
+/* 复用 blocks.js 的积木时，收一收它们自带的标题与外边距 */
+.lexicon-detail .action-block {
+  margin-top: 0;
+}
+
+.lexicon-detail .action-block > .subhead {
+  font-family: var(--serif);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  margin: 0 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* 调查区（V5）：只读事实表，无按钮；查考在议所办理 */
+.lexicon-investigation-facts .fact-row {
+  grid-template-columns: 11.8em minmax(0, 1fr);
+  gap: 8px;
+}
+
+.lexicon-investigation-facts .fact-row dt {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+.lexicon-detail .action-block > .hint {
+  margin: 4px 0 6px;
+}
+
+/* —— 默认收起的折叠档案（<details> 原生键盘可达） —— */
+
+.lexicon-fold {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+
+.lexicon-fold-summary {
+  cursor: pointer;
+  padding: 9px 0 7px;
+  font-family: var(--serif);
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+  list-style-position: inside;
+}
+
+.lexicon-fold-summary::marker {
+  color: var(--accent);
+}
+
+.lexicon-fold-summary:hover {
+  color: var(--accent);
+}
+
+.lexicon-fold-summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.lexicon-fold-body {
+  min-width: 0;
+  padding: 4px 0 6px;
+}
+
+.lexicon-detail .lexicon-fold-body > .prototype:first-child {
+  margin-top: 0;
+}
+
+.lexicon-view .archive a,
+.lexicon-view .source-list a {
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------------ 国体 */
+
+.lexicon-current {
+  min-width: 0;
+  box-sizing: border-box;
+  background: var(--paper-raise);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--ink);
+  padding: 18px 24px 16px;
+  margin-bottom: 30px;
+}
+
+.lexicon-kicker {
+  margin: 0 0 6px;
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  color: var(--ink-soft);
+}
+
+.lexicon-current-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-bottom: 10px;
+}
+
+.lexicon-current-name {
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.lexicon-current-subtitle {
+  margin: 0;
+  font-size: 13.5px;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+}
+
+.lexicon-current-desc {
+  margin: 0 0 8px;
+  max-width: 72ch;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.lexicon-current .lexicon-rename-note {
+  margin: 4px 0 0;
+}
+
+/* 赋役与兵员（只读）：三档田赋预估的清单，没有单选、输入或按钮 */
+
+.lexicon-tax-list {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.lexicon-tax-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.lexicon-tax-row.is-current {
+  border-left: 3px solid var(--accent);
+  padding-left: 7px;
+  background: var(--paper-raise);
+}
+
+.lexicon-tax-name {
+  min-width: 3em;
+  font-family: var(--serif);
+  font-size: 16px;
+  letter-spacing: 0.1em;
+}
+
+.lexicon-tax-row.is-current .lexicon-tax-name {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.lexicon-tax-facts {
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.lexicon-forms {
+  min-width: 0;
+  margin-bottom: 30px;
+}
+
+.lexicon-form-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.lexicon-form-card {
+  min-width: 0;
+  box-sizing: border-box;
+  background: var(--paper-raise);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--ink);
+  padding: 16px 20px 18px;
+}
+
+.lexicon-form-card.is-open {
+  border-left-color: var(--accent);
+}
+
+.lexicon-form-toggle {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.lexicon-form-toggle:hover .lexicon-form-name {
+  color: var(--accent);
+}
+
+.lexicon-form-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.lexicon-form-lineage {
+  display: block;
+  font-size: 11.5px;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+}
+
+.lexicon-form-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  width: 100%;
+  min-width: 0;
+}
+
+.lexicon-form-name {
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.35;
+  margin: 0;
+}
+
+.lexicon-form-subtitle {
+  margin: 0;
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+}
+
+.lexicon-form-state {
+  flex: none;
+  align-self: center;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  line-height: 1.65;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.lexicon-form-state.is-ready {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.lexicon-form-desc {
+  margin: 8px 0 2px;
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: var(--ink);
+}
+
+.lexicon-form-body {
+  min-width: 0;
+  padding-top: 8px;
+  margin-top: 8px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.lexicon-form-body[hidden] {
+  display: none;
+}
+
+.lexicon-form-label {
+  margin: 12px 0 0;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--ink-soft);
+}
+
+.lexicon-form-note {
+  margin-top: 10px;
+}
+
+.lexicon-form-note .lexicon-quiet {
+  margin: 0 0 4px;
+}
+
+.lexicon-form-card .blockers {
+  margin-top: 8px;
+}
+
+.lexicon-noforms {
+  margin: -6px 0 28px;
+  font-size: 13px;
+}
+
+.lexicon-affairs {
+  min-width: 0;
+}
+
+.lexicon-affairs > .lexicon-fold {
+  margin-top: 0;
+  border-top: 1px solid var(--line);
+}
+
+.lexicon-affairs > .lexicon-fold:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.lexicon-affairs .lexicon-fold-summary {
+  padding: 12px 0;
+  font-size: 17px;
+  letter-spacing: 0.18em;
+}
+
+.lexicon-affairs .lexicon-fold-body {
+  padding: 6px 0 22px;
+}
+
+.lexicon-affairs .lexicon-fold-body > .panel:last-child {
+  margin-bottom: 0;
+}
+
+.lexicon-affairs .panel {
+  padding: 14px 20px 16px;
+}
+
+.lexicon-affairs .rename-form input[type="text"] {
+  max-width: 100%;
+}
+
+/* ------------------------------------------------------------------ 响应式 */
+
+@media (max-width: 1180px) {
+  .lexicon-view {
+    --lex-detail-w: 360px;
+  }
+
+  .lexicon-split {
+    gap: 22px;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, var(--lex-detail-w));
+  }
+}
+
+@media (max-width: 1120px) {
+  .lexicon-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lexicon-detail {
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+  }
+}
+
+@media (max-width: 900px) {
+  .lexicon-detail {
+    top: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .lexicon-current {
+    padding: 14px 14px 12px;
+  }
+
+  .lexicon-current-name {
+    font-size: 24px;
+  }
+
+  .lexicon-form-card {
+    padding: 14px 14px 16px;
+  }
+
+  .lexicon-detail {
+    padding: 14px 14px 16px;
+  }
+
+  .lexicon-affairs .panel {
+    padding: 12px 12px 14px;
+  }
+
+  .lexicon-chips {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lexicon-form-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lexicon-tab {
+    font-size: 16px;
+  }
+
+  .lexicon-genealogy {
+    --lex-step: 16px;
+  }
+
+  .lexicon-branch-line.is-child {
+    padding-left: 10px;
+  }
+
+  .lexicon-branch-line.is-child::before {
+    width: 10px;
+  }
+}

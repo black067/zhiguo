@@ -3,10 +3,10 @@ import { clamp, deepClone } from '../core/util.js';
 import { ALL_IDEAS } from '../content/ideas.js';
 import { TECHS } from '../content/techs.js';
 import { REGIONS, INITIAL_POLITIES } from '../content/world.js';
-import { TEAM_SEED } from '../content/people.js';
 import { INITIAL_OPTIONS } from '../content/organizations.js';
+import { getDiscoveries } from './discovery.js';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 3;
 export const SEASONS = ['春', '夏', '秋', '冬'];
 export const BASE_PLAYER_ID = 'heqi';
 
@@ -114,7 +114,7 @@ export function createInitialState({ seed = 20261230 } = {}) {
     wars: [],
     projects: [],
     missions: [],
-    team: {},
+    discoveries: getDiscoveries(),
     ideas: {},
     techs: {},
     unlocks: deepClone(INITIAL_OPTIONS),
@@ -161,9 +161,6 @@ export function createInitialState({ seed = 20261230 } = {}) {
   }
   for (const tech of TECHS) {
     game.techs[tech.id] = createTechState();
-  }
-  for (const member of TEAM_SEED) {
-    game.team[member.id] = { id: member.id, busyMissionId: null, missionsDone: 0 };
   }
 
   game.chronicle.push({

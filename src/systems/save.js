@@ -1,9 +1,9 @@
 import { createInitialState, SAVE_VERSION, createIdeaState, createTechState, createRegionState, createPolityState } from './state.js';
 import { ALL_IDEAS } from '../content/ideas.js';
 import { TECHS } from '../content/techs.js';
-import { TEAM_SEED } from '../content/people.js';
 import { REGIONS, INITIAL_POLITIES } from '../content/world.js';
 import { deepClone } from '../core/util.js';
+import { deriveDiscoveriesFromProgress, normalizeDiscoveries } from './discovery.js';
 
 export { SAVE_VERSION };
 export const STORAGE_KEY = 'zhiguo.save.v1';
@@ -18,6 +18,48 @@ export function registerSaveMigration(fromVersion, migrate) {
   if (typeof migrate !== 'function') throw new Error('存档迁移必须是函数');
   SAVE_MIGRATIONS.set(fromVersion, migrate);
 }
+
+// v1 → v2：新增「已知流派」discoveries。
+// 旧档只保留初始流派与已有调查记录/非 locked 进度所在的流派，不把全部流派一次性暴露给界面。
+registerSaveMigration(1, (old) => {
+  const next = old && typeof old === 'object' ? old : {};
+  next.discoveries = deriveDiscoveriesFromProgress(next);
+  next.version = 2;
+  return next;
+});
+
+/** 清掉任务与调查记录中的人物字段（v3 起不再有幕僚/团队）。容忍缺字段与非法结构。 */
+function stripPeopleFields(game) {
+  if (!game || typeof game !== 'object') return game;
+  delete game.team;
+  if (Array.isArray(game.missions)) {
+    for (const mission of game.missions) {
+      if (!mission || typeof mission !== 'object') continue;
+      delete mission.memberId;
+      delete mission.memberName;
+    }
+  }
+  for (const bucket of [game.ideas, game.techs]) {
+    if (!bucket || typeof bucket !== 'object') continue;
+    for (const state of Object.values(bucket)) {
+      const inv = state && typeof state === 'object' ? state.investigation : null;
+      if (inv && typeof inv === 'object') {
+        delete inv.memberId;
+        delete inv.memberName;
+      }
+    }
+  }
+  return game;
+}
+
+// v2 → v3：取消幕僚/团队成员。存档不再有 game.team；在途任务不再带 memberId；
+// 旧调查记录只留下制度评级（grade/gradeName/turn）作为档案，不再保留人名。
+registerSaveMigration(2, (old) => {
+  const next = old && typeof old === 'object' ? old : {};
+  stripPeopleFields(next);
+  next.version = 3;
+  return next;
+});
 
 function applyMigrations(data) {
   let current = data;
@@ -44,7 +86,7 @@ export function addMissingContent(raw) {
   const game = raw;
   const baseline = createInitialState({ seed: game.seed ?? 1 });
   game.version = SAVE_VERSION;
-  for (const key of ['polities', 'regions', 'relations', 'wars', 'projects', 'missions', 'team', 'ideas', 'techs', 'unlocks', 'flags']) {
+  for (const key of ['polities', 'regions', 'relations', 'wars', 'projects', 'missions', 'ideas', 'techs', 'unlocks', 'flags']) {
     if (!game[key] || typeof game[key] !== 'object') {
       game[key] = Array.isArray(baseline[key]) ? [] : deepClone(baseline[key]);
     }
@@ -122,9 +164,11 @@ export function addMissingContent(raw) {
       }
     }
   }
-  for (const member of TEAM_SEED) {
-    if (!game.team[member.id]) game.team[member.id] = { id: member.id, busyMissionId: null, missionsDone: 0 };
-  }
+  // 已知流派：初始 ∪ 原有记录 ∪ 已有进度所在流派，去重并按分支 order 排序。
+  // 这样无论是旧格式直接反序列化，还是手动构造、缺 discoveries 的对象，都不会泄露未知流派，也不会丢失已有进度。
+  game.discoveries = normalizeDiscoveries(game);
+  // v3：团队/幕僚彻底退出引擎；旧对象残留的 team 与任务/调查人物字段在此一并清理。
+  stripPeopleFields(game);
   game.unlocks = game.unlocks || {};
   for (const key of ['selections', 'structures']) {
     if (!Array.isArray(game.unlocks[key])) game.unlocks[key] = [];

@@ -32,7 +32,7 @@ export function runEvents(game, ctx) {
     if (text) {
       game.flags.eventCooldowns[event.id] = game.turn + (event.cooldown || 0);
       addLog(game, event.category || '异动', event.title, text);
-      report.line('events', `${event.title}：${text}`);
+      report.line('events', `${event.title}：${text}`, { important: true });
       fired += 1;
     }
     if (fired >= 2) break;

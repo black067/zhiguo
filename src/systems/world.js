@@ -79,10 +79,9 @@ export function endWar(game, war, reason, outcome = {}) {
 export function cleanupMissionsForPolity(game, targetId, keepMissionId = null, report = null) {
   const remaining = [];
   for (const mission of game.missions) {
-    if (mission.type !== 'investigate' && mission.targetId === targetId && mission.id !== keepMissionId) {
-      const member = game.team[mission.memberId];
-      if (member && member.busyMissionId === mission.id) member.busyMissionId = null;
-      report?.line('world', `因${game.polities[targetId]?.name || targetId}并入，幕僚${member ? `（${mission.memberId}）` : ''}的出使任务提前结束。`);
+    // v3：只有出使任务以邦国为目标；调查/访求不因邦国并入而取消，也无需清理任何人的忙闲状态。
+    if (mission.type !== 'investigate' && mission.type !== 'explore' && mission.targetId === targetId && mission.id !== keepMissionId) {
+      report?.line('world', `因${game.polities[targetId]?.name || targetId}并入，所遣使者的出使任务提前结束。`);
     } else {
       remaining.push(mission);
     }

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="《执国》v8.1 全景世界史 · W0 工程地基界面壳（开发入口）">
+<title>执国 · 全景世界史（W0 开发入口）</title>
+<!-- 开发入口：先运行 `npm run v8:build`（或 `node v8/tools/build.mjs`），
+     它会把未压缩 bundle 写到 dist/dev.js，并把样式复制到 dist/styles.css。
+     也可以直接打开 dist/index.html（单文件离线，已内联 JS+CSS）。 -->
+<link rel="stylesheet" href="./dist/styles.css">
+</head>
+<body>
+<div id="app"></div>
+<noscript><p style="max-width:40em;margin:2em auto;font-family:sans-serif">此界面需要启用 JavaScript；它是《执国》v8.1 的 W0 工程地基界面壳。</p></noscript>
+<script src="./dist/dev.js"></script>
+</body>
+</html>

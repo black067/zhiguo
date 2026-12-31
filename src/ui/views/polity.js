@@ -1,25 +1,22 @@
-// 国体：国名、税率、国体现状与改制、派系支持、治下区域、征募/遣散、财政与粮秣预估。
+// 国体：首屏只摆当前国体（含改名）与已具政策条件的可议之制；
+// 税率、征募、财政预估、派系与治下区域等政务收进默认收起的折叠区，功能与 fkey 全部保留。
+// 改制之议只在议所；本页只述承制、条件与“条件已备 / 可议”的状态，不设改制按钮或组织选择器。
 
 import { h } from '../dom.js';
 import {
-  badge, blockersBlock, checklist, emptyText, facts, hint, meter, panel, phaseReasons, viewHead,
+  blockersBlock, capacityFullReason, checklist, emptyText, facts, hint, meter, panel, phaseReasons, viewHead,
 } from '../parts.js';
-import { openReformPicker } from '../pickers.js';
 import {
   FACTION_KEYS, FACTION_NAMES, formName, num, signedNum, textList, turnLabel,
 } from '../format.js';
 import { POLITY_FORMS, FORM_ORDER } from '../../content/polities.js';
+import { IDEA_MAP } from '../../content/ideas.js';
 import { TAX_MULT, TAX_NAMES, computeEconomy } from '../../systems/economy.js';
 import { getPlayerPolity } from '../../systems/effects.js';
-import { formBlockers, formChecklist } from '../../systems/selectors.js';
+import { formChecklist } from '../../systems/selectors.js';
+import { getVisiblePolityForms } from '../../systems/discovery.js';
 import { RECRUIT_RULES } from '../../systems/specs.js';
-
-function orderedForms() {
-  const ids = [];
-  for (const id of FORM_ORDER || []) if (POLITY_FORMS[id] && !ids.includes(id)) ids.push(id);
-  for (const id of Object.keys(POLITY_FORMS || {})) if (!ids.includes(id)) ids.push(id);
-  return ids.map((id) => POLITY_FORMS[id]);
-}
+import { fold, lexiconUi } from './lexicon-blocks.js';
 
 function landTaxAt(game, rate) {
   try {
@@ -31,118 +28,154 @@ function landTaxAt(game, rate) {
   }
 }
 
-function namePanel(app, player) {
-  const game = app.game;
+/** 可议之制：只取 discovery 的可见集，排除当前制本身；按 FORM_ORDER 排成可读顺序。 */
+function candidateForms(game, player) {
+  const raw = getVisiblePolityForms(game);
+  const visible = Array.isArray(raw) ? raw : [];
+  const seen = new Set();
+  const list = [];
+  for (const entry of visible) {
+    const form = typeof entry === 'string' ? POLITY_FORMS[entry] : entry;
+    if (!form || !form.id || form.id === player.form || seen.has(form.id)) continue;
+    seen.add(form.id);
+    list.push(form);
+  }
+  const rank = (id) => {
+    const index = FORM_ORDER.indexOf(id);
+    return index === -1 ? Number.MAX_SAFE_INTEGER : index;
+  };
+  list.sort((a, b) => rank(a.id) - rank(b.id));
+  return list;
+}
+
+function currentFormPanel(app, player) {
   const form = POLITY_FORMS[player.form] || {};
-  const box = panel('国体与国名');
-  box.append(facts([
+  const section = h('section', { class: 'lexicon-current', 'aria-label': '当前国体' });
+  section.append(h('p', { class: 'lexicon-kicker', text: '当前国体' }));
+  section.append(h('div', { class: 'lexicon-current-head' },
+    h('h2', { class: 'lexicon-current-name', text: form.name || formName(player.form) }),
+    form.subtitle ? h('p', { class: 'lexicon-current-subtitle', text: form.subtitle }) : null));
+  const activeReform = (app.game.projects || []).find((project) => project.status === 'active' && project.kind === 'reform');
+  if (activeReform) {
+    const rate = Math.max(0.1, Number(activeReform.ratePerTurn) || 0);
+    const remaining = Math.max(1, Math.ceil((100 - Number(activeReform.progress || 0)) / rate));
+    section.append(h('p', { class: 'lexicon-reform-transit', text: `改制在办：${activeReform.name || '新制'}，进度 ${num(activeReform.progress, 1)}%，约余 ${remaining} 季。` }));
+  }
+  if (form.desc) section.append(h('p', { class: 'lexicon-current-desc', text: form.desc }));
+  section.append(facts([
     ['国名', player.name || '—'],
-    ['国体', `${form.name || formName(player.form)}${form.subtitle ? `（${form.subtitle}）` : ''}`],
     ['治理容量加成', `+${num(form.capacityBonus ?? 0)}`],
     ['特殊', form.special || null],
     ['历史原型', textList(form.history).join('；') || null],
   ]));
-  if (form.desc) box.append(h('p', { class: 'detail-summary', text: form.desc }));
-
-  const inputId = 'polity-name-input';
-  const input = h('input', {
-    type: 'text', id: inputId, value: player.name || '', maxlength: '16', autocomplete: 'off',
-    fkey: 'polity-name-input', 'aria-label': '国名新名',
-  });
-  box.append(h('form', {
-    class: 'form-row rename-form',
-    on: {
-      submit: (event) => {
-        event.preventDefault();
-        app.perform({ type: 'renamePolity', name: input.value });
-      },
-    },
-  },
-  h('label', { class: 'field-label', htmlFor: inputId, text: '改名（不超过 16 字）' }),
-  input,
-  h('button', { class: 'btn btn-small', type: 'submit', fkey: 'polity-rename' }, '确认改名')));
-  return box;
+  section.append(h('p', { class: 'lexicon-quiet lexicon-rename-note', text: '改名在议所办理。' }));
+  return section;
 }
 
-function taxPanel(app, player) {
-  const game = app.game;
-  const phase = phaseReasons(game);
-  const current = [0, 1, 2].includes(Number(player.taxRate)) ? Number(player.taxRate) : 1;
-  const box = panel('税率');
-  box.append(h('p', { class: 'entry-meta', text: `当前税率：${TAX_NAMES[current]}。下表为按当前国情、仅改变税率时的田赋预估（其余条件不变）。` }));
-  const list = h('div', { class: 'tax-options' });
-  for (let rate = 0; rate < 3; rate += 1) {
-    const inputId = `tax-rate-${rate}`;
-    const checked = rate === current;
-    const tax = landTaxAt(game, rate);
-    list.append(h('label', { class: `tax-option ${checked ? 'is-chosen' : ''}`.trim(), htmlFor: inputId },
-      h('input', {
-        type: 'radio', id: inputId, name: 'tax-rate', value: String(rate), checked, disabled: phase.length > 0,
-        fkey: `tax-rate-${rate}`,
-        on: {
-          change: (event) => {
-            if (!event.target.checked) return;
-            app.perform({ type: 'setTaxRate', rate }, `税率改为${TAX_NAMES[rate]}。`);
-          },
-        },
-      }),
-      h('span', { class: 'tax-name', text: TAX_NAMES[rate] }),
-      h('span', { class: 'tax-facts', text: `田赋倍率 ×${num(TAX_MULT[rate], 2)} · 田赋预估 ${tax === null ? '—' : `${num(tax, 1)} 金/季`}${checked ? ' · 当前' : ''}` })));
+/** 真正点开一项新制才记已阅（顶栏“议”字据此消退）；误入国体页不算。 */
+function markPolitySeen(app, formId) {
+  if (!formId) return;
+  if (typeof app.markPolitySeen === 'function') {
+    app.markPolitySeen(formId);
+    return;
   }
-  box.append(list);
-  box.append(hint('税率影响田赋收入、地方秩序与平民支持：轻赋减轻民力而田赋减少，重敛增加田赋而伤民力。'));
-  box.append(blockersBlock(phase, '本局已结束，不能改税：'));
-  return box;
+  let seen = null;
+  if (typeof app.uiGet === 'function') seen = app.uiGet('politySeen', () => []);
+  else {
+    if (!app.ui) app.ui = {};
+    if (!Array.isArray(app.ui.politySeen)) app.ui.politySeen = [];
+    seen = app.ui.politySeen;
+  }
+  if (Array.isArray(seen) && !seen.includes(formId)) seen.push(formId);
 }
 
-function reformPanel(app, player) {
+function toggleForm(app, formId) {
+  const ui = lexiconUi(app, 'policy');
+  const willOpen = ui.polityOpen !== formId;
+  ui.polityOpen = willOpen ? formId : null;
+  if (willOpen) markPolitySeen(app, formId);
+  app.render();
+}
+
+/** 真实政策前置：requirements.policies 的名字，写成“承 编户齐民制”。 */
+function formLineage(form) {
+  const ids = Array.isArray(form.requirements?.policies) ? form.requirements.policies : [];
+  if (!ids.length) return '';
+  return `承 ${ids.map((id) => IDEA_MAP[id]?.name || id).join('、')}制`;
+}
+
+function formsSection(app, player, forms) {
   const game = app.game;
+  const ui = lexiconUi(app, 'policy');
   const phase = phaseReasons(game);
   const cooldown = Number(player.reformCooldownUntil) || 0;
   const activeReform = (game.projects || []).find((project) => project.status === 'active' && project.kind === 'reform');
   const globalReasons = [...phase];
   if (game.turn < cooldown) globalReasons.push(`改制冷却中：至 ${turnLabel(cooldown)} 前不得再议（当前 ${turnLabel(game.turn)}）。`);
   if (activeReform) globalReasons.push(`已有改制在办：${activeReform.name}（进度 ${num(activeReform.progress, 1)}%）。`);
+  const cap = capacityFullReason(game, 1);
+  if (cap) globalReasons.push(cap);
 
-  const box = panel('国体现状与改制', {
-    extra: h('span', { class: 'panel-note', text: `当前：${formName(player.form)}` }),
-  });
-  box.append(h('p', { class: 'entry-meta', text: `改制冷却：${game.turn < cooldown ? `至 ${turnLabel(cooldown)}` : '无'}　在办改制：${activeReform ? activeReform.name : '无'}` }));
-  if (globalReasons.length) box.append(blockersBlock(globalReasons, '当前改制受限：'));
-
-  const forms = orderedForms();
-  const grid = h('div', { class: 'card-list card-list-2' });
-  for (const form of forms) {
-    const isCurrent = player.form === form.id;
-    const reasons = [...globalReasons];
-    if (!isCurrent) reasons.push(...formBlockers(game, form.id));
-    let statusBadge;
-    if (isCurrent) statusBadge = badge('当前国体', 'ink');
-    else if (reasons.length) statusBadge = badge(`条件未备（${reasons.length} 项）`, 'quiet');
-    else statusBadge = badge('条件已备', 'ink');
-
-    const card = h('article', { class: `card form-card ${isCurrent ? 'is-current' : ''}`.trim(), 'aria-label': form.name });
-    card.append(h('div', { class: 'entry-head' }, h('h3', { class: 'card-title', text: form.name || '—' }), statusBadge));
-    if (form.subtitle) card.append(h('p', { class: 'form-subtitle', text: form.subtitle }));
-    if (form.desc) card.append(h('p', { class: 'detail-summary', text: form.desc }));
-    card.append(facts([
-      ['治理容量加成', `+${num(form.capacityBonus ?? 0)}`],
-      ['特殊', form.special || '—'],
-      ['历史原型', textList(form.history).join('；') || '—'],
-    ]));
-    if (!isCurrent) {
-      card.append(h('h4', { class: 'stage-title', text: '条件清单' }));
-      card.append(checklist(formChecklist(game, form.id), '无附加条件。'));
-      card.append(h('div', { class: 'form-row' },
-        h('button', {
-          class: 'btn btn-primary btn-small', type: 'button', disabled: reasons.length > 0, fkey: `reform-${form.id}`,
-          on: { click: () => openReformPicker(app, form) },
-        }, '改制…')));
-      card.append(blockersBlock(reasons, '暂不能改制：'));
+  const section = h('section', { class: 'lexicon-forms', 'aria-labelledby': 'lexicon-forms-title' });
+  section.append(h('h2', { class: 'lexicon-section-title', id: 'lexicon-forms-title', text: '可议之制' }));
+  section.append(h('div', { class: 'lexicon-form-list' }, forms.map((form) => {
+    const checks = formChecklist(game, form.id);
+    const allMet = checks.every((check) => check.met);
+    const open = ui.polityOpen === form.id;
+    const lineage = formLineage(form);
+    const bodyId = `polity-form-desc-${form.id}`;
+    const card = h('article', {
+      class: `lexicon-form-card ${open ? 'is-open' : ''}`.trim(),
+      'aria-label': form.name || form.id,
+    });
+    // 点标题展开其制（第一次点开即记已阅）；条件清单不藏着，紧随名称。
+    card.append(h('button', {
+      class: 'lexicon-form-toggle',
+      type: 'button',
+      fkey: `polity-form-${form.id}`,
+      'aria-expanded': open ? 'true' : 'false',
+      'aria-controls': bodyId,
+      on: { click: () => toggleForm(app, form.id) },
+    },
+    lineage ? h('span', { class: 'lexicon-form-lineage', text: lineage }) : null,
+    h('span', { class: 'lexicon-form-head' },
+      h('span', { class: 'lexicon-form-name', text: form.name || '—' }),
+      form.subtitle ? h('span', { class: 'lexicon-form-subtitle', text: form.subtitle }) : null,
+      // 可议之制内部再分清：条件全备是「条件已备」，否则只称「可议」。
+      h('span', { class: `lexicon-form-state ${allMet ? 'is-ready' : ''}`.trim(), text: allMet ? '条件已备' : '可议' }))));
+    if (form.desc) {
+      card.append(h('div', { class: 'lexicon-form-body', id: bodyId, hidden: open ? null : true },
+        h('p', { class: 'lexicon-form-desc', text: form.desc })));
     }
-    grid.append(card);
+    card.append(h('h4', { class: 'lexicon-form-label', text: '条件清单' }));
+    card.append(checklist(checks, '无附加条件。'));
+    // 条件全备：只述明改制之议会在议所自呈案上、并列出眼下的受限事实；这里没有改制按钮。
+    if (allMet) {
+      card.append(h('div', { class: 'lexicon-form-note' },
+        h('p', { class: 'lexicon-quiet', text: '改制之议：条件已备，容量有余时自呈议所案上。' }),
+        blockersBlock(globalReasons, '暂不能改制：')));
+    }
+    return card;
+  })));
+  return section;
+}
+
+function taxPanel(app, player) {
+  const game = app.game;
+  const current = [0, 1, 2].includes(Number(player.taxRate)) ? Number(player.taxRate) : 1;
+  const box = panel('税率');
+  box.append(h('p', { class: 'entry-meta', text: `当前税率：${TAX_NAMES[current]}。下表为按当前国情、仅改变税率时的田赋预估（其余条件不变）。` }));
+  const list = h('ul', { class: 'lexicon-tax-list', 'aria-label': '田赋预估' });
+  for (let rate = 0; rate < 3; rate += 1) {
+    const selected = rate === current;
+    const tax = landTaxAt(game, rate);
+    list.append(h('li', { class: `lexicon-tax-row ${selected ? 'is-current' : ''}`.trim() },
+      h('span', { class: 'lexicon-tax-name', text: TAX_NAMES[rate] }),
+      h('span', { class: 'lexicon-tax-facts', text: `田赋倍率 ×${num(TAX_MULT[rate], 2)} · 田赋预估 ${tax === null ? '—' : `${num(tax, 1)} 金/季`}${selected ? ' · 当前' : ''}` })));
   }
-  box.append(grid);
+  box.append(list);
+  box.append(hint('税率影响田赋收入、地方秩序与平民支持：轻赋减轻民力而田赋减少，重敛增加田赋而伤民力。'));
+  box.append(h('p', { class: 'lexicon-quiet', text: '税率在议所另议。' }));
   return box;
 }
 
@@ -193,8 +226,6 @@ function regionPanel(app) {
 }
 
 function armyPanel(app, player) {
-  const game = app.game;
-  const phase = phaseReasons(game);
   const box = panel('征募与遣散');
   const troops = Number(player.troops) || 0;
   box.append(facts([
@@ -202,24 +233,7 @@ function armyPanel(app, player) {
     ['征募', `每千兵：费 ${RECRUIT_RULES.costPerThousand} 金，抽丁 ${RECRUIT_RULES.popPerThousand} 万口；每次 ${RECRUIT_RULES.minUnits}–${RECRUIT_RULES.maxUnits} 千`],
     ['遣散', `每千兵：丁壮归里 ${RECRUIT_RULES.popPerThousand} 万口，不返金；每次 ${RECRUIT_RULES.minUnits}–${RECRUIT_RULES.maxUnits} 千`],
   ]));
-  const unitsSelect = h('select', {
-    fkey: 'army-units', 'aria-label': '每次千人数',
-  }, [1, 2, 3, 4, 5].map((n) => h('option', { value: String(n), selected: n === 1 }, `${n} 千`)));
-  const readUnits = () => {
-    const n = Number(unitsSelect.value);
-    return Number.isInteger(n) && n >= 1 && n <= 5 ? n : 1;
-  };
-  box.append(h('div', { class: 'form-row' },
-    h('label', { class: 'field-label', text: '每次' }), unitsSelect,
-    h('button', {
-      class: 'btn', type: 'button', disabled: phase.length > 0, fkey: 'army-recruit',
-      on: { click: () => app.perform({ type: 'recruitTroops', units: readUnits() }) },
-    }, '征募'),
-    h('button', {
-      class: 'btn', type: 'button', disabled: phase.length > 0, fkey: 'army-disband',
-      on: { click: () => app.perform({ type: 'disbandTroops', units: readUnits() }) },
-    }, '遣散')));
-  box.append(blockersBlock(phase, '本局已结束，不能征募或遣散：'));
+  box.append(h('p', { class: 'lexicon-quiet', text: '征募与遣散在议所办理。' }));
   return box;
 }
 
@@ -265,18 +279,33 @@ function economyPanel(app, player) {
   return box;
 }
 
+function affairsSection(app, player) {
+  const wrap = h('section', { class: 'lexicon-affairs', 'aria-labelledby': 'lexicon-affairs-title' });
+  wrap.append(h('h2', { class: 'lexicon-section-title', id: 'lexicon-affairs-title', text: '政务' }));
+  wrap.append(fold(app, 'polity-affairs-logistics', '赋役与兵员',
+    taxPanel(app, player), armyPanel(app, player), economyPanel(app, player)));
+  wrap.append(fold(app, 'polity-affairs-factions', '派系与地方',
+    factionPanel(app, player), regionPanel(app)));
+  return wrap;
+}
+
 export function renderPolityView(app) {
   const game = app.game;
   const player = getPlayerPolity(game);
-  const root = h('div', { class: 'view view-polity' });
-  root.append(viewHead('国体', '国名、税率、改制、派系、治下区域、兵员与财政粮秣。'));
+  const root = h('div', { class: 'view view-polity lexicon-view lexicon-polity' });
+  root.append(viewHead('国体'));
   if (!player) {
     root.append(panel('国体', null, emptyText('没有可显示的执政邦国数据。')));
     return root;
   }
-  root.append(namePanel(app, player));
-  root.append(h('div', { class: 'grid-2' }, taxPanel(app, player), factionPanel(app, player), armyPanel(app, player), economyPanel(app, player)));
-  root.append(reformPanel(app, player));
-  root.append(regionPanel(app));
+  root.append(currentFormPanel(app, player));
+
+  const forms = candidateForms(game, player);
+  if (forms.length) {
+    root.append(formsSection(app, player, forms));
+  } else {
+    root.append(h('p', { class: 'lexicon-quiet lexicon-noforms', text: '眼下尚无可议之制。' }));
+  }
+  root.append(affairsSection(app, player));
   return root;
 }

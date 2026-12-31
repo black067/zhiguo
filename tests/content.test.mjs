@@ -6,7 +6,7 @@ import { TECHS } from '../src/content/techs.js';
 import { SELECTION_METHODS, STRUCTURES, INITIAL_OPTIONS } from '../src/content/organizations.js';
 import { POLITY_FORMS, FORM_ORDER } from '../src/content/polities.js';
 import { REGIONS, INITIAL_POLITIES } from '../src/content/world.js';
-import { TEAM_SEED } from '../src/content/people.js';
+import { KNOWLEDGE_TAGS } from '../src/content/tags.js';
 import { EVENTS } from '../src/content/events.js';
 
 test('内容契约全部通过（含来源与注册表引用）', () => {
@@ -32,7 +32,10 @@ test('内容规模与初始解锁满足当前设计基线', () => {
   for (const id of INITIAL_OPTIONS.selections) assert.equal(SELECTION_METHODS[id].initial, true);
   for (const id of INITIAL_OPTIONS.structures) assert.equal(STRUCTURES[id].initial, true);
   for (const id of FORM_ORDER) assert.ok(POLITY_FORMS[id]);
-  assert.ok(TEAM_SEED.length >= 12);
+  // v3：不再有幕僚/团队成员；节点 tags 的中文名迁到 content/tags.js。
+  for (const tag of ['law', 'learning', 'farming', 'livelihood', 'craft', 'commerce', 'military']) {
+    assert.equal(typeof KNOWLEDGE_TAGS[tag], 'string', `标签 ${tag} 应有中文名`);
+  }
   assert.ok(EVENTS.length >= 25, '事件库应成规模');
   for (const [kind, defs] of [['选拔', SELECTION_METHODS], ['架构', STRUCTURES]]) {
     for (const [id, def] of Object.entries(defs)) {

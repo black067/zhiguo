@@ -1,5 +1,7 @@
 # 《执国》验收记录
 
+> **历史记录**：本文件记录的是 2026-12-30 早期版本（九页界面、12 位幕僚、SAVE v1）的验收，现已被 v4「议所与查阅」取代。当前验收请看 [QA_V4.md](QA_V4.md) 与 [DESIGN_V4.md](DESIGN_V4.md)；文中“幕僚”“九页导航”“v1 存档”等均为旧版事实。
+
 验收日期：2026-12-30。环境：Windows、Node v24.14.0、本机 Playwright 自带 Chromium 148（headless，经 CDP 连接）。
 最终成品以**单文件 `index.html` 直接通过 `file:///…/index.html` 打开**验收（不经任何服务器）；模块开发入口 `dev.html` 另经 `node server.js` 的 `http://127.0.0.1:4173/dev.html` 返回 200，作为开发方式保留。
 

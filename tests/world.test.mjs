@@ -62,12 +62,12 @@ test('修好增长邦交；内附谈判可在条件满足时和平并入', () =>
   game.polities.baize.troops = 800;
   setRelation(game, 'heqi', 'baize', 95);
   const before = game.relations.heqi.baize;
-  const g = applyAction(game, { type: 'sendEnvoy', memberId: 'xianshang', targetId: 'baize', purpose: 'goodwill' });
+  const g = applyAction(game, { type: 'sendEnvoy', targetId: 'baize', purpose: 'goodwill' });
   assert.equal(g.ok, true, g.error);
   endTurn(game);
   assert.ok(game.relations.heqi.baize > before, '修好后邦交应上升');
 
-  const r = applyAction(game, { type: 'sendEnvoy', memberId: 'wenshuo', targetId: 'baize', purpose: 'accession' });
+  const r = applyAction(game, { type: 'sendEnvoy', targetId: 'baize', purpose: 'accession' });
   assert.equal(r.ok, true, r.error);
   endTurn(game);
   assert.equal(game.polities.baize.alive, true, '谈判尚需第二季回朝');
@@ -85,7 +85,7 @@ test('盟约合并需要更高互信，成功后保留高自治', () => {
   for (const key of Object.keys(game.polities.heqi.factions)) game.polities.heqi.factions[key] = 80;
   game.polities.xuanpu.troops = 800;
   setRelation(game, 'heqi', 'xuanpu', 100);
-  const r = applyAction(game, { type: 'sendEnvoy', memberId: 'xianshang', targetId: 'xuanpu', purpose: 'union' });
+  const r = applyAction(game, { type: 'sendEnvoy', targetId: 'xuanpu', purpose: 'union' });
   assert.equal(r.ok, true, r.error);
   runTurns(game, 2);
   assert.equal(game.polities.xuanpu.alive, false);

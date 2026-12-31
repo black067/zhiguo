@@ -8,6 +8,8 @@ import { computeEconomy } from '../src/systems/economy.js';
 import { ideaChecklist, playerCohesion, techStateLabel } from '../src/systems/selectors.js';
 import { deserializeGame, serializeGame } from '../src/systems/save.js';
 import { addMissingContent } from '../src/systems/save.js';
+import { investigationGradeFor } from '../src/systems/org.js';
+import { IDEA_MAP } from '../src/content/ideas.js';
 
 function fresh(seed = 42) {
   return createInitialState({ seed });
@@ -16,14 +18,14 @@ function fresh(seed = 42) {
 function readyIdea(game, id, status = 'available') {
   const state = game.ideas[id];
   state.investigated = true;
-  state.investigation = { grade: 3, gradeName: '详实', memberId: 'wenshuo', memberName: '闻朔', turn: game.turn };
+  state.investigation = { grade: 3, gradeName: '详实', turn: game.turn };
   state.status = status;
 }
 
 function readyTech(game, id) {
   const state = game.techs[id];
   state.investigated = true;
-  state.investigation = { grade: 3, gradeName: '详实', memberId: 'heso', memberName: '禾叟', turn: game.turn };
+  state.investigation = { grade: 3, gradeName: '详实', turn: game.turn };
 }
 
 function unlockAll(game) {
@@ -111,28 +113,69 @@ test('技术三阶段：研习无加成，转化只有部分效果，推广才�
   assert.equal(getCapacityUsed(game), 0, '推广完成后项目官署释放');
 });
 
-test('调查需幕僚、耗时并受专长影响；未调查不能研习或定策', () => {
+test('调查：一次派遣扣 8 金、两季回朝、同一目标不可重复、多目标可并行；等级只看制度加成', () => {
   const game = fresh(31);
   assert.equal(applyAction(game, { type: 'enactIdea', ideaId: 'bianhu', selection: 'hereditary', structure: 'council' }).ok, false);
   assert.equal(applyAction(game, { type: 'studyTech', techId: 'lunzuo' }).ok, false);
-  assert.equal(applyAction(game, { type: 'startInvestigation', memberId: 'wenshuo', targetType: 'idea', targetId: 'bianhu' }).ok, true);
-  // 同一人不能同时领第二个任务；同一节点不能重复调查。
-  assert.equal(applyAction(game, { type: 'startInvestigation', memberId: 'wenshuo', targetType: 'tech', targetId: 'lunzuo' }).ok, false);
-  assert.equal(applyAction(game, { type: 'startInvestigation', memberId: 'heso', targetType: 'idea', targetId: 'bianhu' }).ok, false);
+  const treasuryBefore = game.polities.heqi.treasury;
+  const first = applyAction(game, { type: 'startInvestigation', targetType: 'idea', targetId: 'bianhu' });
+  assert.equal(first.ok, true, first.error);
+  assert.match(first.message, /已遣人查考/);
+  assert.equal(game.polities.heqi.treasury, treasuryBefore - 8);
+  assert.equal('team' in game, false, '新局不再有 team');
+  const mission = game.missions.find((m) => m.type === 'investigate' && m.targetId === 'bianhu');
+  assert.ok(mission);
+  assert.equal(mission.targetType, 'idea');
+  assert.equal(mission.turnsLeft, 2);
+  assert.equal(mission.totalTurns, 2);
+  assert.equal(mission.cost, 8);
+  assert.equal(mission.name, '调查');
+  assert.equal('memberId' in mission, false, '任务不再带人物字段');
+  // 同一目标不能重复调查；不同目标可同时调查（不再占人）。
+  assert.equal(applyAction(game, { type: 'startInvestigation', targetType: 'idea', targetId: 'bianhu' }).ok, false);
+  assert.equal(applyAction(game, { type: 'startInvestigation', targetType: 'tech', targetId: 'lunzuo' }).ok, true);
+  assert.equal(applyAction(game, { type: 'startInvestigation', targetType: 'idea', targetId: 'kaoke' }).ok, true);
+  assert.equal(game.missions.length, 3, '多个目标可并行调查');
+  // 旧 payload 多传 memberId：忽略、不报错。
+  const legacyCall = applyAction(game, { type: 'startInvestigation', memberId: 'wenshuo', targetType: 'idea', targetId: 'shoutian' });
+  assert.equal(legacyCall.ok, true, legacyCall.error);
+  assert.equal(game.missions.length, 4);
+  assert.equal(game.missions.some((m) => 'memberId' in m), false);
   endTurn(game);
   assert.equal(game.ideas.bianhu.investigated, false);
   endTurn(game);
   assert.equal(game.ideas.bianhu.investigated, true);
   assert.equal(game.ideas.bianhu.status, 'available');
-  assert.equal(game.ideas.bianhu.investigation.grade, 2, '闻朔通法政，非双专长，评“可用”');
-  assert.equal(game.team.wenshuo.busyMissionId, null);
+  assert.equal(game.ideas.bianhu.investigation.grade, 2, '无制度调查加成时评“可用”');
+  assert.equal(game.ideas.bianhu.investigation.gradeName, '可用');
+  assert.equal(game.ideas.bianhu.investigation.turn, 2);
+  assert.equal('memberId' in game.ideas.bianhu.investigation, false, '调查档案不再写人名');
+  assert.equal('memberName' in game.ideas.bianhu.investigation, false);
+  assert.equal(game.techs.lunzuo.investigated, true);
+  assert.equal(game.ideas.kaoke.investigated, true);
+  assert.equal(game.ideas.shoutian.investigated, true);
+  assert.equal(game.missions.length, 0, '四个并行调查两季后全部回朝');
   const k = game.polities.heqi.knowledge;
   assert.ok(k >= 6);
-  // 双专长匹配
+
+  // 制度调查加成达到 0.2：档案评“详实”（不再存在人物专长）。
   const g2 = fresh(32);
-  assert.equal(applyAction(g2, { type: 'startInvestigation', memberId: 'xianshang', targetType: 'tech', targetId: 'fushibuji' }).ok, true);
+  assert.equal(investigationGradeFor(g2, IDEA_MAP.bianhu), 2, '初始制度无加成');
+  g2.ideas.xueguan.status = 'active';
+  g2.ideas.xueguan.score = 100;
+  g2.ideas.xueguan.quality = 100;
+  assert.ok(computeModifiers(g2).investigationBonus >= 0.2);
+  assert.equal(investigationGradeFor(g2, IDEA_MAP.bianhu), 3, '学馆在行使调查加成达到 0.2');
+  assert.equal(investigationGradeFor(g2, { tags: ['law', 'learning'] }, IDEA_MAP.bianhu), 3, '旧三参调用仍按制度定级，不看人物专长');
+  assert.equal(investigationGradeFor(g2, null), 2, '节点缺失返回 2，不崩');
+  assert.equal(investigationGradeFor(g2, { tags: ['law'] }, null), 2, '旧三参但节点缺失也返回 2');
+  assert.equal(applyAction(g2, { type: 'startInvestigation', targetType: 'tech', targetId: 'lunzuo' }).ok, true);
   endTurn(g2); endTurn(g2);
-  assert.equal(g2.techs.fushibuji.investigation.grade, 3);
+  assert.equal(g2.techs.lunzuo.investigation.grade, 3, '制度调查加成 ≥ 0.2 时评“详实”');
+  assert.equal(g2.techs.lunzuo.investigation.gradeName, '详实');
+  assert.equal('memberId' in g2.techs.lunzuo.investigation, false);
+  // 已有档案的目标不能再查；在途期间也不能重复派。
+  assert.equal(applyAction(g2, { type: 'startInvestigation', targetType: 'tech', targetId: 'lunzuo' }).ok, false);
 });
 
 test('治理容量限制在办与常设官署数量', () => {
@@ -206,6 +249,8 @@ test('存档往返与新增内容自动补齐', () => {
   assert.equal(migrated.ideas.bianhu.status, 'locked');
   assert.equal(migrated.techs.lunzuo.studied, false);
   assert.equal(migrated.regions.dongxi.frontier, true);
+  assert.equal('team' in loaded, false);
+  assert.equal('team' in migrated, false);
 });
 
 test('状态序列化不出现 NaN/Infinity', () => {

@@ -37,7 +37,7 @@ import { previewOrg } from '../src/systems/preview.js';
 import {
   ideaSpec, techSpec, warSpec, colonySpec, colonyUpfront, integrateSpec, reformSpec,
 } from '../src/systems/specs.js';
-import { acceptanceInfo, goodwillGain, MISSION_DEFS, memberOf } from '../src/systems/diplomacy.js';
+import { acceptanceInfo, MISSION_DEFS } from '../src/systems/diplomacy.js';
 import { checkPeaceTerms, validCessionRegions } from '../src/systems/war.js';
 import { playerBaseQuality, aiStrength, playerFieldStrength } from '../src/systems/power.js';
 import { makeUnificationEnding } from '../src/systems/ending.js';
@@ -205,7 +205,8 @@ function atWarWith(game, polityId) {
 }
 
 function hasEnvoyTo(game, targetId) {
-  return game.missions.some((m) => m.type !== 'investigate' && m.targetId === targetId);
+  // v3：调查与访求不以邦国为目标；出使任务才占“同一邦国一项在途”。
+  return game.missions.some((m) => m.type !== 'investigate' && m.type !== 'explore' && m.targetId === targetId);
 }
 
 function playerAverageRegion(game) {
@@ -747,7 +748,7 @@ function computeWarTargets(session, game, options) {
       let possible = false;
       for (const kind of ['accession', 'union']) {
         setProbeRelation(probe, game, target.id, 100);
-        const info = acceptanceInfo(probe, target.id, kind, null);
+        const info = acceptanceInfo(probe, target.id, kind);
         if (info && info.score >= info.threshold - 2) { possible = true; break; }
       }
       // 若对方即使修到邦交 100 也极难和平并入，或以压倒性军力仍换不来正常邦交，
@@ -767,24 +768,6 @@ function computeWarTargets(session, game, options) {
 // 调查 / 研习 / 邦交
 // ===========================================================================
 
-function memberTagMatches(memberId, tags) {
-  const member = memberOf(memberId);
-  if (!member) return 0;
-  const set = new Set(tags || []);
-  return (member.tags || []).filter((t) => set.has(t)).length;
-}
-
-function pickInvestigator(game, free, node) {
-  let best = null;
-  for (const id of free) {
-    const matches = memberTagMatches(id, node.tags);
-    const done = game.team[id]?.missionsDone || 0;
-    const key = matches * 1000 - done;
-    if (!best || key > best.key) best = { id, key };
-  }
-  return best?.id || null;
-}
-
 function investigationCandidates(session, game) {
   if (session.cache.nodes) return session.cache.nodes;
   const nodes = [];
@@ -797,7 +780,7 @@ function investigationCandidates(session, game) {
     if (missing <= 1) value += 80;
     else if (missing <= 2) value += 30;
     if ((idea.tier || 1) <= 1) value += 12;
-    nodes.push({ targetType: 'idea', targetId: idea.id, name: idea.name, tags: idea.tags || [], value });
+    nodes.push({ targetType: 'idea', targetId: idea.id, name: idea.name, value });
   }
   for (const tech of TECHS) {
     const st = game.techs[tech.id];
@@ -810,7 +793,7 @@ function investigationCandidates(session, game) {
     if (missingPrereq === 0) value += 60;
     else value -= missingPrereq * 15;
     value -= (tech.studyCost || 0) * 0.8;
-    nodes.push({ targetType: 'tech', targetId: tech.id, name: tech.name, tags: tech.tags || [], value });
+    nodes.push({ targetType: 'tech', targetId: tech.id, name: tech.name, value });
   }
   nodes.sort((a, b) => b.value - a.value || String(a.targetId).localeCompare(String(b.targetId)));
   session.cache.nodes = nodes;
@@ -825,21 +808,14 @@ function canSpendMission(session, game, cost, floor) {
   return player.treasury - cost + 4 * eco.net >= floor - 10;
 }
 
-function bestMemberFor(game, targetId, kind) {
-  let best = { id: null, score: -Infinity, threshold: Infinity };
-  for (const id of Object.keys(game.team)) {
-    const info = acceptanceInfo(game, targetId, kind, id);
-    if (info && info.score > best.score) best = { id, score: info.score, threshold: info.threshold };
-  }
-  return best;
-}
-
-function minRelationFor(session, game, targetId, kind, memberId, margin) {
+// 把一个目标修好到"可以内附/议盟"所需的最低保底邦交（含一点回归余量）。
+// v3：不再按幕僚专长选使节，接受度只由制度/邦交/实力等决定，所有目标同一口径。
+function minRelationFor(session, game, targetId, kind, margin) {
   const probe = getProbe(session, game);
   const minR = kind === 'accession' ? 25 : 45;
   const infoAt = (r) => {
     setProbeRelation(probe, game, targetId, r);
-    return acceptanceInfo(probe, targetId, kind, memberId);
+    return acceptanceInfo(probe, targetId, kind);
   };
   const top = infoAt(100);
   if (!top || top.score - top.threshold < margin) return 101;
@@ -854,14 +830,12 @@ function minRelationFor(session, game, targetId, kind, memberId, margin) {
   return lo;
 }
 
-// 把一个目标修好到"可以内附/议盟"所需的最低保底邦交（含一点回归余量）
 function plannedNeededRelation(session, game, targetId) {
   if (session.cache.neededR.has(targetId)) return session.cache.neededR.get(targetId);
   let best = Infinity;
   for (const kind of ['accession', 'union']) {
-    const bm = bestMemberFor(game, targetId, kind);
-    if (!bm.id) continue;
-    const r = minRelationFor(session, game, targetId, kind, bm.id, PLAN_MARGIN);
+    if (!acceptanceInfo(game, targetId, kind)) continue;
+    const r = minRelationFor(session, game, targetId, kind, PLAN_MARGIN);
     if (r < best) best = r;
   }
   let need = Number.isFinite(best) && best <= 100 ? best + 2 : 100;
@@ -870,15 +844,15 @@ function plannedNeededRelation(session, game, targetId) {
   return need;
 }
 
+/**
+ * 任务规划（v4：没有幕僚，也不占人）。
+ * 能派多少只受府库与引擎在途上限约束：同一邦国只派一项出使、同一 kind 只派一项访求、
+ * 同一节点只派一项调查；调查/访求/出使互不挤占。
+ */
 function planMissions(session, game, options) {
-  const teamIds = Object.keys(game.team);
   // 名分/治理容量/合法性会随制度与科技成长；每季重算“需要修到多少邦交”，
   // 否则早期按弱国算出的过高目标会被永久缓存，使使节空耗在已经不需要的修好上。
   session.cache.neededR.clear();
-  let free = teamIds.filter((id) => !game.team[id]?.busyMissionId);
-  if (!free.length) return;
-  const envoyQuota = Math.max(2, Math.round(teamIds.length / 3));
-  let busyEnvoys = game.missions.filter((m) => m.type !== 'investigate').length;
   const warTargets = computeWarTargets(session, game, options);
 
   // ---- 1) 内附 / 议盟：条件已接近或已满足的目标 ----
@@ -891,29 +865,21 @@ function planMissions(session, game, options) {
     for (const kind of ['accession', 'union']) {
       const minR = kind === 'accession' ? 25 : 45;
       if (R < minR) continue;
-      for (const id of free) {
-        const info = acceptanceInfo(game, target.id, kind, id);
-        if (!info) continue;
-        const margin = info.score - info.threshold;
-        if (margin < ACCEPT_MARGIN) continue;
-        if (!bestPlan || margin > bestPlan.margin || (margin === bestPlan.margin && kind === 'accession' && bestPlan.kind !== 'accession')) {
-          bestPlan = { targetId: target.id, kind, memberId: id, margin, score: info.score };
-        }
+      const info = acceptanceInfo(game, target.id, kind);
+      if (!info) continue;
+      const margin = info.score - info.threshold;
+      if (margin < ACCEPT_MARGIN) continue;
+      if (!bestPlan || margin > bestPlan.margin || (margin === bestPlan.margin && kind === 'accession' && bestPlan.kind !== 'accession')) {
+        bestPlan = { targetId: target.id, kind, margin, score: info.score };
       }
     }
     if (bestPlan) plans.push(bestPlan);
   }
   plans.sort((a, b) => b.margin - a.margin);
   for (const plan of plans) {
-    if (busyEnvoys >= envoyQuota) break;
-    if (!free.includes(plan.memberId)) continue;
     if (hasEnvoyTo(game, plan.targetId) || atWarWith(game, plan.targetId)) continue;
     if (!canSpendMission(session, game, MISSION_DEFS[plan.kind].cost, CRITICAL_MISSION_FLOOR)) continue;
-    const r = doAction(session, game, { type: 'sendEnvoy', memberId: plan.memberId, targetId: plan.targetId, purpose: plan.kind }, `${plan.kind} ${plan.targetId}`);
-    if (r.ok) {
-      free = free.filter((id) => id !== plan.memberId);
-      busyEnvoys += 1;
-    }
+    doAction(session, game, { type: 'sendEnvoy', targetId: plan.targetId, purpose: plan.kind }, `${plan.kind} ${plan.targetId}`);
   }
 
   // ---- 2) 危险邦交：被宣战风险高（邦交过低）的目标优先修好 ----
@@ -929,20 +895,10 @@ function planMissions(session, game, options) {
   });
 
   const sendGoodwill = (target, floor) => {
-    if (!free.length) return false;
+    if (hasEnvoyTo(game, target.id) || atWarWith(game, target.id)) return false;
     if (!canSpendMission(session, game, MISSION_DEFS.goodwill.cost, floor)) return false;
-    let best = null;
-    for (const id of free) {
-      const gain = goodwillGain(game, id, target.id).gain;
-      const done = game.team[id]?.missionsDone || 0;
-      const key = gain * 1000 - done;
-      if (!best || key > best.key) best = { id, key };
-    }
-    if (!best) return false;
-    const r = doAction(session, game, { type: 'sendEnvoy', memberId: best.id, targetId: target.id, purpose: 'goodwill' }, `goodwill ${target.id}`);
-    if (!r.ok) return false;
-    free = free.filter((id) => id !== best.id);
-    return true;
+    const r = doAction(session, game, { type: 'sendEnvoy', targetId: target.id, purpose: 'goodwill' }, `goodwill ${target.id}`);
+    return Boolean(r.ok);
   };
 
   const atRisk = () => goodwillTargets()
@@ -950,33 +906,28 @@ function planMissions(session, game, options) {
     .sort((a, b) => relationOf(game, game.playerId, a.id) - relationOf(game, game.playerId, b.id));
 
   for (const target of atRisk()) {
-    if (!free.length || busyEnvoys >= envoyQuota) break;
-    if (sendGoodwill(target, CRITICAL_MISSION_FLOOR)) busyEnvoys += 1;
+    if (!sendGoodwill(target, CRITICAL_MISSION_FLOOR) && !canSpendMission(session, game, MISSION_DEFS.goodwill.cost, CRITICAL_MISSION_FLOOR)) break;
   }
 
-  // ---- 3) 调查：空闲幕僚优先调查尚未调查的节点（按价值排序，按专长匹配分配） ----
-  const reservedForEnvoy = Math.max(0, Math.min(envoyQuota - busyEnvoys, goodwillTargets().length));
-  let nodes = investigationCandidates(session, game);
-  let nodeIdx = 0;
-  while (free.length > reservedForEnvoy && nodeIdx < nodes.length) {
-    const node = nodes[nodeIdx];
-    nodeIdx += 1;
-    if (node.targetType === 'idea' ? game.ideas[node.targetId]?.investigated : game.techs[node.targetId]?.investigated) continue;
+  // ---- 3) 调查：优先查尚未调查的节点（按价值排序）；每个节点至多一项在途 ----
+  const nodes = investigationCandidates(session, game);
+  for (const node of nodes) {
+    const done = node.targetType === 'idea' ? game.ideas[node.targetId]?.investigated : game.techs[node.targetId]?.investigated;
+    if (done) continue;
+    if (game.missions.some((m) => m.type === 'investigate' && m.targetType === node.targetType && m.targetId === node.targetId)) continue;
     if (!canSpendMission(session, game, MISSION_DEFS.investigate.cost, OPTIONAL_MISSION_FLOOR)) break;
-    const memberId = pickInvestigator(game, free, node);
-    if (!memberId) break;
-    const r = doAction(session, game, { type: 'startInvestigation', memberId, targetType: node.targetType, targetId: node.targetId }, `${node.targetType} ${node.targetId}`);
-    if (r.ok) free = free.filter((id) => id !== memberId);
-    else session.failedKeys.add(`investigate:${node.targetType}:${node.targetId}`);
+    const r = doAction(session, game, { type: 'startInvestigation', targetType: node.targetType, targetId: node.targetId }, `${node.targetType} ${node.targetId}`);
+    if (!r.ok) session.failedKeys.add(`investigate:${node.targetType}:${node.targetId}`);
   }
 
-  // ---- 4) 修好：把其余目标逐步修到可内附/议盟的邦交 ----
+  // ---- 4) 修好：把其余目标逐步修到可内附/议盟的邦交（每个邦国至多一项在途） ----
   const remaining = goodwillTargets()
     .map((t) => ({ t, gap: neededFor(t.id) - relationOf(game, game.playerId, t.id) }))
     .sort((a, b) => a.gap - b.gap);
   for (const { t } of remaining) {
-    if (!free.length || busyEnvoys >= envoyQuota) break;
-    if (sendGoodwill(t, OPTIONAL_MISSION_FLOOR)) busyEnvoys += 1;
+    if (hasEnvoyTo(game, t.id) || atWarWith(game, t.id)) continue;
+    if (!canSpendMission(session, game, MISSION_DEFS.goodwill.cost, OPTIONAL_MISSION_FLOOR)) break;
+    sendGoodwill(t, OPTIONAL_MISSION_FLOOR);
   }
 }
 

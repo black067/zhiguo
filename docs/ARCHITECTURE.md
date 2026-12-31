@@ -10,7 +10,8 @@ src/content/          内容：纯数据包 + 事件函数
   packs/*.js          内容包（方略、文教、科技）
   organizations.js    选拔机制、组织架构、项目类型权重
   polities.js         国体
-  world.js / people.js 区域、邦国、幕僚
+  world.js            区域、邦国
+  tags.js             方略/文教/科技条目的专长标签中文名
   events.js           事件定义
 src/core/             纯工具：rng、util
 src/systems/          引擎与规则
@@ -31,6 +32,7 @@ src/systems/          引擎与规则
   ending.js           终局与失败
   selectors.js        条件清单、状态标签、凝聚力、终局条件等只读查询
   preview.js/specs.js 界面预演与统一立项参数
+  discovery.js        已知流派、未闻流派、访求方向、节点/国体可见性（界面渐进披露的单一来源）
   save.js             存档、迁移、缺失内容补齐
   validate.js         内容契约校验
 src/ui/               界面（由数据生成）
@@ -49,8 +51,9 @@ tools/build.mjs       esbuild 打包并内联生成 index.html
 - `projects`：在办官署项目。每项有 `kind / org / progress / quality / deviation / qualityTarget / deviationTarget / costPerTurn / meta / forecast`。项目 `meta` 携带重算预演所需的一切（`type/baseCost/duration/difficulty/targetRegionId` 等）。
 - `ideas`：所有方略与文教节点的状态（调查、施行中、在行/走样、暂撤、常设官署与落实分）。
 - `techs`：每项科技的 `investigated / studied / conversion / diffusion`。
-- `missions`、`team`：幕僚任务与忙碌状态。
+- `missions`：所遣查考/访求/出使任务（无人物字段；同目标或同类同时至多一项）。
 - `wars`、`unlocks`、`flags`、`ending`、`chronicle`、`lastReport`、`stats`。
+- `discoveries`：`{ policy: [...], culture: [...], tech: [...] }`，本局已知的流派 id；初始为方略 `governance`、文教 `c_writing`、科技 `farming`。旧档（v1）迁移时并入已有调查/在行记录所在流派，未涉足流派不会被一次性暴露。当前存档版本为 **3**；v2→v3 清理 `team`、任务与调查记录中的人物字段，旧档仍可读。
 - `rngState`：种子随机数状态；核心结算（进度、质量、偏差、经济、战果）不含随机，随机只用于事件与 AI 判断，随存档保存即可复现。
 
 **不变量**
@@ -65,7 +68,7 @@ tools/build.mjs       esbuild 打包并内联生成 index.html
 
 `TURN_PIPELINE` 按 `order` 排序，内置步骤：
 
-1. `missions` 10：幕僚任务推进并在回朝当季结算（调查写入档案与学识；出使改邦交或和平并入）。
+1. `missions` 10：所遣任务推进并在回朝当季结算（查考写入档案与学识；访求揭示下一未知流派；出使改邦交或和平并入）。
 2. `economy` 20：按《当前状态》计算并落实岁入/岁出/粮秣/学识；在办项目本季费用在此一并扣除，所以项目步只推进进度，不重复扣费。
 3. `projects` 30：推进所有非开放式项目（war 除外），完成时调用注册的完成处理器；完成后项目被移除，政策变为常设官署。
 4. `wars` 40：逐场结算与玩家有关的战事；无征伐官署时只以守备应战；惨败会触发城下之盟。
@@ -75,6 +78,7 @@ tools/build.mjs       esbuild 打包并内联生成 index.html
 8. `endingCheck` 80：失尽疆土或合法性+凝聚力连续两季崩溃则终局失败。**主动的“天下混一”不由系统自动触发**，eligible 时由玩家在自己选择的时机宣告。
 
 界面收到的 `report` 来自同一次运行；`game.lastReport` 存档后保留 sections/lines，`line()` 方法无需恢复。
+报告行可带可选 `important: true`（调查/访求回朝、官署告成或走样、改制、战争关键结果、灾害/民变、重大事件、解锁）；界面朝堂只把这些行放进“本季要略”，例行岁计不标。`game.chronicle` 中访求所得条目带 `discovered: true` 与 `discovery: { kind, branchId }`，供卷签“新到”和朝堂近闻识别。
 
 ## 4. 实现“好政策也可能执行坏”
 
@@ -99,8 +103,9 @@ tools/build.mjs       esbuild 打包并内联生成 index.html
 | 新玩家动作 | `registerAction(type, handler)` + 界面入口 | 否（主流程不用改） |
 | 新事件 | 在 `EVENTS` 添加带 when/chance/apply 的定义 | 否 |
 | 新存档字段/结构 | 提升 `SAVE_VERSION`，`registerSaveMigration(old, fn)`；新内容自动补齐 | 迁移函数 |
-| 新区域/邦国/幕僚 | 写在 `world.js / people.js`，旧存档自动补入 | 否 |
+| 新区域/邦国 | 写在 `world.js`，旧存档自动补入 | 否 |
 | 新国体 | 写在 `polities.js`，检查条件与效果 key | 否 |
+| 新流派与内容 | 在 pack 里加 `policyBranches/cultureBranches/techBranches` 与节点；默认未发现，由访求或旧档进度进入已知集 | 否 |
 
 具体做法与代码示例见 `docs/EXTENDING.md`；内容作者看 `docs/CONTENT_AUTHORING.md`。
 

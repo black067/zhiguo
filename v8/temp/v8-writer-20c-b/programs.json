@@ -1,0 +1,506 @@
+[
+ {
+  "program_id": "program.taiping.heavenly",
+  "emic_name": "拜上帝会—天王—东王—天父天兄—圣库/女营/军心（1851）",
+  "gloss": "今语注：1851金田/团营/东乡称天王/拜上帝会/上帝/耶稣/天父天兄/天王/东王—军师/诸王（后）/十款天条/原道救世歌/礼拜/圣库/女营/军心；非“邪教/神权铁板/现代宗教”。",
+  "source_current_refs": [
+   "current.taiping.heavenly"
+  ],
+  "tradition_refs": [
+   "tradition.taiping.shangdi",
+   "tradition.taiping.kexa"
+  ],
+  "concept_refs": [
+   "term.early.sacred-order",
+   "term.early.reciprocity",
+   "term.early.ancestor-rites"
+  ],
+  "diagnosis": "1851金田/团营/东乡称天王；拜上帝会/天王—东王—天父天兄/军师/十款天条/原道救世歌/礼拜/圣库/女营/军心；客民/农民/流民/矿工/烧炭/壮瑶/女营；清廷/团练；天京1853/天京事变1856/1864（后）；评价争议；不是“邪教/神权铁板/简单农民起义/性别进步”。",
+  "claims": [
+   "洪秀全/天王/拜上帝会/天父天兄/十款天条/原道救世歌",
+   "杨秀清/东王/军师/天父下凡/军令/圣库/军需",
+   "太平军/老兄弟/军帅/师帅/旅帅/卒长/两司马/客民/农民/流民/矿工/烧炭/壮瑶/女营",
+   "清廷/咸丰/绿营/团练/湘军（后）/列强（后）；天京1853/天京事变1856（后）"
+  ],
+  "goals": [
+   {
+    "claim": "天王/天父天兄/拜上帝会/十款天条/圣库/女营/军心",
+    "priority": "首要",
+    "note": "1851即具；拜上帝会/天王—东王—军师。"
+   },
+   {
+    "claim": "圣库/团营/军需/太平军建制/客民/农民/流民/矿工/烧炭/壮瑶/女营",
+    "priority": "首要",
+    "note": "1851即具；承担/动员/条件性。"
+   },
+   {
+    "claim": "天京1853/《天朝田亩制度》/天京事变1856/1864（后）",
+    "priority": "中",
+    "note": "后/条件性；不写“已发生/必然”。"
+   }
+  ],
+  "means": [
+   {
+    "means": "拜上帝会/上帝/耶稣/天父天兄/天王—东王/军师/十款天条/礼拜/圣库/女营",
+    "conditions": [
+     "fact.taiping.taiping",
+     "fact.taiping.belief"
+    ],
+    "note": "1851即具；军心/信仰动员。"
+   },
+   {
+    "means": "太平军/老兄弟/军帅—师帅—旅帅—卒长—两司马/团营/圣库/军需",
+    "conditions": [
+     "fact.taiping.taiping",
+     "fact.taiping.mobilization"
+    ],
+    "note": "1851即具；客民/农民/流民/矿工/烧炭/壮瑶/女营承担。"
+   }
+  ],
+  "timetable": {
+   "order": [
+    "1851金田起义/团营/东乡称天王/圣库/女营/太平军",
+    "1851永安（后）/1853天京/《天朝田亩制度》/乡官（后）",
+    "1856天京事变（后）/1864天京陷落（后）"
+   ],
+   "horizons": [
+    {
+     "year": 1851,
+     "note": "金田—东乡"
+    },
+    {
+     "year": 1853,
+     "note": "天京/天朝田亩制度（后）"
+    },
+    {
+     "year": 1864,
+     "note": "天京陷落（后）"
+    }
+   ],
+   "note": "非自动/非“邪教/神权铁板/简单农民起义/性别进步/必然失败”；条件性/评价争议。"
+  },
+  "supporters": [
+   {
+    "name": "actor.taiping.heavenly"
+   },
+   {
+    "name": "actor.taiping.east-king（条件性）"
+   },
+   {
+    "name": "actor.taiping.host（条件性）"
+   },
+   {
+    "name": "拜上帝会/会众/军帅/师帅（条件性）"
+   }
+  ],
+  "bearers": [
+   "actor.taiping.host（太平军/老兄弟/客民/农民/流民/矿工/烧炭/壮瑶/女营）",
+   "actor.taiping.east-king（东王/军师/天父下凡/条件性）"
+  ],
+  "organizations": [
+   {
+    "name": "拜上帝会—天王—东王/军师—诸王（后）"
+   },
+   {
+    "name": "圣库—团营—军帅/师帅/旅帅/卒长/两司马"
+   },
+   {
+    "name": "男女分营—女营—太平军/老兄弟"
+   }
+  ],
+  "patrons": [
+   {
+    "name": "洪秀全/天王/拜上帝会"
+   },
+   {
+    "name": "杨秀清/东王/军师（条件性）"
+   }
+  ],
+  "beneficiaries": [
+   "洪秀全/天王/东王/诸王/军帅/师帅/老兄弟/太平军/拜上帝会（条件性）"
+  ],
+  "burden_bearers": [
+   "actor.taiping.host（客民/农民/流民/矿工/烧炭/壮瑶/女营）",
+   "农民/流民/矿工/烧炭/女营/妇女/儿童"
+  ],
+  "opponents": [
+   {
+    "name": "actor.taiping.qing（清廷/团练/湘军/淮军后/列强后）"
+   },
+   {
+    "name": "农民/流民/矿工/烧炭/女营不满/条件性"
+   },
+   {
+    "name": "东王/天王权力张力/1856（后）"
+   }
+  ],
+  "rivals": [
+   {
+    "name": "东王/军师/天父下凡（条件性）"
+   },
+   {
+    "name": "清廷/团练/湘军（后）"
+   }
+  ],
+  "relations_to_RGP": {
+   "R": [
+    "relation.taiping.shengku",
+    "relation.taiping.qing"
+   ],
+   "G": [
+    "goal.taiping.tianguo"
+   ],
+   "P": [
+    "policy.taiping.belief",
+    "policy.taiping.juntun"
+   ]
+  },
+  "conditions": {
+   "appears_if": [
+    "fact.taiping.taiping",
+    "fact.taiping.belief"
+   ],
+   "cannot_if": [],
+   "note": "1851即具条件；天京/天京事变/1864（后）。"
+  },
+  "evidence_refs": [
+   "ev.program.taiping.heavenly",
+   "ev.actor.taiping.heavenly"
+  ],
+  "parent_refs": [],
+  "split_refs": [],
+  "merge_refs": [],
+  "status": "organized",
+  "provenance": {
+   "period": "1851—1864（太平天国；本 pack 取 1851）",
+   "era_band": "B5",
+   "year_start": 1851,
+   "year_end": 1864,
+   "region": "OZ-01"
+  },
+  "interface_hooks": [],
+  "notes": "非“邪教/简单农民起义/神权铁板/性别进步/必然失败”；天京/天京事变/1864/湘军—淮军—列强（后）为条件性；评价争议。"
+ },
+ {
+  "program_id": "program.taiping.mobilization",
+  "emic_name": "客家/广西—流民/矿工/烧炭/农民/壮瑶—圣库/团营/男女分营（1851）",
+  "gloss": "今语注：1851客民/客家/广西/紫荆山/矿工/烧炭/农民/流民/壮瑶/天地会/老兄弟/太平军/军帅/师帅/圣库/团营/女营；非“简单农民起义/落后/邪教/单一受害者/性别进步”。",
+  "source_current_refs": [
+   "current.taiping.mobilization"
+  ],
+  "tradition_refs": [
+   "tradition.taiping.kexa",
+   "tradition.taiping.shangdi"
+  ],
+  "concept_refs": [
+   "term.early.customary-law",
+   "term.early.reciprocity",
+   "term.early.kinship-ethics"
+  ],
+  "diagnosis": "1851客民/客家/广西/紫荆山/矿工/烧炭/农民/流民/壮瑶/天地会/老兄弟/太平军/军帅/师帅/圣库/团营/女营；承担/动员/离乡/家庭分离；清廷/团练；评价争议；不是“简单农民起义/落后/邪教/单一受害者/性别进步”。",
+  "claims": [
+   "客民/客家/广西/紫荆山/矿工/烧炭/农民/流民/壮瑶/天地会",
+   "老兄弟/太平军/军帅/师帅/旅帅/卒长/两司马/圣库/团营/女营",
+   "女营/男女分营/妇女/儿童/家庭分离/军心/承担",
+   "清廷/团练/湘军（后）；天京1853（后）/1864（后）"
+  ],
+  "goals": [
+   {
+    "claim": "客民/客家/矿工/烧炭/农民/流民/壮瑶—团营/圣库/太平军",
+    "priority": "首要",
+    "note": "1851即具；同乡/信仰/生存/动员。"
+   },
+   {
+    "claim": "老兄弟/军帅/师帅/圣库/女营/军需/男女分营",
+    "priority": "首要",
+    "note": "1851即具；承担/组织/条件性。"
+   },
+   {
+    "claim": "天京/《天朝田亩制度》/天京事变/1864（后）",
+    "priority": "中",
+    "note": "后/条件性；不写“已发生/必然”。"
+   }
+  ],
+  "means": [
+   {
+    "means": "客民/客家/矿工/烧炭/农民/流民/壮瑶/天地会/同乡/家族/互助",
+    "conditions": [
+     "fact.taiping.taiping",
+     "fact.taiping.mobilization"
+    ],
+    "note": "1851即具；动员/生存。"
+   },
+   {
+    "means": "圣库/团营/军帅/师帅/旅帅/卒长/两司马/男女分营/女营",
+    "conditions": [
+     "fact.taiping.taiping",
+     "fact.taiping.mobilization"
+    ],
+    "note": "1851即具；承担/组织/条件性。"
+   }
+  ],
+  "timetable": {
+   "order": [
+    "1851金田/团营/紫荆山/客民/矿工/烧炭/农民/流民/壮瑶",
+    "1851东乡/永安（后）/1853天京（后）",
+    "1856天京事变（后）/1864天京陷落（后）"
+   ],
+   "horizons": [
+    {
+     "year": 1851,
+     "note": "金田/团营"
+    },
+    {
+     "year": 1853,
+     "note": "天京（后）"
+    },
+    {
+     "year": 1864,
+     "note": "天京陷落（后）"
+    }
+   ],
+   "note": "非自动/非“简单农民起义/落后/邪教/单一受害者/性别进步”；条件性/评价争议。"
+  },
+  "supporters": [
+   {
+    "name": "actor.taiping.host"
+   },
+   {
+    "name": "actor.taiping.east-king（条件性）"
+   },
+   {
+    "name": "客民/客家/矿工/烧炭/农民/流民/壮瑶/女营（条件性）"
+   }
+  ],
+  "bearers": [
+   "actor.taiping.host（客民/客家/矿工/烧炭/农民/流民/壮瑶/女营/妇女/儿童）",
+   "actor.taiping.east-king（东王/军师/条件性）"
+  ],
+  "organizations": [
+   {
+    "name": "客民/客家/广西—流民/矿工/烧炭—团营"
+   },
+   {
+    "name": "圣库—男女分营/女营—太平军/老兄弟"
+   },
+   {
+    "name": "军帅—师帅—旅帅—卒长—两司马"
+   }
+  ],
+  "patrons": [
+   {
+    "name": "老兄弟/军帅/师帅（条件性）"
+   },
+   {
+    "name": "天王/东王/拜上帝会（条件性）"
+   }
+  ],
+  "beneficiaries": [
+   "老兄弟/太平军/军帅/师帅/天王/东王/拜上帝会/客民/矿工/烧炭（条件性）"
+  ],
+  "burden_bearers": [
+   "农民/流民/矿工/烧炭/客民/客家/壮瑶/女营/妇女/儿童",
+   "actor.taiping.host"
+  ],
+  "opponents": [
+   {
+    "name": "actor.taiping.qing（清廷/团练/湘军/列强后）"
+   },
+   {
+    "name": "圣库/离乡/分营/负担（条件性）"
+   },
+   {
+    "name": "逃亡/降清/内部不满（条件性）"
+   }
+  ],
+  "rivals": [
+   {
+    "name": "actor.taiping.qing（清廷/团练/湘军）"
+   },
+   {
+    "name": "清廷/团练/湘军/淮军（后）"
+   }
+  ],
+  "relations_to_RGP": {
+   "R": [
+    "relation.taiping.shengku",
+    "relation.taiping.qing"
+   ],
+   "G": [
+    "goal.taiping.tianguo"
+   ],
+   "P": [
+    "policy.taiping.juntun",
+    "policy.taiping.belief"
+   ]
+  },
+  "conditions": {
+   "appears_if": [
+    "fact.taiping.taiping",
+    "fact.taiping.mobilization"
+   ],
+   "cannot_if": [],
+   "note": "1851即具条件；天京/天京事变/1864（后）。"
+  },
+  "evidence_refs": [
+   "ev.program.taiping.mobilization",
+   "ev.actor.taiping.host"
+  ],
+  "parent_refs": [],
+  "split_refs": [],
+  "merge_refs": [],
+  "status": "organized",
+  "provenance": {
+   "period": "1851—1864（太平天国；本 pack 取 1851）",
+   "era_band": "B5",
+   "year_start": 1851,
+   "year_end": 1864,
+   "region": "OZ-01"
+  },
+  "interface_hooks": [],
+  "notes": "非“简单农民起义/落后/邪教/单一受害者/性别进步”；天京/天京事变/1864（后）为条件性；评价争议。"
+ },
+ {
+  "program_id": "program.taiping.tianguo",
+  "emic_name": "《天朝田亩制度》—田亩/圣库/乡官—实际税粮（1853后/条件性）",
+  "gloss": "今语注：1853《天朝田亩制度》/田亩/圣库/乡官/乌托邦/实际税粮/田赋（后）；1851未颁布；非“1851已有/已实现/共产主义/现代土地改革”。",
+  "source_current_refs": [
+   "current.taiping.mobilization"
+  ],
+  "tradition_refs": [
+   "tradition.taiping.shangdi",
+   "tradition.taiping.kexa"
+  ],
+  "concept_refs": [
+   "term.early.reciprocity",
+   "term.early.kinship-ethics"
+  ],
+  "diagnosis": "1853《天朝田亩制度》/田亩/圣库/乡官/乌托邦/实际税粮/田赋/贡赋（后）；天京/太平天国/农民/流民/女馆；1851未发生；评价争议；不是“1851已有/已实现均田/共产主义/现代土地改革”。",
+  "claims": [
+   "《天朝田亩制度》/田亩/圣库/乡官/乌托邦",
+   "实际税粮/田赋/贡赋/乡官（后）/女馆",
+   "天京/太平天国/农民/流民/地方/士绅（后）"
+  ],
+  "goals": [
+   {
+    "claim": "《天朝田亩制度》/田亩/圣库/乡官/乌托邦（后）",
+    "priority": "首要",
+    "note": "1853后/条件性；乌托邦与实际税粮并存。"
+   },
+   {
+    "claim": "实际税粮/田赋/贡赋/乡官（后）",
+    "priority": "首要",
+    "note": "后/条件性；农民/流民承担。"
+   }
+  ],
+  "means": [
+   {
+    "means": "《天朝田亩制度》/田亩/圣库/乡官/天王诏令",
+    "conditions": [
+     "fact.taiping.tianguo"
+    ],
+    "note": "fact.taiping.tianguo=false at 1851；1853后条件性。"
+   }
+  ],
+  "timetable": {
+   "order": [
+    "1851未颁布",
+    "1853《天朝田亩制度》/乡官（后）",
+    "实际税粮/田赋/乡官/天京事变1856/1864（后）"
+   ],
+   "horizons": [
+    {
+     "year": 1851,
+     "note": "未颁布"
+    },
+    {
+     "year": 1853,
+     "note": "《天朝田亩制度》（后）"
+    },
+    {
+     "year": 1864,
+     "note": "天京陷落（后）"
+    }
+   ],
+   "note": "非自动/非“1851已有/已实现/共产主义/现代土地改革”；条件性/评价争议。"
+  },
+  "supporters": [
+   {
+    "name": "actor.taiping.heavenly"
+   },
+   {
+    "name": "乡官/农民/流民（后/条件性）"
+   }
+  ],
+  "bearers": [
+   "actor.taiping.host（农民/流民/女馆/妇女/儿童/条件性）"
+  ],
+  "organizations": [
+   {
+    "name": "天京/太平天国/《天朝田亩制度》/乡官（后）"
+   },
+   {
+    "name": "乡官/田亩/圣库/实际税粮（后）"
+   }
+  ],
+  "patrons": [
+   {
+    "name": "洪秀全/天王/太平天国"
+   }
+  ],
+  "beneficiaries": [
+   "太平天国/天王/乡官/士绅（后）/条件性"
+  ],
+  "burden_bearers": [
+   "actor.taiping.host（农民/流民/女馆/妇女/儿童）"
+  ],
+  "opponents": [
+   {
+    "name": "actor.taiping.qing（清廷/团练/湘军后）"
+   },
+   {
+    "name": "实际税粮/乡官/农民负担（后）"
+   }
+  ],
+  "rivals": [
+   {
+    "name": "actor.taiping.qing（清廷/湘军后）"
+   }
+  ],
+  "relations_to_RGP": {
+   "R": [
+    "relation.taiping.shengku"
+   ],
+   "G": [
+    "goal.taiping.tianguo"
+   ],
+   "P": [
+    "policy.taiping.tianguo"
+   ]
+  },
+  "conditions": {
+   "appears_if": [
+    "fact.taiping.tianguo"
+   ],
+   "cannot_if": [],
+   "note": "fact.taiping.tianguo=false at 1851；1853后条件性。"
+  },
+  "evidence_refs": [
+   "ev.program.taiping.tianguo",
+   "ev.taiping.later"
+  ],
+  "parent_refs": [],
+  "split_refs": [],
+  "merge_refs": [],
+  "status": "emergent",
+  "provenance": {
+   "period": "1853—1864（后/条件性）",
+   "era_band": "B5",
+   "year_start": 1853,
+   "year_end": 1864,
+   "region": "OZ-01"
+  },
+  "interface_hooks": [],
+  "notes": "1851不生成（fact false）；条件性/后；不写“1851已有/已实现均田/共产主义/现代土地改革”。"
+ }
+]

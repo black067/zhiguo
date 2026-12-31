@@ -216,12 +216,18 @@ export function buildProjectContext(game, { type, targetRegionId = null }) {
   return ctx;
 }
 
-export function investigationGradeFor(game, member, node) {
-  if (!member || !node) return 1;
-  const matches = (node.tags || []).filter((tag) => member.tags?.includes(tag)).length;
+/**
+ * 调查档案等级：只看制度，不再看任何人物专长。
+ * 初始 2「可用」；制度调查加成（investigationBonus）达到 0.2 时 3「详实」；等级映射仍为 1–3。
+ * 兼容旧三参调用 (game, memberOrNode, node)：有第三参时取第三参为节点；节点缺失返回 2。
+ */
+export function investigationGradeFor(game, nodeOrLegacyMember, maybeNode) {
+  // 旧三参 (game, memberOrNode, node)：第三参才是节点（即使为 null 也不能回落到第二参）。
+  const node = arguments.length >= 3 ? maybeNode : nodeOrLegacyMember;
+  if (!node || typeof node !== 'object') return 2;
   const mods = computeModifiers(game);
-  const bonus = mods.investigationBonus >= 0.2 ? 1 : 0;
-  return clamp(1 + matches + bonus, 1, 3);
+  const bonus = (mods.investigationBonus || 0) >= 0.2 ? 1 : 0;
+  return clamp(2 + bonus, 1, 3);
 }
 
 export function describeFit(formId) {

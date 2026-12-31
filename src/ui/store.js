@@ -9,21 +9,51 @@ import { SELECTION_METHODS, STRUCTURES } from '../content/organizations.js';
 import { h } from './dom.js';
 import { renderOverlay, orgPickerState } from './overlays.js';
 import { renderScreen } from './shell.js';
+import { buildCourtDocs, docActionKey, pendingNote } from './courtDocs.js';
+import { DEFAULT_HUB_PANEL } from './decisions.js';
 
-export const ROUTES = ['court', 'world', 'policy', 'tech', 'culture', 'office', 'staff', 'polity', 'history'];
+export const ROUTES = ['court', 'browse', 'world', 'policy', 'tech', 'culture', 'office', 'staff', 'polity', 'history'];
 
 function freshUi() {
   return {
     endingDismissed: false,
     world: { sel: null, targetAims: {}, war: {} },
-    ideas: {
-      policy: { branch: null, selected: null },
-      culture: { branch: null, selected: null },
+    // 典籍三卷的界面状态：新局先停在卷签总览（overview=true），此后各卷各自记住所选。
+    lexicon: {
+      tab: 'policy',
+      policy: { overview: true, branch: null, selected: null },
+      culture: { overview: true, branch: null, selected: null },
+      tech: { overview: true, branch: null, selected: null },
     },
-    tech: { branch: null, selected: null },
     staff: {},
     history: { category: '全部' },
+    // 查阅里当前所在的信息条目（只作侧栏高亮；culture 别名与 policy 路由分开记）。
+    infoRoute: 'browse',
+    // 已看过（点开条目/发起改制）的新制 id；顶栏国体入口的“议”字据此显示或隐去。
+    politySeen: [],
   };
+}
+
+/** 确保 app.ui.lexicon 具备完整形状（旧存档迁移出的 ui、兜底调用都走这里）。 */
+function ensureLexicon(app) {
+  if (!app.ui) app.ui = freshUi();
+  const ui = app.ui;
+  if (!ui.lexicon || typeof ui.lexicon !== 'object') ui.lexicon = {};
+  const lex = ui.lexicon;
+  if (lex.tab !== 'culture') lex.tab = 'policy';
+  for (const tree of ['policy', 'culture', 'tech']) {
+    const state = lex[tree];
+    if (!state || typeof state !== 'object') {
+      lex[tree] = { overview: true, branch: null, selected: null };
+    } else {
+      if (typeof state.overview !== 'boolean') state.overview = true;
+      if (state.branch === undefined) state.branch = null;
+      if (state.selected === undefined) state.selected = null;
+    }
+  }
+  if (!Array.isArray(ui.politySeen)) ui.politySeen = [];
+  if (typeof ui.infoRoute !== 'string' || !ui.infoRoute) ui.infoRoute = 'browse';
+  return lex;
 }
 
 function activeFkey() {
@@ -74,7 +104,11 @@ function plainReport(report) {
     sections: (Array.isArray(report.sections) ? report.sections : []).map((section) => ({
       key: section?.key || '',
       title: section?.title || '',
-      lines: (Array.isArray(section?.lines) ? section.lines : []).map((line) => ({ text: String(line?.text ?? '') })),
+      lines: (Array.isArray(section?.lines) ? section.lines : []).map((line) => ({
+        text: String(line?.text ?? ''),
+        // 引擎的“要事”标记必须随存档保留，邸报“本季要略”只认它。
+        ...(line?.important === true ? { important: true } : {}),
+      })),
     })),
   };
 }
@@ -94,6 +128,8 @@ export function createApp(root) {
     screen: 'title',
     game: null,
     route: 'court',
+    // 两界：'council'（议所，只放当下要裁断的事）/ 'browse'（查阅，全部信息页）。
+    mode: 'council',
     ui: null,
     modal: null,
     flash: null,
@@ -192,7 +228,9 @@ export function createApp(root) {
       if (resetScroll && typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
         try { window.scrollTo(0, 0); } catch { /* 忽略无滚动环境 */ }
       }
-      try { target.focus({ preventScroll: resetScroll }); } catch { try { target.focus(); } catch { /* 无法聚焦时保持现状 */ } }
+      // 换页时滚到页顶；同页内焦点回到被点控件时把它滚进视野；回落到主区时不改变阅读位置。
+      const toMain = target === app.screenEl.querySelector('#main');
+      try { target.focus({ preventScroll: resetScroll || toMain }); } catch { try { target.focus(); } catch { /* 无法聚焦时保持现状 */ } }
       if (selection && target === findByKey(app.screenEl, fkey) && typeof target.setSelectionRange === 'function') {
         try { target.setSelectionRange(selection.start, selection.end); } catch { /* 非文本输入不支持选区 */ }
       }
@@ -238,6 +276,7 @@ export function createApp(root) {
     app.game = game;
     app.screen = 'game';
     app.route = 'court';
+    app.mode = 'council';
     app.ui = freshUi();
     app.modal = null;
     app.flash = null;
@@ -253,6 +292,7 @@ export function createApp(root) {
       app.game = result.game;
       app.screen = 'game';
       app.route = 'court';
+      app.mode = 'council';
       app.ui = freshUi();
       app.modal = null;
       app.flash = null;
@@ -342,16 +382,93 @@ export function createApp(root) {
     app.modal = null;
     app.flash = null;
     app.route = 'court';
+    app.mode = 'council';
     app.returningFocus = null;
     app.focusMain = true;
     app.render();
   };
 
+  /**
+   * 双界路由。court → 议所（route='court'，mode='council'）；
+   * browse 与全部信息路由（world/polity/policy/tech/staff/office/history）→ 查阅（mode='browse'），
+   * 并记 app.ui.infoRoute 供查阅目录高亮。culture 是 policy 的旧别名：进查阅、route='policy'、切文教卷。
+   * 未知路由回议所。国体不在侧栏但始终可达。
+   */
   app.go = function go(route) {
-    if (!ROUTES.includes(route)) return;
-    app.route = route;
+    if (!app.game) return;
+    const lexicon = ensureLexicon(app);
+    let target = ROUTES.includes(route) ? route : 'court';
+    if (target === 'court') {
+      app.mode = 'council';
+      app.route = 'court';
+    } else if (target === 'culture') {
+      app.mode = 'browse';
+      lexicon.tab = 'culture';
+      app.route = 'policy';
+      app.ui.infoRoute = 'culture';
+    } else if (target === 'policy') {
+      app.mode = 'browse';
+      lexicon.tab = 'policy';
+      app.route = 'policy';
+      app.ui.infoRoute = 'policy';
+    } else {
+      app.mode = 'browse';
+      app.route = target;
+      app.ui.infoRoute = target;
+    }
     if (app.ui && app.game?.phase === 'ended') app.ui.endingDismissed = true;
     app.focusMain = true;
+    app.render();
+  };
+
+  /**
+   * 记下“已看过的新制”：顶栏国体“议”字只在玩家真正点开某个新制条目或发起改制后隐去，
+   * 误入国体页不会抹掉线索。可传一个 id 或 id 数组；不负责重绘，调用方自行 render。
+   */
+  app.markPolitySeen = function markPolitySeen(ids) {
+    if (!app.ui) app.ui = freshUi();
+    if (!Array.isArray(app.ui.politySeen)) app.ui.politySeen = [];
+    const list = Array.isArray(ids) ? ids : [ids];
+    for (const id of list) {
+      if (typeof id === 'string' && id && !app.ui.politySeen.includes(id)) app.ui.politySeen.push(id);
+    }
+    return app.ui.politySeen;
+  };
+
+  /**
+   * 打开典籍某卷的指定位置（朝堂文书、访求回朝后的“往其卷”都走这里）。
+   * tab: 'policy' | 'culture' → policy 路由并按 tab 切卷；'tech' → tech 路由。
+   * branch / selected 只在显式传入非空值时覆盖；overview 只在显式传入时修改，
+   * 否则传了 branch 或 selected 就离开总览，都没传则保留该卷原有状态。
+   */
+  app.openLexicon = function openLexicon(options = {}) {
+    if (!app.game) return;
+    const opts = options && typeof options === 'object' ? options : {};
+    const lexicon = ensureLexicon(app);
+    const previousRoute = app.route;
+    const requested = opts.tab === 'culture' ? 'culture' : opts.tab === 'tech' ? 'tech' : 'policy';
+    const state = lexicon[requested];
+    const has = (key) => Object.prototype.hasOwnProperty.call(opts, key);
+    if (has('branch') && opts.branch !== null && opts.branch !== undefined && opts.branch !== '') {
+      state.branch = opts.branch;
+    }
+    if (has('selected') && opts.selected !== null && opts.selected !== undefined && opts.selected !== '') {
+      state.selected = opts.selected;
+    }
+    if (requested === 'tech') {
+      app.route = 'tech';
+    } else {
+      lexicon.tab = requested;
+      app.route = 'policy';
+    }
+    app.mode = 'browse';
+    app.ui.infoRoute = requested;
+    if (has('overview')) state.overview = Boolean(opts.overview);
+    else if ((has('branch') && opts.branch) || (has('selected') && opts.selected)) state.overview = false;
+    if (app.ui && app.game?.phase === 'ended') app.ui.endingDismissed = true;
+    // 只有换页（或调用方明确要求）才把焦点移到正文并回到页顶；
+    // 同一路由内切卷、选节点、返回总览等留给 render 按 data-fkey 恢复焦点，保持阅读位置。
+    if (app.route !== previousRoute || opts.focusMain === true) app.focusMain = true;
     app.render();
   };
 
@@ -359,6 +476,7 @@ export function createApp(root) {
     if (!app.ui) return;
     app.ui.endingDismissed = false;
     app.route = 'court';
+    app.mode = 'council';
     app.focusMain = true;
     app.render();
   };
@@ -442,7 +560,7 @@ export function createApp(root) {
     return result;
   };
 
-  app.endQuarter = function endQuarter() {
+  app.endQuarter = function endQuarter(triggerKey = activeFkey()) {
     const game = app.game;
     if (!game) return;
     if (game.phase !== 'playing') {
@@ -450,7 +568,6 @@ export function createApp(root) {
       app.render();
       return;
     }
-    const triggerKey = activeFkey();
     let draft;
     try {
       draft = structuredClone(game);
@@ -482,6 +599,45 @@ export function createApp(root) {
     app.render();
   };
 
+  /**
+   * 退朝：案上没有可裁断的文书就直接结算；有则只弹一次如实提醒（列题目，不排序、不建议），
+   * 确认后再结算，奏报自动呈上。
+   */
+  app.requestEndTurn = function requestEndTurn() {
+    const game = app.game;
+    if (!game) return;
+    if (game.phase !== 'playing') {
+      app.flashNow('error', '本局已经结束。');
+      app.render();
+      return;
+    }
+    let note = '';
+    try { note = pendingNote(app); } catch (error) { console.error(error); note = ''; }
+    if (!note) {
+      app.endQuarter('end-turn');
+      return;
+    }
+    // 点“回案”时焦点回到第一件待批重事（requiresDecision）的主操作按钮；点“留待来季”则照常结算。
+    let focusKey = 'end-turn';
+    try {
+      const first = buildCourtDocs(app).docs.find((doc) => doc.requiresDecision === true);
+      const action = first?.actions?.find((item) => item.main) || first?.actions?.[0];
+      if (first && action) focusKey = docActionKey(first, action);
+    } catch { focusKey = 'end-turn'; }
+    app.openConfirm({
+      title: '退朝',
+      kicker: '尚有文书未批',
+      body: '案上文书未批。此刻退朝，留待来季再览。',
+      note,
+      cancelLabel: '回案',
+      confirmLabel: '留待来季',
+      // 触发按钮仍是退朝按钮：Esc / 遮罩 / 关闭回它；“回案”另用 cancelFocusKey 回第一件文书主操作。
+      triggerKey: 'end-turn',
+      cancelFocusKey: focusKey,
+      onConfirm: () => app.endQuarter('end-turn'),
+    });
+  };
+
   // -------------------------------------------------------------------------
   // 弹层
 
@@ -489,12 +645,25 @@ export function createApp(root) {
     app.modal = {
       kind: 'confirm',
       title: config.title || '请确认',
+      kicker: config.kicker || '确认',
       body: config.body || '',
+      items: Array.isArray(config.items) ? config.items.map((item) => String(item ?? '')) : null,
+      note: typeof config.note === 'string' ? config.note : '',
       confirmLabel: config.confirmLabel || '确认',
       cancelLabel: config.cancelLabel || '取消',
       onConfirm: config.onConfirm,
-      triggerKey: activeFkey(),
+      triggerKey: config.triggerKey || activeFkey(),
+      cancelFocusKey: typeof config.cancelFocusKey === 'string' ? config.cancelFocusKey : '',
     };
+    app.render();
+  };
+
+  /** 确认框的“取消/回案”路径：与 Esc 不同，焦点回到调用方指定的控件（如第一件文书的主操作）。 */
+  app.dismissConfirm = function dismissConfirm() {
+    const modal = app.modal;
+    if (!modal || modal.kind !== 'confirm') return;
+    app.returningFocus = modal.cancelFocusKey || modal.triggerKey || null;
+    app.modal = null;
     app.render();
   };
 
@@ -523,6 +692,44 @@ export function createApp(root) {
     }
     app.modal = { kind: 'report', triggerKey: activeFkey() };
     app.render();
+  };
+
+  /**
+   * “尚有他议…”：打开议所的四组决策面板（问学/四方/官署/国政）。
+   * 面板名与面板内容由 decisions.js 负责；这里只挂弹层状态，导航/动作都在 renderHubBody 内完成。
+   */
+  app.openHub = function openHub(panelId = null) {
+    if (!app.game) return;
+    app.modal = {
+      kind: 'hub',
+      panel: typeof panelId === 'string' && panelId ? panelId : DEFAULT_HUB_PANEL,
+      triggerKey: activeFkey(),
+    };
+    app.render();
+  };
+
+  /** 「求遗」：遣人负笈访求某类未闻典籍（不选人，只有简短确认）。 */
+  app.openExplorePicker = function openExplorePicker(kind) {
+    if (!app.game) return;
+    const domain = ['policy', 'culture', 'tech'].includes(kind) ? kind : 'policy';
+    app.modal = { kind: 'explore', domain, triggerKey: activeFkey(), error: null };
+    app.render();
+  };
+
+  /** 求遗确认里点“遣人求遗”：成功则关层回到原卷，失败就地写明原因。 */
+  app.submitExplore = function submitExplore() {
+    const modal = app.modal;
+    if (!modal || modal.kind !== 'explore') return;
+    const result = app.dispatch({ type: 'startExploration', kind: modal.domain });
+    if (result.ok) {
+      app.returningFocus = modal.triggerKey || null;
+      app.modal = null;
+      if (app.ui && app.game?.phase === 'ended') app.ui.endingDismissed = false;
+      app.render();
+    } else {
+      modal.error = result.error || '未能派出。';
+      app.render();
+    }
   };
 
   app.openOrgPicker = function openOrgPicker(config) {

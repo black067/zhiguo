@@ -1,210 +1,151 @@
-// 朝堂：在办项目、幕僚任务、战事、最近奏报、在行制度、本局统计、天下混一条件的事实总览。
+// 议所（mode='council'）：随国体而变的决策场，也是唯一能改变局势的地方。
+// 版面：场所名 / 季候 / 页内退朝 → 「待批」（要拍板的呈档、设官、改制、终局；竖排奏牍，全部显示）
+// → 「旁议」（此刻可办的研习、查考、访求、通使；等权并置的事签，不分先后）→ 案下「另有他议…」。
+// 不摆国势总账（六项国势在顶栏下常驻）、在办清单、四野近闻、全量树、统计。
 
 import { h } from '../dom.js';
-import { badge, emptyText, facts, missionTargetName, panel, viewHead } from '../parts.js';
-import { memberName } from '../blocks.js';
-import { kindName, num, round1, statLabel, dateText } from '../format.js';
-import { MISSION_DEFS } from '../../systems/diplomacy.js';
-import { WAR_AIM_LABELS, activeWarsFor, opponentOf } from '../../systems/war.js';
 import { IDEA_MAP } from '../../content/ideas.js';
-import { TECHS } from '../../content/techs.js';
-import { describeSelectionStructure } from '../../systems/effects.js';
-import { canDeclareEnding, getEndingBlockers } from '../../systems/selectors.js';
+import { TECH_MAP } from '../../content/techs.js';
+import { POLITY_FORMS } from '../../content/polities.js';
+import { getPlayerPolity } from '../../systems/effects.js';
+import { openIdeaPicker, openReformPicker, openTechStagePicker } from '../pickers.js';
+import {
+  EMPTY_CASE_LINE, buildCourtDocs, docActionKey, nextSeasonName, seasonGreeting,
+} from '../courtDocs.js';
+import { venueForForm, venueNoteForForm } from '../venues.js';
 
-function projectsPanel(app) {
-  const game = app.game;
-  const projects = (game.projects || []).filter((project) => project.status === 'active');
-  const box = panel('在办项目', {
-    extra: h('button', {
-      class: 'btn btn-small btn-quiet', type: 'button', fkey: 'court-to-office',
-      on: { click: () => app.go('office') },
-    }, '前往执务'),
-  });
-  if (!projects.length) {
-    box.append(emptyText('暂无在办项目。'));
-    return box;
-  }
-  const list = h('ul', { class: 'entry-list' });
-  for (const project of projects) {
-    const isWar = project.kind === 'war';
-    const meta = [];
-    if (isWar) meta.push('进度：无固定进度（征伐官署以质量与偏差影响战局）');
-    else meta.push(`进度 ${num(project.progress, 1)}%`);
-    meta.push(`质量 ${num(project.quality, 1)}${project.qualityTarget !== undefined ? `（目标 ${num(project.qualityTarget, 1)}）` : ''}`);
-    meta.push(`偏差 ${num(project.deviation, 1)}${project.deviationTarget !== undefined ? `（目标 ${num(project.deviationTarget, 1)}）` : ''}`);
-    meta.push(`每季费用 ${num(project.costPerTurn)} 金`);
-    meta.push(`主持官署 ${describeSelectionStructure(project.org)}`);
-    list.append(h('li', { class: 'entry' },
-      h('div', { class: 'entry-head' },
-        h('span', { class: 'entry-name', text: project.name || '—' }),
-        badge(kindName(project.kind), 'quiet')),
-      h('p', { class: 'entry-meta', text: meta.join(' · ') })));
-  }
-  box.append(list);
-  return box;
-}
-
-function missionsPanel(app) {
-  const game = app.game;
-  const missions = Array.isArray(game.missions) ? game.missions : [];
-  const box = panel('幕僚任务');
-  if (!missions.length) {
-    box.append(emptyText('暂无进行中的幕僚任务。'));
-    return box;
-  }
-  box.append(h('ul', { class: 'entry-list' }, missions.map((mission) => h('li', { class: 'entry' },
-    h('div', { class: 'entry-head' },
-      h('span', { class: 'entry-name', text: `${memberName(mission.memberId)} · ${MISSION_DEFS[mission.type]?.name || mission.name || mission.type || '任务'}` }),
-      badge(`余 ${num(mission.turnsLeft)} 季`, 'quiet')),
-    h('p', { class: 'entry-meta', text: `目标：${missionTargetName(game, mission)} · 共 ${num(mission.totalTurns)} 季 · 已付 ${num(mission.cost)} 金` })))));
-  return box;
-}
-
-function warsPanel(app) {
-  const game = app.game;
-  const wars = activeWarsFor(game, game.playerId);
-  const box = panel('当前战事');
-  if (!wars.length) {
-    box.append(emptyText('暂无进行中的战事。'));
-    return box;
-  }
-  box.append(h('ul', { class: 'entry-list' }, wars.map((war) => {
-    const enemy = opponentOf(game, war);
-    return h('li', { class: 'entry' },
-      h('div', { class: 'entry-head' },
-        h('span', { class: 'entry-name', text: `对${enemy?.name || '未知之邦'}的战事` }),
-        badge(war.playerIsAttacker ? '我方兴兵' : '我方应战', 'quiet')),
-      h('p', { class: 'entry-meta', text: `当前目标 ${WAR_AIM_LABELS[war.aim] || war.aim || '未定'} · 战果 ${num(war.playerScore, 1)} · 回合 ${num(war.rounds)} · 疲惫 我 ${num(round1(war.playerExhaustion), 1)} / 彼 ${num(round1(war.enemyExhaustion), 1)}` }));
-  })));
-  return box;
-}
-
-function reportPanel(app) {
-  const report = app.game.lastReport;
-  const box = panel('最近奏报');
-  if (!report) {
-    box.append(emptyText('暂无奏报。'));
-    return box;
-  }
-  box.append(h('div', { class: 'form-row' },
-    h('span', { class: 'entry-meta', text: `奏报日期：${report.date?.label || '—'}` }),
-    h('button', {
-      class: 'btn btn-small', type: 'button', fkey: 'court-open-report',
-      on: { click: () => app.openReport() },
-    }, '查看最近奏报')));
-  return box;
-}
-
-function standingPanel(app) {
-  const game = app.game;
-  const box = panel('在行制度与已成技术');
-  const rows = [];
-  for (const idea of Object.values(IDEA_MAP)) {
-    const state = game.ideas?.[idea.id];
-    if (state && (state.status === 'active' || state.status === 'astray')) {
-      rows.push(h('li', null,
-        h('span', { class: 'entry-name', text: idea.name }),
-        ' ',
-        badge(state.status === 'active' ? '在行' : '走样', state.status === 'active' ? 'ink' : 'accent'),
-        h('span', { class: 'entry-meta', text: ` 落实分 ${num(state.score, 1)} · 常设维护 ${num(state.standingCost, 1)} 金/季` })));
-    }
-  }
-  for (const tech of TECHS) {
-    const state = game.techs?.[tech.id];
-    if (!state) continue;
-    if (state.conversion?.status === 'done') {
-      rows.push(h('li', null,
-        h('span', { class: 'entry-name', text: tech.name }),
-        ' ',
-        badge('已成技术', 'ink'),
-        h('span', { class: 'entry-meta', text: ` 转化落实分 ${num(state.conversion.score, 1)}` })));
-    }
-    if (state.diffusion?.status === 'done') {
-      rows.push(h('li', null,
-        h('span', { class: 'entry-name', text: tech.name }),
-        ' ',
-        badge('已推广', 'ink'),
-        h('span', { class: 'entry-meta', text: ` 推广落实分 ${num(state.diffusion.score, 1)}` })));
-    }
-  }
-  if (!rows.length) box.append(emptyText('暂无在行制度或已成技术。'));
-  else box.append(h('ul', { class: 'plain-list' }, rows));
-  return box;
-}
-
-function statsPanel(app) {
-  const game = app.game;
-  const stats = game.stats && typeof game.stats === 'object' ? game.stats : {};
-  const box = panel('本局统计');
-  const entries = Object.entries(stats);
-  if (!entries.length) {
-    box.append(emptyText('暂无统计。'));
-    return box;
-  }
-  box.append(facts(entries.map(([key, value]) => {
-    const n = Number(value);
-    const digits = Number.isFinite(n) && !Number.isInteger(n) ? 1 : 0;
-    return [statLabel(key), num(value, digits)];
-  })));
-  return box;
-}
-
-function endingPanel(app) {
-  const game = app.game;
-  const box = panel('天下混一');
-  if (game.phase === 'ended') {
-    box.append(h('div', { class: 'form-row' },
-      h('span', { class: 'entry-meta', text: '本局已终。' }),
-      h('button', {
-        class: 'btn btn-small', type: 'button', fkey: 'court-show-ending',
-        on: { click: () => app.showEnding() },
-      }, '查看终局评定')));
-    return box;
-  }
-  let blockers = [];
-  let ready = false;
+function runDocAction(app, action) {
+  if (!action) return;
   try {
-    blockers = getEndingBlockers(game) || [];
-    ready = canDeclareEnding(game);
+    // 新制文书：点开条目或发起改制即算看过，顶栏国体“议”字随之隐去。
+    if (action.formId && typeof app.markPolitySeen === 'function') app.markPolitySeen(action.formId);
+    if (action.type === 'idea-picker') {
+      const idea = IDEA_MAP[action.ideaId];
+      if (idea) openIdeaPicker(app, idea, action.mode || 'enact');
+    } else if (action.type === 'tech-picker') {
+      const tech = TECH_MAP[action.techId];
+      if (tech) openTechStagePicker(app, tech, action.stage);
+    } else if (action.type === 'reform-picker') {
+      const form = POLITY_FORMS[action.formId];
+      if (form) openReformPicker(app, form);
+    } else if (action.type === 'lexicon') {
+      app.openLexicon({ tab: action.tab, branch: action.branch, selected: action.selected, overview: false });
+    } else if (action.type === 'go') {
+      app.go(action.route);
+    } else if (action.type === 'study') {
+      // 研习是常设事务：直接执行（耗学识），成功与否由提示条如实给出。
+      app.perform({ type: 'studyTech', techId: action.techId });
+    } else if (action.type === 'hub') {
+      // 其余一切决策都在“另有他议…”的四组面板里办理（这里直达对应面板）。
+      app.openHub(action.panel);
+    } else if (action.type === 'declare-ending') {
+      app.openConfirm({
+        title: '宣告天下混一',
+        kicker: '终局',
+        body: '将依当前国情生成终局评定并结束本局。存档保留，仍可查看国史。',
+        confirmLabel: '宣告',
+        cancelLabel: '再议',
+        onConfirm: () => app.perform({ type: 'declareEnding' }),
+      });
+    }
   } catch (error) {
-    box.append(emptyText(`无法读取终局条件：${error?.message || error}`));
-    return box;
+    app.flashNow('error', `无法打开：${error?.message || error}`);
+    app.render();
   }
-  box.append(h('p', { class: 'entry-meta', text: `日期：${dateText(game)}` }));
-  if (blockers.length) {
-    box.append(h('p', { class: 'entry-meta', text: `尚未满足的条件（${blockers.length} 项）：` }));
-    box.append(h('ul', { class: 'plain-list' }, blockers.map((item) => h('li', { text: item }))));
-  } else {
-    box.append(h('p', { class: 'entry-meta', text: '条件已备。' }));
-  }
-  box.append(h('div', { class: 'form-row' },
-    h('button', {
-      class: 'btn btn-primary', type: 'button', disabled: !ready, fkey: 'court-declare-ending',
-      on: {
-        click: () => {
-          if (!ready) return;
-          app.openConfirm({
-            title: '宣告天下混一',
-            body: '将依当前国情生成终局评定并结束本局。存档保留，仍可查看国史。',
-            confirmLabel: '宣告',
-            onConfirm: () => app.perform({ type: 'declareEnding' }),
-          });
-        },
-      },
-    }, '宣告天下混一')));
-  return box;
+}
+
+function factList(doc, className) {
+  const facts = Array.isArray(doc.facts) ? doc.facts.filter(Boolean) : [];
+  return facts.length ? h('ul', { class: className }, facts.map((fact) => h('li', { text: fact }))) : null;
+}
+
+function actionButtons(app, doc, onlyMain = false) {
+  const actions = (Array.isArray(doc.actions) ? doc.actions : [])
+    .filter((action) => !onlyMain || action.main === true);
+  return actions.map((action) => h('button', {
+    class: `court-act ${action.main ? 'court-act-main' : ''}`.trim(),
+    type: 'button',
+    fkey: docActionKey(doc, action),
+    on: { click: () => runDocAction(app, action) },
+  }, action.label));
+}
+
+/** 待批 · 奏牍：由头是一句完整的事，其下是必要事实与主次动作（竖排全宽，读起来是文书）。 */
+function renderDoc(app, doc) {
+  return h('article', { class: 'court-doc', 'aria-label': doc.title },
+    h('p', { class: 'court-doc-lead', text: doc.lead }),
+    factList(doc, 'court-doc-facts'),
+    h('div', { class: 'court-doc-acts' }, actionButtons(app, doc)));
+}
+
+/** 旁议 · 事签：等权、并置、无先后；顶部一条细线，由头 + 小字事实 + 一个主动作。 */
+function renderMotion(app, doc) {
+  return h('article', { class: 'court-motion', 'aria-label': doc.title },
+    h('p', { class: 'court-motion-lead', text: doc.lead }),
+    factList(doc, 'court-motion-facts'),
+    h('div', { class: 'court-motion-acts' }, actionButtons(app, doc, true)));
 }
 
 export function renderCourt(app) {
-  const root = h('div', { class: 'view view-court' });
-  root.append(viewHead('朝堂', '在办项目、幕僚任务、战事、最近奏报与本局统计。'));
-  root.append(h('div', { class: 'grid-2' },
-    projectsPanel(app),
-    missionsPanel(app),
-    warsPanel(app),
-    reportPanel(app),
-    standingPanel(app),
-    statsPanel(app)));
-  root.append(endingPanel(app));
+  const game = app.game;
+  const player = getPlayerPolity(game);
+  const formId = player?.form;
+  const root = h('div', { class: 'view v3-court' });
+
+  // 页眉：场所名（随当前国体）+ 季候短句 + 退朝主按钮。改制在办时国体未变，场所也不变；
+  // 改制告成后的下一季，这个位置自然换成新场所名。
+  root.append(h('header', { class: 'venue-head' },
+    h('div', { class: 'venue-head-main' },
+      h('p', { class: 'venue-note', text: venueNoteForForm(formId) }),
+      h('h1', { class: 'venue-title', text: venueForForm(formId) }),
+      h('p', { class: 'venue-date', text: seasonGreeting(game) })),
+    h('button', {
+      class: 'btn btn-primary end-turn', type: 'button', disabled: game.phase !== 'playing', fkey: 'end-turn',
+      on: { click: () => app.requestEndTurn() },
+    }, `退朝 · 入${nextSeasonName(game)}`)));
+
+  const { pendingDocs, standingDocs } = buildCourtDocs(app);
+  const section = h('section', { class: 'court-case', 'aria-label': '案上' });
+
+  // 待批：只有确实等执政官拍板的事才出现（没有就不摆空标题），全部显示。
+  if (pendingDocs.length) {
+    section.append(h('div', { class: 'court-pending' },
+      h('h2', { class: 'court-sec-title', text: '待批' }),
+      h('div', { class: 'court-doc-stack' }, pendingDocs.map((doc) => renderDoc(app, doc)))));
+  }
+
+  // 旁议：此刻可办的常设事务，并行、等权、不分先后，全部显示（不因待批占位而消失）。
+  if (standingDocs.length) {
+    section.append(h('div', { class: 'court-standing' },
+      h('div', { class: 'court-standing-head' },
+        h('h2', { class: 'court-sec-title court-standing-title', text: '旁议' }),
+        h('span', { class: 'court-standing-note', text: '并陈，不分先后' })),
+      h('div', { class: 'court-standing-grid' }, standingDocs.map((doc) => renderMotion(app, doc)))));
+  }
+
+  // 两区都空：只留一句。
+  if (!pendingDocs.length && !standingDocs.length) {
+    section.append(h('div', { class: 'court-empty' },
+      h('p', { class: 'court-empty-line', text: EMPTY_CASE_LINE })));
+  }
+  root.append(section);
+
+  // 案下一条很轻的入口：先给全景（总览），再进具体面板；空案、正常都在。
+  root.append(h('div', { class: 'court-hub' },
+    h('button', {
+      class: 'court-hub-open', type: 'button', fkey: 'hub-open',
+      'aria-label': '另有他议：打开议所决策面板',
+      on: { click: () => app.openHub() },
+    }, '另有他议…')));
+
+  // 终局已定、评定被收起后回到议所：只留一个回看入口。
+  if (game.phase === 'ended') {
+    root.append(h('section', { class: 'court-ending', 'aria-label': '终局' },
+      h('p', { class: 'court-ending-line', text: '本局已终。' }),
+      h('button', {
+        class: 'court-link', type: 'button', fkey: 'court-show-ending',
+        on: { click: () => app.showEnding() },
+      }, '查看终局评定')));
+  }
   return root;
 }

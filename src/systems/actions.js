@@ -17,6 +17,7 @@ import {
   isRegionGoverned,
 } from './selectors.js';
 import { MISSION_DEFS, makeMission, missionBlockers } from './diplomacy.js';
+import { DISCOVERY_KINDS, isDiscoveryKind } from './discovery.js';
 import { WAR_AIM_LABELS, offerPeace, playerAimsFor, activeWarsFor, validCessionRegions } from './war.js';
 import { addLog, addStat, makeId } from './state.js';
 import { applyFactionShifts, changeLegitimacy, shiftFaction, syncOptionUnlocks } from './social.js';
@@ -151,27 +152,40 @@ registerAction('setTaxRate', (game, { rate }) => {
 });
 
 // ---------------------------------------------------------------------------
-// 幕僚任务
+// 遣人任务（调查 / 访求 / 出使；v3 起不选人、不占人）
 
-registerAction('startInvestigation', (game, { memberId, targetType = 'idea', targetId }) => {
-  const blockers = missionBlockers(game, memberId, 'investigate', { targetType, targetId });
+// v3：调查/访求/出使都不再选人，也不占人；旧 payload 若还带 memberId 会被忽略。
+registerAction('startInvestigation', (game, { targetType = 'idea', targetId } = {}) => {
+  const blockers = missionBlockers(game, 'investigate', { targetType, targetId });
   if (blockers.length) return fail(blockers[0]);
-  const mission = makeMission(game, memberId, 'investigate', { targetType, targetId });
+  const mission = makeMission(game, 'investigate', { targetType, targetId });
   mission.id = makeId(game, 'm');
   game.missions.push(mission);
-  game.team[memberId].busyMissionId = mission.id;
   game.polities[game.playerId].treasury -= MISSION_DEFS.investigate.cost;
-  return done('已派出调查。');
+  return done('已遣人查考。');
 });
 
-registerAction('sendEnvoy', (game, { memberId, targetId, purpose }) => {
-  if (!['goodwill', 'accession', 'union'].includes(purpose)) return fail('未知的出使目的。');
-  const blockers = missionBlockers(game, memberId, purpose, { targetId });
+registerAction('startExploration', (game, { kind } = {}) => {
+  if (!isDiscoveryKind(kind)) return fail('未知的访求方向。');
+  const blockers = missionBlockers(game, 'explore', { kind });
   if (blockers.length) return fail(blockers[0]);
-  const mission = makeMission(game, memberId, purpose, { targetId });
+  const def = MISSION_DEFS.explore;
+  const info = DISCOVERY_KINDS[kind];
+  const mission = makeMission(game, 'explore', { kind });
   mission.id = makeId(game, 'm');
   game.missions.push(mission);
-  game.team[memberId].busyMissionId = mission.id;
+  game.polities[game.playerId].treasury -= def.cost;
+  addLog(game, info.logCategory, `访求·${info.unknownName}`, `已遣人负笈乡野，访求${info.unknownName}（${info.name}），费 ${def.cost} 金，约 ${def.turns} 季回朝。`);
+  return done(`已遣人负笈访求${info.unknownName}，费 ${def.cost} 金，约 ${def.turns} 季回朝。`);
+});
+
+registerAction('sendEnvoy', (game, { targetId, purpose } = {}) => {
+  if (!['goodwill', 'accession', 'union'].includes(purpose)) return fail('未知的出使目的。');
+  const blockers = missionBlockers(game, purpose, { targetId });
+  if (blockers.length) return fail(blockers[0]);
+  const mission = makeMission(game, purpose, { targetId });
+  mission.id = makeId(game, 'm');
+  game.missions.push(mission);
   game.polities[game.playerId].treasury -= MISSION_DEFS[purpose].cost;
   return done('使节已出发。');
 });

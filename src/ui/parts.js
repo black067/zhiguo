@@ -3,10 +3,10 @@
 
 import { h } from './dom.js';
 import { barWidth, num } from './format.js';
-import { TEAM_SEED } from '../content/people.js';
 import { IDEA_MAP } from '../content/ideas.js';
 import { TECH_MAP } from '../content/techs.js';
 import { getCapacityUsed, getMaxCapacity } from '../systems/effects.js';
+import { exploreMissionTargetName } from '../systems/discovery.js';
 
 export function viewHead(title, lead) {
   return h('header', { class: 'view-head' },
@@ -79,30 +79,17 @@ export function meter(value, max, label) {
 }
 
 // ---------------------------------------------------------------------------
-// 幕僚与任务的小查询（只读）
-
-export function memberState(game, memberId) {
-  return game?.team?.[memberId] || { id: memberId, busyMissionId: null, missionsDone: 0 };
-}
-
-export function isMemberFree(game, memberId) {
-  return !memberState(game, memberId).busyMissionId;
-}
-
-export function findMemberMission(game, memberId) {
-  const state = memberState(game, memberId);
-  if (!state.busyMissionId) return null;
-  return (game.missions || []).find((mission) => mission.id === state.busyMissionId) || null;
-}
+// 任务的小查询（只读）。v3 起不再有人物/忙闲相关辅助（memberState / isMemberFree / findMemberMission 已移除）。
 
 export function findInvestigationMission(game, targetType, targetId) {
   return (game.missions || []).find((mission) => mission.type === 'investigate'
     && mission.targetType === targetType && mission.targetId === targetId) || null;
 }
 
-/** 幕僚任务的目标名称（存档里的 mission 可能缺少 targetName 等展示字段）。 */
+/** 任务的目标名称（存档里的 mission 可能缺少 targetName 等展示字段）。 */
 export function missionTargetName(game, mission) {
   if (!mission) return '—';
+  if (mission.type === 'explore') return exploreMissionTargetName(mission.targetType || mission.kind);
   if (mission.type === 'investigate') {
     const node = mission.targetType === 'tech' ? TECH_MAP[mission.targetId] : IDEA_MAP[mission.targetId];
     return node?.name || mission.targetId || '—';

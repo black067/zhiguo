@@ -33,7 +33,7 @@ function fmt(value, digits = 0) {
   return Number(value).toLocaleString('zh-CN', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
-// 10 幕僚任务回朝（先回朝，才能在本季奏报及后续条件中使用成果）
+// 10 遣人任务回朝（调查/访求/出使；先回朝，才能在本季奏报及后续条件中使用成果）
 registerTurnStep('missions', 10, (game, ctx) => resolveMissions(game, ctx.report));
 
 // 20 财政、粮秣与学识：统一在此收支；在办项目成本也含在内，项目步只推进进度
@@ -139,7 +139,7 @@ registerTurnStep('society', 50, (game, ctx) => {
     changeLegitimacy(game, game.playerId, -legLoss);
     applyFactionShifts(game, game.playerId, { commoners: -Math.min(2, 0.3 + famine / 30) }, 1);
     famineOrder = Math.min(8, Math.round(famine / 12) + 1);
-    report.line('society', `饥荒：缺粮 ${fmt(famine, 1)} 石，合法性 −${fmt(legLoss, 1)}，民心动摇。`);
+    report.line('society', `饥荒：缺粮 ${fmt(famine, 1)} 石，合法性 −${fmt(legLoss, 1)}，民心动摇。`, { important: true });
   }
 
   const taxOrder = rate === 2 ? -3 : rate === 0 ? 2 : 0;
@@ -182,12 +182,12 @@ registerTurnStep('society', 50, (game, ctx) => {
   for (const name of rebellionsStarted) {
     const text = `${name}民变蜂起，公开叛乱：赋役不通，秩序崩坏。`;
     addLog(game, '地方', `${name}民变`, text);
-    report.line('society', text);
+    report.line('society', text, { important: true });
   }
   for (const name of rebellionsEnded) {
     const text = `${name}秩序渐复，公开叛乱平息。`;
     addLog(game, '地方', `${name}乱平`, text);
-    report.line('society', text);
+    report.line('society', text, { important: true });
   }
 });
 
@@ -214,7 +214,7 @@ registerTurnStep('endingCheck', 80, (game, ctx) => {
     game.ending = ending;
     game.phase = 'ended';
     addLog(game, '朝堂', `国亡·${ending.title}`, ending.paragraphs.join(' '));
-    ctx.report.line('events', `本局终了：${ending.title}。${ending.paragraphs[0]}`);
+    ctx.report.line('events', `本局终了：${ending.title}。${ending.paragraphs[0]}`, { important: true });
   }
 });
 

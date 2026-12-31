@@ -3,7 +3,7 @@ import { TECHS, TECH_MAP, TECH_BRANCHES } from '../content/techs.js';
 import { SELECTION_METHODS, STRUCTURES, PROJECT_TYPES, INITIAL_OPTIONS } from '../content/organizations.js';
 import { POLITY_FORMS, FORM_ORDER } from '../content/polities.js';
 import { REGIONS, INITIAL_POLITIES } from '../content/world.js';
-import { TEAM_SEED, KNOWLEDGE_TAGS } from '../content/people.js';
+import { KNOWLEDGE_TAGS } from '../content/tags.js';
 import { EVENTS } from '../content/events.js';
 import { isRegisteredEffect, registeredEffectKeys } from './effects.js';
 import { isRegisteredCondition, registeredConditionKeys } from './conditions.js';
@@ -137,7 +137,7 @@ export function validateContent({ requireSources = true } = {}) {
     if (!Number.isInteger(idea.tier) || idea.tier < 1) errors.push(`${where}：tier 必须为正整数。`);
     if (!isNonEmptyString(idea.name) || !isNonEmptyString(idea.summary) || !isNonEmptyString(idea.prototype)) errors.push(`${where}：name/summary/prototype 不能为空。`);
     if (!idea.project || !Number.isFinite(idea.project.cost) || !Number.isFinite(idea.project.duration) || !Number.isFinite(idea.project.difficulty)) errors.push(`${where}：project 缺少 cost/duration/difficulty。`);
-    if (!Array.isArray(idea.tags) || idea.tags.some((tag) => !KNOWLEDGE_TAGS[tag])) errors.push(`${where}：tags 含有未知专长。`);
+    if (!Array.isArray(idea.tags) || idea.tags.some((tag) => !KNOWLEDGE_TAGS[tag])) errors.push(`${where}：tags 含有未知标签。`);
     checkHistory(idea.history, where, errors, { requireSources });
     checkConditionKeys(idea.conditions || {}, where, errors);
     checkReferences(idea.conditions || {}, where, errors);
@@ -155,7 +155,7 @@ export function validateContent({ requireSources = true } = {}) {
     if (!Number.isInteger(tech.tier) || tech.tier < 1) errors.push(`${where}：tier 必须为正整数。`);
     if (!isNonEmptyString(tech.name) || !isNonEmptyString(tech.summary) || !isNonEmptyString(tech.prototype)) errors.push(`${where}：name/summary/prototype 不能为空。`);
     if (!Number.isFinite(tech.studyCost) || tech.studyCost < 0) errors.push(`${where}：studyCost 无效。`);
-    if (!Array.isArray(tech.tags) || tech.tags.some((tag) => !KNOWLEDGE_TAGS[tag])) errors.push(`${where}：tags 含有未知专长。`);
+    if (!Array.isArray(tech.tags) || tech.tags.some((tag) => !KNOWLEDGE_TAGS[tag])) errors.push(`${where}：tags 含有未知标签。`);
     for (const id of tech.prereqs || []) if (!TECH_MAP[id]) errors.push(`${where}：前置科技不存在 ${id}。`);
     for (const stage of ['convert', 'diffuse']) {
       const p = stage === 'convert' ? tech.convertProject : tech.diffuseProject;
@@ -236,14 +236,6 @@ export function validateContent({ requireSources = true } = {}) {
   if (REGIONS.some((r) => r.ownerId && !polityIds.has(r.ownerId))) errors.push('区域归属了不存在的邦国。');
   for (const region of REGIONS) {
     if (region.frontier && region.ownerId) errors.push(`边地 ${region.id} 不应有初始所有者。`);
-  }
-
-  // 幕僚
-  const memberIds = new Set();
-  for (const m of TEAM_SEED) {
-    if (memberIds.has(m.id)) errors.push(`幕僚 id 重复：${m.id}。`);
-    memberIds.add(m.id);
-    if (!Array.isArray(m.tags) || m.tags.some((t) => !KNOWLEDGE_TAGS[t])) errors.push(`幕僚「${m.name || m.id}」含有未知专长。`);
   }
 
   // 事件

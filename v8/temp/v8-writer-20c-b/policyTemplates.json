@@ -1,0 +1,359 @@
+[
+ {
+  "id": "policy.taiping.juntun",
+  "domain": "military",
+  "name": "团营—圣库—军需—五军建制（1851 太平军）",
+  "proposed_by": "actor.taiping.heavenly",
+  "forum_requirements": [
+   "venue.taiping.camp"
+  ],
+  "vetoes": [],
+  "executors": [
+   "actor.taiping.host",
+   "actor.taiping.east-king",
+   "actor.taiping.heavenly"
+  ],
+  "clauses": [
+   "金田/团营/圣库/军需/军帅—师帅—旅帅—卒长—两司马/男女分营/女营；1851即具；客民/客家/矿工/烧炭/农民/流民/壮瑶/女营/老兄弟/太平军；清廷/团练（后湘军/列强）压力。",
+   "圣库/团营/军需/女营/离乡/分营/负担；老兄弟/太平军/军帅得利/条件性；客民/农民/流民/矿工/烧炭/女营/妇女/儿童承担；不是“共产/现代军队/邪教”。"
+  ],
+  "payments": {
+   "who_pays": [
+    "actor.taiping.host（客民/农民/流民/矿工/烧炭/壮瑶/女营）",
+    "农民/流民/矿工/烧炭/女营/妇女/儿童/老兄弟",
+    "客民/客家/团营负担（条件性）"
+   ],
+   "who_benefits": [
+    "actor.taiping.heavenly",
+    "actor.taiping.east-king",
+    "老兄弟/太平军/军帅/师帅/圣库/天王/东王（条件性）"
+   ],
+   "unaccounted": [
+    "女营/妇女/儿童/家庭分离",
+    "矿工/烧炭/流民/壮瑶/底层士兵"
+   ]
+  },
+  "delays": [
+   {
+    "years": 0,
+    "note": "1851金田/团营/圣库/女营/五军已具；入口可行（delayYears=0）。"
+   }
+  ],
+  "distortion_directions": [
+   "1851永安（后）/1853天京（后）/天京事变1856（后）/1864（后）",
+   "清廷/团练/湘军（后）/列强（后）/战争/条件性",
+   "圣库/军需/分营/离乡/女营/妇女/儿童/负担/条件性",
+   "“邪教/简单农民起义/神权铁板/性别进步”是标签而非解释"
+  ],
+  "conditions": [
+   "fact.taiping.taiping",
+   "fact.taiping.mobilization"
+  ],
+  "if_no_action": "不团营/不设圣库/不建五军/不男女分营/不筹军需：金田/东乡/太平军/老兄弟/客民/农民/流民/矿工/烧炭/壮瑶/女营/团营/军心更弱；清廷/团练/湘军（后）压力；条件性；不是“邪教/简单农民起义”。",
+  "reversibility": "可逆性中等：团营/圣库/军需/五军/女营/分营可调整；天京1853/《天朝田亩制度》/天京事变1856/1864/湘军—淮军—列强（后）改变。",
+  "variants": [
+   "1851金田/团营/圣库/东乡称天王（入口）",
+   "1851永安/1853天京/乡官（后）",
+   "1856天京事变/1864天京陷落（后）"
+  ],
+  "cross_context_examples": [
+   {
+    "context": "1851金田/团营/圣库/女营/五军/太平军",
+    "outcome": "太平军/老兄弟/客民/矿工/烧炭/农民/流民/壮瑶/女营/圣库/团营/女营/军心；清廷/团练；评价争议。",
+    "outcome_class": "A（条件具备）",
+    "sources": [
+     "《太平天国文书汇编》/《贼情汇纂》",
+     "简又文 1962",
+     "Spence 1996",
+     "Reilly 2004"
+    ]
+   },
+   {
+    "context": "1853天京/《天朝田亩制度》/乡官/1856天京事变/1864陷落（后）",
+    "outcome": "天京/乡官/女馆/天朝田亩制度/天京事变/1864天京陷落/湘军—淮军—列强（后）；条件性；评价争议。",
+    "outcome_class": "D（条件变化/后续）",
+    "sources": [
+     "《清史稿》/曾国藩/李鸿章",
+     "Reilly 2004",
+     "Lindley 1866"
+    ]
+   }
+  ],
+  "effect_hooks": [
+   {
+    "hook": "add_policy_clause",
+    "params": {
+     "clause_ref": "clause.policy.taiping.juntun"
+    }
+   }
+  ],
+  "interface_hooks": [],
+  "applies_if": {
+   "regions": [
+    "OZ-01"
+   ],
+   "era_bands": [
+    "B5"
+   ],
+   "years": [
+    1851,
+    1852
+   ],
+   "facts": [
+    "fact.taiping.taiping",
+    "fact.taiping.mobilization"
+   ],
+   "note": "1851—1852金田/团营/圣库/女营；入口 1851 即可行。"
+  },
+  "sources": [
+   {
+    "label": "《太平天国文书汇编》/《贼情汇纂》/《清史稿》；简又文 1962; 罗尔纲 1975; Spence 1996; Reilly 2004",
+    "note": "金田/团营/圣库/女营/五军/太平军；太平天国/清方/研究视角；评价争议。"
+   }
+  ],
+  "execution": {
+   "executor": "actor.taiping.host",
+   "requires": [
+    "fact.taiping.taiping",
+    "fact.taiping.mobilization"
+   ],
+   "delayYears": 0,
+   "durationYears": 10,
+   "flows": [
+    {
+     "region": "OZ-01",
+     "register": "shengku_grain",
+     "op": "add",
+     "value": 300,
+     "unit": "石（圣库钱粮，试点估算）",
+     "note": "团营/圣库/军需/女营/五军/太平军/老兄弟/客民/农民/流民/矿工/烧炭/壮瑶；试点估算，待校准。"
+    }
+   ]
+  }
+ },
+ {
+  "id": "policy.taiping.belief",
+  "domain": "religion",
+  "name": "拜上帝会—天父天兄—十款天条—礼拜/军心（1851 在行模板）",
+  "proposed_by": "actor.taiping.heavenly",
+  "forum_requirements": [
+   "venue.taiping.altar"
+  ],
+  "vetoes": [],
+  "executors": [
+   "actor.taiping.east-king",
+   "actor.taiping.heavenly"
+  ],
+  "clauses": [
+   "拜上帝会/上帝/耶稣/天父天兄/天王/东王/军师/十款天条/原道救世歌/礼拜/圣库/女营/军心；1851即具；客民/农民/流民/矿工/烧炭/壮瑶/女营/老兄弟/太平军；非“邪教/现代宗教自由”。",
+   "信仰动员/军心/圣库/女营/分营/离乡/家庭分离/负担；老兄弟/太平军/军心受益/条件性；农民/流民/矿工/烧炭/女营/妇女/儿童承担/被组织（条件性）。"
+  ],
+  "payments": {
+   "who_pays": [
+    "actor.taiping.host（客民/农民/流民/矿工/烧炭/壮瑶/女营）",
+    "农民/流民/矿工/烧炭/女营/妇女/儿童"
+   ],
+   "who_benefits": [
+    "actor.taiping.heavenly",
+    "actor.taiping.east-king",
+    "老兄弟/太平军/军心/圣库/天王/东王（条件性）"
+   ],
+   "unaccounted": [
+    "女营/妇女/儿童/家庭分离",
+    "客流/底层会众/怀疑者/逃亡者"
+   ]
+  },
+  "delays": [
+   {
+    "years": 0,
+    "note": "1851拜上帝会/天王—东王—十款天条/礼拜/圣库/女营已具；入口可行（delayYears=0）。"
+   }
+  ],
+  "distortion_directions": [
+   "1856天京事变（后）/东王—天王张力/军心/条件性",
+   "清廷/团练/湘军（后）/列强（后）/战争",
+   "农民/流民/矿工/烧炭/女营/离乡/家庭分离/负担（条件性）",
+   "圣库/女营/乡官/实际税粮（后）"
+  ],
+  "conditions": [
+   "fact.taiping.taiping",
+   "fact.taiping.belief"
+  ],
+  "if_no_action": "不拜上帝会/不礼拜/不十款天条/不圣库/不女营/不军心：天王—东王/军师/太平军/老兄弟/客民/农民/流民/团营/信仰动员更弱；清廷/团练/湘军（后）压力；条件性；不是“邪教/必然失败”。",
+  "reversibility": "可逆性中等：拜上帝会/十款天条/礼拜/圣库/女营可调整；天京1853/《天朝田亩制度》/天京事变1856/1864（后）改变。",
+  "variants": [
+   "1851金田/东乡拜上帝会—天王—东王—圣库/女营（入口）",
+   "1853天京/女馆/乡官（后）",
+   "1856天京事变/1864天京陷落（后）"
+  ],
+  "cross_context_examples": [
+   {
+    "context": "1851金田/东乡拜上帝会/天王—东王/十款天条/圣库/女营",
+    "outcome": "天王/东王/军师/十款天条/原道救世歌/礼拜/圣库/女营/军心；客民/农民/流民/矿工/烧炭/壮瑶/女营承担；评价争议。",
+    "outcome_class": "A（条件具备）",
+    "sources": [
+     "《太平天国文书汇编》/《贼情汇纂》",
+     "Spence 1996",
+     "Reilly 2004"
+    ]
+   },
+   {
+    "context": "1856天京事变/1864天京陷落（后）",
+    "outcome": "东王—天王张力/内讧/军心/圣库/女营受损/1864天京陷落（后）；条件性；评价争议。",
+    "outcome_class": "D（条件变化/后续）",
+    "sources": [
+     "《太平天国文书汇编》/《贼情汇纂》",
+     "Reilly 2004",
+     "罗尔纲 1975"
+    ]
+   }
+  ],
+  "effect_hooks": [
+   {
+    "hook": "add_policy_clause",
+    "params": {
+     "clause_ref": "clause.policy.taiping.belief"
+    }
+   }
+  ],
+  "interface_hooks": [],
+  "applies_if": {
+   "regions": [
+    "OZ-01"
+   ],
+   "era_bands": [
+    "B5"
+   ],
+   "years": [
+    1851,
+    1852
+   ],
+   "facts": [
+    "fact.taiping.taiping",
+    "fact.taiping.belief"
+   ],
+   "note": "1851—1852拜上帝会/天王—东王/圣库/女营；入口 1851 可行；已在行（clause.taiping.belief-preaching）。"
+  },
+  "sources": [
+   {
+    "label": "《太平天国文书汇编》/《贼情汇纂》；Spence 1996; Reilly 2004; Lindley 1866",
+    "note": "拜上帝会/天王—东王/天父天兄/十款天条/圣库/女营/军心；太平天国/清方/研究视角；评价争议。"
+   }
+  ],
+  "execution": {
+   "executor": "actor.taiping.east-king",
+   "requires": [
+    "fact.taiping.taiping",
+    "fact.taiping.belief"
+   ],
+   "delayYears": 0,
+   "durationYears": 10,
+   "flows": [
+    {
+     "region": "OZ-01",
+     "register": "shengku_grain",
+     "op": "add",
+     "value": 200,
+     "unit": "石（圣库钱粮，试点估算）",
+     "note": "拜上帝会/十款天条/礼拜/圣库/女营/军心/信仰动员；试点估算，待校准。"
+    }
+   ]
+  }
+ },
+ {
+  "id": "policy.taiping.tianguo",
+  "domain": "land",
+  "name": "《天朝田亩制度》—田亩/圣库/乡官—实际税粮（1853后/条件性模板）",
+  "proposed_by": "actor.taiping.heavenly",
+  "forum_requirements": [
+   "venue.taiping.camp"
+  ],
+  "vetoes": [],
+  "executors": [
+   "actor.taiping.heavenly",
+   "actor.taiping.host"
+  ],
+  "clauses": [
+   "1853《天朝田亩制度》/田亩/圣库/乡官/乌托邦/实际税粮/田赋/贡赋（后）；天京/太平天国/农民/流民/女馆；1851未颁布；条件性/后。",
+   "田亩/圣库/乡官/实际税粮/田赋/乡官/士绅/农民/流民承担；太平天国/天王/乡官得利/条件性；非“已实现均田/共产主义/现代土地改革”。"
+  ],
+  "payments": {
+   "who_pays": [
+    "农民/流民/乡官/女馆/妇女/儿童（后）",
+    "actor.taiping.host（农民/流民/女馆/条件性）"
+   ],
+   "who_benefits": [
+    "actor.taiping.heavenly",
+    "太平天国/天王/乡官/士绅（后）/条件性"
+   ],
+   "unaccounted": [
+    "农民/流民/女馆/妇女/儿童",
+    "实际税粮/田赋/乡官负担（后）"
+   ]
+  },
+  "delays": [
+   {
+    "years": 0,
+    "note": "1853《天朝田亩制度》后（后/条件性）；入口1851不可行（fact.taiping.tianguo=false；years[1853,1856]）。"
+   }
+  ],
+  "distortion_directions": [
+   "1853天京/乡官/女馆/实际税粮（后）",
+   "1856天京事变/1864天京陷落（后）",
+   "乌托邦 vs 实际税粮/田赋/乡官/士绅/农民（后）"
+  ],
+  "conditions": [
+   "fact.taiping.tianguo"
+  ],
+  "if_no_action": "不颁《天朝田亩制度》/不设乡官/不田亩：乌托邦/乡官/田亩/圣库/实际税粮/田赋不立；天京/太平天国/农民/流民/乡官/士绅（后）更弱；条件性/后；不是“1851已有/已实现均田”。",
+  "reversibility": "可逆性中等：田亩/圣库/乡官/实际税粮/田赋可调整；天京事变1856/1864（后）/清廷—湘军（后）改变。",
+  "variants": [
+   "1851未颁布",
+   "1853天京/《天朝田亩制度》/乡官（后）",
+   "实际税粮/田赋/天京事变1856/1864（后）"
+  ],
+  "cross_context_examples": [
+   {
+    "context": "1853天京/《天朝田亩制度》/乡官（后）",
+    "outcome": "《天朝田亩制度》/田亩/圣库/乡官/乌托邦/实际税粮/田赋/女馆；天京/太平天国/农民/流民/乡官；条件性；评价争议。",
+    "outcome_class": "D（条件变化/后续）",
+    "sources": [
+     "《天朝田亩制度》（1853后）/《太平天国文书汇编》",
+     "Reilly 2004",
+     "罗尔纲 1975"
+    ]
+   }
+  ],
+  "effect_hooks": [
+   {
+    "hook": "add_policy_clause",
+    "params": {
+     "clause_ref": "clause.policy.taiping.tianguo"
+    }
+   }
+  ],
+  "interface_hooks": [],
+  "applies_if": {
+   "regions": [
+    "OZ-01"
+   ],
+   "era_bands": [
+    "B5"
+   ],
+   "years": [
+    1853,
+    1856
+   ],
+   "facts": [
+    "fact.taiping.tianguo"
+   ],
+   "note": "1853—1856《天朝田亩制度》/乡官/天京（后/条件性）；入口1851不可行。"
+  },
+  "sources": [
+   {
+    "label": "《天朝田亩制度》（1853后）/《太平天国文书汇编》；Reilly 2004; 罗尔纲 1975",
+    "note": "《天朝田亩制度》/田亩/圣库/乡官/实际税粮/田赋（后）；评价争议。"
+   }
+  ]
+ }
+]

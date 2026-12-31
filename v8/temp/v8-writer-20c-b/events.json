@@ -1,0 +1,116 @@
+[
+ {
+  "id": "event.liaojin.khitan-khan-907",
+  "name": "907 阿保机被推为契丹可汗—部族联盟/遥辇氏旧制",
+  "summary": "907年痕德堇可汗崩，迭剌部耶律阿保机被部族大人/遥辇氏旧部推为契丹可汗；承遥辇氏/部族推举/世选/部族联盟/盟誓/贡赋/兵役/马匹；部族大人/牧户/牧民/汉/渤海/奚/室韦各有负担与异议；阿保机—迭剌部/亲信/诸部大人/世选与集权张力；唐（907）/后梁/幽州/河东并立；条件性/评价争议。",
+  "trigger": {
+   "appears_if": [
+    "fact.liaojin.khitan"
+   ],
+   "windowYears": 1,
+   "once": true,
+   "severity": "minor",
+   "ignorable": true
+  },
+  "options": [
+   {
+    "id": "elect-khan",
+    "label": "承遥辇氏/部族推举旧制，阿保机即可汗（联盟共主）",
+    "text": "阿保机承遥辇氏/部族推举/可汗/部族联盟/盟誓/贡赋/兵役/马匹；部族大人/世选/牧户/牧民/汉/渤海。",
+    "executor": "actor.liaojin.khitan-khan",
+    "conditions": [
+     "fact.liaojin.tribal"
+    ],
+    "effects": [
+     {
+      "hook": "change_register",
+      "params": {
+       "region": "OZ-03",
+       "register": "khitan_horses",
+       "op": "add",
+       "value": 50,
+       "unit": "匹（契丹马/牧畜，试点估算）"
+      }
+     }
+    ],
+    "H": {
+     "who_orders": "耶律阿保机/迭剌部/遥辇氏/契丹可汗/部族大人",
+     "who_executes": "可汗/迭剌部/部族大人/属部/牧户/牧民",
+     "who_bears": [
+      "部族大人/属部/牧户/牧民",
+      "汉/渤海/汉儿/汉城/工匠/农人"
+     ],
+     "harms": [
+      "可汗/部族联盟/盟誓/贡赋/兵役/马匹征发",
+      "马匹/牛羊/属部/贡赋/兵役/条件性"
+     ],
+     "text_concise": "907阿保机被推为契丹可汗/部族联盟/盟誓/贡赋/兵役/马匹；部族大人/牧户/牧民/汉/渤海承担；评价争议。",
+     "text_explicit": "907年痕德堇可汗崩，迭剌部耶律阿保机被推为契丹可汗；承遥辇氏/部族推举/世选/部族联盟/盟誓/贡赋/兵役/马匹，归入 khitan_horses（+50 匹，试点估算）；可汗/迭剌部/部族大人得利/条件性；部族大人/牧户/牧民/汉/渤海/奚/室韦承担；唐（907）/后梁/幽州/河东并立；评价争议；不是“907已辽朝/王朝/落后/单一游牧/铁板”。",
+     "mechanism_effects": [
+      "change_register"
+     ],
+     "evidence_refs": [
+      "《辽史·太祖本纪》",
+      "《新五代史·四夷附录》",
+      "《资治通鉴》",
+      "Twitchett & Tietze 1994"
+     ]
+    }
+   },
+   {
+    "id": "centralize",
+    "label": "阿保机—迭剌部/亲信—集权/诸部大人（可汗世选→世袭/部族整编）",
+    "text": "阿保机以迭剌部/亲信/诸部大人/世选/部族整编/可汗世袭（条件性/后），部族大人/汗位/条件性。",
+    "effects": [
+     {
+      "hook": "set_flag",
+      "params": {
+       "key": "liaojin.event.aboliji-centralize",
+       "value": true
+      }
+     }
+    ]
+   }
+  ],
+  "defaultOutcome": {
+   "effects": [
+    {
+     "hook": "set_flag",
+     "params": {
+      "key": "liaojin.event.khan-ignored",
+      "value": true
+     }
+    }
+   ],
+   "H": {
+    "who_orders": "耶律阿保机/迭剌部/遥辇氏/部族大人",
+    "who_executes": "可汗/部族大人/部族联盟",
+    "who_bears": [
+     "部族大人/属部/牧户/牧民",
+     "汉/渤海/汉儿/汉城/工匠/农人"
+    ],
+    "harms": [
+     "汗位/部族联盟/世选/盟誓/贡赋/兵役未及落实",
+     "部族大人/诸部/分权/条件性"
+    ],
+    "text_concise": "907阿保机即位/部族联盟/世选/盟誓/贡赋/兵役未及落实；部族大人/牧户/牧民/汉/渤海承担；条件性。",
+    "text_explicit": "907年痕德堇可汗崩，耶律阿保机/迭剌部/遥辇氏/部族大人/世选/部族联盟/盟誓/贡赋/兵役/马匹未及落实；部族大人/属部/牧户/牧民/汉/渤海/奚/室韦承担；唐（907）/后梁/幽州/河东并立；评价争议；不是“907已辽朝/王朝/落后/单一游牧/铁板”。",
+    "mechanism_effects": [
+     "set_flag"
+    ],
+    "evidence_refs": [
+     "《辽史·太祖本纪》",
+     "《新五代史》",
+     "Twitchett & Tietze 1994"
+    ]
+   }
+  },
+  "evidence_refs": [
+   "《辽史·太祖本纪》",
+   "《新五代史·四夷附录》",
+   "《资治通鉴》",
+   "Wittfogel & Feng 1949",
+   "Twitchett & Tietze 1994"
+  ]
+ }
+]

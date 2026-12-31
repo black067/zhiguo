@@ -1,0 +1,81 @@
+[
+ {
+  "id": "fact.taiping.taiping",
+  "region_id": "OZ-01",
+  "domain": "太平天国—天王—太平军—拜上帝会（1851 金田—东乡）",
+  "aspect": "合",
+  "statement": "1851金田起义/团营/东乡称天王（1851.3）；拜上帝会/天王—东王—天父天兄/军师/诸王（后）/圣库/女营/太平军/老兄弟/客民/客家/矿工/烧炭/农民/流民/壮瑶；清廷/咸丰/绿营/团练；非“邪教/简单农民起义/神权铁板”。",
+  "evidence": "《太平天国文书汇编》/《贼情汇纂》；简又文 1962; Spence 1996; Reilly 2004。",
+  "carrier": [
+   "actor.taiping.heavenly",
+   "actor.taiping.east-king",
+   "actor.taiping.host",
+   "actor.taiping.qing"
+  ],
+  "constraint": "1851金田/东乡/团营/圣库/女营；天京1853/天京事变1856/1864/湘军—淮军—列强（后）；条件性/评价争议。",
+  "trend": {
+   "direction": "stable",
+   "evidence": "1851金田起义/东乡称天王；1851永安（后）/1853天京（后）/1856/1864（后）。"
+  },
+  "valid_from": 1851,
+  "valid_to": 1864,
+  "sources": [
+   {
+    "label": "《太平天国文书汇编》/《贼情汇纂》；简又文/罗尔纲/Spence/Reilly",
+    "note": "金田/东乡/圣库/女营/太平军；评价争议。"
+   }
+  ]
+ },
+ {
+  "id": "fact.taiping.belief",
+  "region_id": "OZ-01",
+  "domain": "拜上帝会—天王—东王—天父天兄—军师/十款天条/圣库（信仰动员）",
+  "aspect": "合",
+  "statement": "1851拜上帝会/上帝/耶稣/天父天兄/天王/东王—军师/天父下凡/诸王（后）/十款天条/原道救世歌/礼拜/圣库/女营/军心；客民/农民/流民/矿工/烧炭/壮瑶/女营；非“邪教/一神教狂热/现代宗教自由/神权铁板”。",
+  "evidence": "《太平天国文书汇编》/《贼情汇纂》；Spence 1996; Reilly 2004。",
+  "carrier": [
+   "actor.taiping.heavenly",
+   "actor.taiping.east-king",
+   "actor.taiping.host"
+  ],
+  "constraint": "1851即具；天王—东王—军师/天父下凡/张力；1856天京事变（后）；条件性/评价争议。",
+  "trend": {
+   "direction": "stable",
+   "evidence": "1851拜上帝会/天王—东王/十款天条/圣库/女营；1856天京事变（后）。"
+  },
+  "valid_from": 1851,
+  "valid_to": 1864,
+  "sources": [
+   {
+    "label": "《太平天国文书汇编》/《贼情汇纂》；Spence 1996; Reilly 2004",
+    "note": "拜上帝会/天王—东王/天父天兄/圣库/女营；评价争议。"
+   }
+  ]
+ },
+ {
+  "id": "fact.taiping.mobilization",
+  "region_id": "OZ-01",
+  "domain": "客民/客家/广西/紫荆山—矿工/烧炭/农民/流民/壮瑶/女营—圣库/团营/五军",
+  "aspect": "人",
+  "statement": "1851客民/客家/广西/桂平/紫荆山/矿工/烧炭/农民/流民/壮瑶/天地会/老兄弟/太平军/军帅—师帅—旅帅—卒长—两司马/圣库/团营/男女分营/女营；承担/动员/离乡/负担；非“简单农民起义/落后/邪教/单一受害者/性别进步”。",
+  "evidence": "《贼情汇纂》/《太平天国文书汇编》；简又文 1962; 罗尔纲 1975; Spence 1996; Reilly 2004。",
+  "carrier": [
+   "actor.taiping.host",
+   "actor.taiping.east-king",
+   "actor.taiping.heavenly"
+  ],
+  "constraint": "1851即具；客民/农民/流民/矿工/烧炭/壮瑶/女营；圣库/团营/军需/分营/离乡/负担；逃亡/抵抗/条件性。",
+  "trend": {
+   "direction": "stable",
+   "evidence": "1851金田/团营/五军/女营；1853天京（后）/1864（后）。"
+  },
+  "valid_from": 1851,
+  "valid_to": 1864,
+  "sources": [
+   {
+    "label": "《贼情汇纂》/《太平天国文书汇编》；简又文/罗尔纲/Spence/Reilly",
+    "note": "客民/客家/广西/紫荆山/矿工/烧炭/农民/流民/壮瑶/团营/圣库/女营；评价争议。"
+   }
+  ]
+ }
+]

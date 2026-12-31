@@ -12,7 +12,7 @@
    node --test --test-isolation=none
    ```
    校验会告诉你未注册效果 key、不存在的前置、环、来源缺失、地图错误等。
-4. 刷新 `dev.html`（模块开发入口）即可看到新内容；若要更新可直接双击的单文件成品，运行 `npm run build` 重新生成 `index.html`。树、条件清单、档案、组织预演自动出现；无需改 UI。
+4. 刷新 `dev.html`（模块开发入口）即可看到新内容；若要更新可直接双击的单文件成品，运行 `npm run build` 重新生成 `index.html`。树、条件清单、档案、组织预演自动出现；无需改 UI。**渐进披露**：新流派默认未闻，玩家会通过“求遗”访得；若某流派希望开局即知，把它加入 `src/systems/discovery.js` 的 `INITIAL_DISCOVERIES`。新节点只要满足 `discovery.js` 的可见规则（首层、已有进度、真实前置已在行/已习等）就会在谱系里出现；未满条件者不会提前露名。
 
 如果内容需要解锁一个新的选拔机制/组织架构，在选项的 `unlock` 字段里写：
 ```js
@@ -76,10 +76,11 @@ registerEffect('mySpecial', (mods, value, factor, ctx) => {
    ```js
    import { registerProjectKind } from './projects.js';
    registerProjectKind('road', {
-     complete(game, project, report) {
-       // 修改 game（道路等级、区域发展度、商贸等）
-       // 写 report.line('projects', '……') 与 addLog(...)
-     },
+      complete(game, project, report) {
+        // 修改 game（道路等级、区域发展度、商贸等）
+        // 写 report.line('projects', '……', { important: true }) 与 addLog(...)
+        // important 仅供“本季要略”选要紧事：只在真正值得玩家停下来看的结果行上标，例行进度不标。
+      },
    });
    ```
    可选提供 `abort(game, project)` 做退回/退款；`openEnded: true` 表示不按进度完成（像征伐）。
@@ -128,19 +129,19 @@ registerAction('grantMarketFair', (game, action) => {
 ```
 引擎会自动洗牌事件表、检查冷却、触发至多两件；不需要改事件阶段。需要新的数值运算时直接写在 apply 里，或定义注册效果。
 
-## 8. 世界、邦国、幕僚、国体
+## 8. 世界、邦国、职制、国体
 
 - 新区域：在 `src/content/world.js` 的 `REGIONS` 加条目，邻接关系要双向；可选 `x,y`(0–100) 供地图定位。新邦国：在 `INITIAL_POLITIES` 加一条并指定 `capitalId`。旧存档会自动补入新内容（`save.js`）。
 - 新选拔/架构：在 `organizations.js` 加条目；属性 `attrs` 每维 -2..2，写清 `desc`/`prototype`。
 - 新国体：在 `polities.js` 加条目并加入 `FORM_ORDER`；`requirements` 用已注册条件，`effects` 用已注册效果；`capacityBonus` 是治理容量加成；`unlocks` 会永久发放选项。
-- 新幕僚：在 `people.js` 加 `{id,name,title,tags,bias,bio}`；`tags` 决定调查专长匹配。任务、界面会自动接纳。
+- 游戏不设具体人物/幕僚：调查品级只由制度（`investigationBonus`）决定，出使不看个人；访求按未知流派的既定次序揭示。新增方略/文教/科技时，`tags` 仍写 `content/tags.js` 中的标签（用于档案/界面元数据与校验）。若要改变调查品级或访求顺序，改 `systems/org.js` 的 `investigationGradeFor` 或 `systems/discovery.js` 的 `pickExploreBranch` 并补测试。
 
 ## 9. 存档与迁移
 
-只加内容：不用写迁移；`addMissingContent` 会补齐新节点、新区域、新幕僚与选项初始值，旧档可继续。
+只加内容：不用写迁移；`addMissingContent` 会补齐新节点、新区域与选项初始值，旧档可继续。
 改变已有字段含义/结构时：
 ```js
-// 将 SAVE_VERSION 从 1 提升到 2
+// 将 SAVE_VERSION 从 1 提升到 2（后续版本的迁移同样注册在 save.js）
 import { registerSaveMigration } from './systems/save.js';
 registerSaveMigration(1, (old) => {
   old.version = 2;
